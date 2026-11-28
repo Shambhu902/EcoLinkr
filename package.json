@@ -1,0 +1,21 @@
+{
+  "name": "ecolinkr",
+  "version": "1.0.0",
+  "description": "EcoLinkr — Unified Circular E-Waste Platform",
+  "scripts": {
+    "start": "node scripts/start-backend.js",
+    "backend": "node scripts/start-backend.js",
+    "frontend": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "frontend:start": "cd frontend && npm start"
+  },
+  "keywords": [
+    "e-waste",
+    "sustainability",
+    "microservices",
+    "nextjs",
+    "circular-economy"
+  ],
+  "author": "EcoLinkr Team",
+  "license": "ISC"
+}

@@ -1,0 +1,30 @@
+const express = require('express');
+const cors = require('cors');
+const marketplaceRoutes = require('./routes/marketplaceRoutes');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+app.get('/health', (_req, res) => {
+  res.json({
+    service: 'marketplace',
+    status: 'running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.use('/', marketplaceRoutes);
+
+// Error handler
+app.use((err, _req, res, _next) => {
+  console.error('[Marketplace Service Error]:', err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal Server Error in Marketplace Service',
+  });
+});
+
+module.exports = app;

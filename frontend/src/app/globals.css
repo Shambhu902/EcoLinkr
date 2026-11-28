@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0B0B0C;
+  --foreground: #FFFFFF;
+  --card: #121214;
+  --card-hover: #19191C;
+  --lime: #C6F432;
+  --bisque: #F5E6CC;
+  --cyan: #006B70;
+  --muted: #A1A1AA;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0C;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Base card utilities with zero visible borders */
+.borderless-card {
+  background-color: var(--card);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  border: none !important;
+  outline: none !important;
+}
+
+.borderless-card-interactive {
+  background-color: var(--card);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  border: none !important;
+  outline: none !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.borderless-card-interactive:hover {
+  background-color: var(--card-hover);
+  transform: translateY(-2px);
+}
+
+/* Remove default focus borders and use clean subtle ring */
+input, select, textarea, button {
+  border: none !important;
+  outline: none !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(198, 244, 50, 0.35);
+}

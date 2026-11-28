@@ -1,19 +1,21 @@
-const express = require("express");
-const dotenv = require("dotenv");
+const app = require('./app');
+const config = require('./config/env');
 
-dotenv.config();
+const server = app.listen(config.PORT, () => {
+  console.log(`[Gateway] API Gateway running on port ${config.PORT}`);
+  console.log(`- Auth Service Target: ${config.AUTH_SERVICE_URL}`);
+  console.log(`- Catalog Service Target: ${config.CATALOG_SERVICE_URL}`);
+  console.log(`- Marketplace Service Target: ${config.MARKETPLACE_SERVICE_URL}`);
+  console.log(`- AI Service Target: ${config.AI_SERVICE_URL}`);
+});
 
-const app = express();
-const PORT = Number(process.env.PORT || 4000);
-
-app.get("/health", (_req, res) => {
-  res.json({
-    service: "gateway",
-    status: "running",
-    port: PORT,
+const handleShutdown = (signal) => {
+  console.log(`[Gateway] Received ${signal}. Shutting down proxy connections...`);
+  server.close(() => {
+    console.log('[Gateway] Server closed gracefully.');
+    process.exit(0);
   });
-});
+};
 
-app.listen(PORT, () => {
-  console.log(`Gateway service is running on port ${PORT}`);
-});
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));

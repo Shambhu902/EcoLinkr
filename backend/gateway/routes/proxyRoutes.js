@@ -1,0 +1,85 @@
+const express = require('express');
+const { createProxyMiddleware } = require('http-proxy-middleware');
+const config = require('../config/env');
+
+const router = express.Router();
+
+function createServiceProxy(target, pathRewrite) {
+  return createProxyMiddleware({
+    target,
+    changeOrigin: true,
+    pathRewrite,
+    on: {
+      proxyReq: (proxyReq, req) => {
+        // Forward propagated context headers
+        if (req.headers['x-request-id']) {
+          proxyReq.setHeader('x-request-id', req.headers['x-request-id']);
+        }
+        if (req.headers['x-user-id']) {
+          proxyReq.setHeader('x-user-id', req.headers['x-user-id']);
+        }
+        if (req.headers['x-user-role']) {
+          proxyReq.setHeader('x-user-role', req.headers['x-user-role']);
+        }
+        if (req.headers['x-user-email']) {
+          proxyReq.setHeader('x-user-email', req.headers['x-user-email']);
+        }
+        if (req.headers['x-user-name']) {
+          proxyReq.setHeader('x-user-name', req.headers['x-user-name']);
+        }
+
+        // Restream body if parsed by express.json()
+        if (req.body && Object.keys(req.body).length > 0) {
+          const bodyData = JSON.stringify(req.body);
+          proxyReq.setHeader('Content-Type', 'application/json');
+          proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData));
+          proxyReq.write(bodyData);
+        }
+      },
+      error: (err, _req, res) => {
+        console.error(`[Gateway Proxy Error] Target: ${target} -> ${err.message}`);
+        if (!res.headersSent) {
+          res.status(502).json({
+            success: false,
+            message: `Gateway Bad Gateway: Unable to reach upstream service at ${target}`,
+            error: err.message,
+          });
+        }
+      },
+    },
+  });
+}
+
+// 1. Auth Service Routes
+router.use(
+  '/auth',
+  createServiceProxy(config.AUTH_SERVICE_URL, {
+    '^/api/auth': '',
+  })
+);
+
+// 2. Catalog Service Routes
+router.use(
+  '/catalog',
+  createServiceProxy(config.CATALOG_SERVICE_URL, {
+    '^/api/catalog': '',
+  })
+);
+
+// 3. Marketplace Service Routes
+router.use(
+  '/marketplace',
+  createServiceProxy(config.MARKETPLACE_SERVICE_URL, {
+    '^/api/marketplace': '',
+  })
+);
+
+// 4. AI Service Routes
+router.use(
+  '/ai',
+  createServiceProxy(config.AI_SERVICE_URL, {
+    '^/api/ai': '',
+  })
+);
+
+module.exports = router;
