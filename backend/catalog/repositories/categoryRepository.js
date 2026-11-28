@@ -19,7 +19,7 @@ class CategoryRepository {
     return Category.findOneAndUpdate(
       { id: categoryId.toLowerCase().trim() },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
   }
 
@@ -27,7 +27,7 @@ class CategoryRepository {
     return Category.findOneAndUpdate(
       { id: categoryId.toLowerCase().trim() },
       { $push: { subcategories: subcategoryData } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 

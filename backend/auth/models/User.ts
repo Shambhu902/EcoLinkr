@@ -170,7 +170,6 @@ const UserSchema = new Schema<IUserDocument>(
 );
 
 // Indexes
-UserSchema.index({ email: 1 }, { unique: true });
 UserSchema.index({ role: 1, verificationStatus: 1 });
 UserSchema.index({ 'address.city': 1, 'address.state': 1 });
 UserSchema.index({ registrationNumber: 1 }, { sparse: true });

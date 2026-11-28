@@ -39,7 +39,7 @@ class PricingRepository {
     return PricingRule.findOneAndUpdate(
       { materialId: data.materialId, recyclerId: data.recyclerId },
       { $set: data },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
   }
 

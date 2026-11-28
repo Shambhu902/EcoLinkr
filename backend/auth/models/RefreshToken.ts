@@ -39,7 +39,6 @@ RefreshTokenSchema.virtual('isActive').get(function (this: IRefreshTokenDocument
   return !this.revokedAt && !this.isExpired;
 });
 
-RefreshTokenSchema.index({ token: 1 }, { unique: true });
 RefreshTokenSchema.index({ userId: 1, expiresAt: 1 });
 
 export const RefreshToken = mongoose.model<IRefreshTokenDocument>('RefreshToken', RefreshTokenSchema);
