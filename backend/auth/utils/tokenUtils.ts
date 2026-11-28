@@ -2,8 +2,12 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import crypto from 'crypto';
 import { IUserDocument } from '../models/User.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'ecolinkr_super_secret_jwt_key_2026_dev_env';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+function getJwtSecret(): string {
+  return process.env.JWT_SECRET || 'ecolinkr_super_secret_jwt_key_2026_dev_env';
+}
+function getJwtExpiresIn(): string {
+  return process.env.JWT_EXPIRES_IN || '7d';
+}
 const REFRESH_TOKEN_EXPIRES_DAYS = 30;
 
 export interface TokenPayload {
@@ -24,10 +28,10 @@ export function generateAccessToken(user: IUserDocument): string {
   };
 
   const options: SignOptions = {
-    expiresIn: (JWT_EXPIRES_IN as any) || '7d',
+    expiresIn: (getJwtExpiresIn() as any) || '7d',
   };
 
-  return jwt.sign(payload, JWT_SECRET, options);
+  return jwt.sign(payload, getJwtSecret(), options);
 }
 
 export function generateRefreshTokenString(): { token: string; expiresAt: Date } {
@@ -37,5 +41,5 @@ export function generateRefreshTokenString(): { token: string; expiresAt: Date }
 }
 
 export function verifyAccessToken(token: string): TokenPayload {
-  return jwt.verify(token, JWT_SECRET) as TokenPayload;
+  return jwt.verify(token, getJwtSecret()) as TokenPayload;
 }

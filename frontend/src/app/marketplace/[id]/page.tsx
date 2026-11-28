@@ -8,15 +8,10 @@ import { useAuth } from '@/context/AuthContext';
 import {
   ArrowLeft,
   MapPin,
-  Calendar,
-  CheckCircle2,
-  ShieldCheck,
   Sparkles,
-  TrendingUp,
-  XCircle,
-  AlertCircle,
   Building2,
   DollarSign,
+  ShieldCheck,
 } from 'lucide-react';
 
 export default function ListingDetailPage() {
@@ -36,6 +31,7 @@ export default function ListingDetailPage() {
   const [proposedPickupDate, setProposedPickupDate] = useState('');
   const [fairnessFeedback, setFairnessFeedback] = useState<any | null>(null);
   const [isSubmittingOffer, setIsSubmittingOffer] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -55,7 +51,7 @@ export default function ListingDetailPage() {
         const defaultPerUnit = Math.round((res.listing.estimatedValue || 1000) / (units || 1));
         setOfferedPricePerUnit(defaultPerUnit);
         setTotalOfferedAmount(res.listing.estimatedValue || 1000);
-        setOfferMessage(`Recycler procurement bid with certified e-waste logistics from ${res.listing.location?.city || 'Delhi'}.`);
+        setOfferMessage(`Recycler procurement bid with certified logistics from ${res.listing.location?.city || 'Delhi'}.`);
       }
     } catch (err) {
       console.error('Error fetching listing details:', err);
@@ -87,6 +83,7 @@ export default function ListingDetailPage() {
 
   const handleSubmitOffer = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     if (!isAuthenticated) {
       router.push(`/login?redirect=/marketplace/${id}`);
       return;
@@ -105,17 +102,16 @@ export default function ListingDetailPage() {
         proposedPickupDate: proposedPickupDate || undefined,
       });
 
-      alert('Offer submitted successfully!');
       await loadListingData();
     } catch (err: any) {
-      alert(err.message || 'Failed to submit offer');
+      setActionError(err.message || 'Failed to submit offer');
     } finally {
       setIsSubmittingOffer(false);
     }
   };
 
   const handleAcceptOffer = async (offerId: string) => {
-    if (!confirm('Accept this offer? A verified transaction will be initiated.')) return;
+    setActionError(null);
     try {
       const res: any = await marketplaceApi.acceptOffer(offerId);
       if (res.transaction) {
@@ -124,16 +120,17 @@ export default function ListingDetailPage() {
         await loadListingData();
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to accept offer');
+      setActionError(err.message || 'Failed to accept offer');
     }
   };
 
   const handleRejectOffer = async (offerId: string) => {
+    setActionError(null);
     try {
       await marketplaceApi.rejectOffer(offerId);
       await loadListingData();
     } catch (err: any) {
-      alert(err.message || 'Failed to reject offer');
+      setActionError(err.message || 'Failed to reject offer');
     }
   };
 
@@ -142,17 +139,18 @@ export default function ListingDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center">
-        <div className="inline-block w-8 h-8 border-2 border-[#C6F432] border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full py-20 text-center border border-[#202620] bg-[#191D19]">
+        <div className="inline-block w-6 h-6 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
+        <p className="text-xs font-mono text-[#737C73] mt-2">Loading material lot specifications...</p>
       </div>
     );
   }
 
   if (!listing) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-xl font-bold text-white">Listing not found</h2>
-        <NextLink href="/marketplace" className="text-xs text-[#C6F432] underline">
+      <div className="w-full py-20 text-center space-y-4 border border-[#202620] bg-[#191D19]">
+        <h2 className="text-xl font-mono font-bold text-[#F4F6F1]">Listing not found</h2>
+        <NextLink href="/marketplace" className="text-xs font-mono text-[#39FF14] underline">
           Return to Marketplace
         </NextLink>
       </div>
@@ -160,116 +158,129 @@ export default function ListingDetailPage() {
   }
 
   return (
-    <div className="space-y-8 py-6 max-w-5xl mx-auto">
-      {/* Back Link */}
-      <NextLink
-        href="/marketplace"
-        className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Marketplace
-      </NextLink>
+    <div className="w-full space-y-6 py-4">
+      {/* Top Navigation */}
+      <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+        <NextLink
+          href="/marketplace"
+          className="inline-flex items-center gap-2 text-xs font-mono text-[#A2AAA0] hover:text-[#39FF14] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Marketplace Inventory
+        </NextLink>
+        <span className="text-[10px] font-mono text-[#737C73]">
+          LOT ID: {listing._id}
+        </span>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      {actionError && (
+        <div className="p-3 bg-[#202620] border-l-4 border-red-500 text-red-300 text-xs font-mono">
+          {actionError}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Main Details (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="borderless-card p-6 sm:p-8 space-y-6 bg-[#121214]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="border border-[#202620] bg-[#191D19] p-6 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#202620] pb-4">
               <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#19191C] text-[#C6F432] font-mono text-xs">
+                <span className="px-2.5 py-0.5 bg-[#202620] border border-[#292F29] text-[#39FF14] font-mono text-xs uppercase">
                   {listing.categoryName}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#006B70]/30 text-white font-mono text-xs uppercase">
+                <span className="px-2.5 py-0.5 bg-[#202620] border border-[#292F29] text-[#F4F6F1] font-mono text-xs uppercase">
                   {listing.status}
                 </span>
               </div>
-              <div className="text-xs text-[#A1A1AA] font-mono flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#006B70]" />
+              <div className="text-xs text-[#A2AAA0] font-mono flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#39FF14]" />
                 {listing.location?.address || listing.location?.city || 'Delhi NCR'}
               </div>
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">{listing.title}</h1>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">{listing.description}</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-mono text-[#F4F6F1] uppercase">{listing.title}</h1>
+              <p className="text-xs sm:text-sm text-[#A2AAA0] leading-relaxed font-mono">{listing.description}</p>
             </div>
 
             {/* Spec Matrix */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-[#0B0B0C]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-[#111311] border border-[#202620]">
               <div>
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Quantity</div>
-                <div className="text-base font-bold text-white font-mono">
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Volume / Mass</div>
+                <div className="text-base font-bold text-[#F4F6F1] font-mono mt-1">
                   {listing.unit === 'UNIT' ? `${listing.quantity} Units` : `${listing.weight} kg`}
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Physical Condition</div>
-                <div className="text-base font-bold text-white capitalize">{listing.condition}</div>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Condition</div>
+                <div className="text-base font-bold text-[#F4F6F1] font-mono capitalize mt-1">{listing.condition}</div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Baseline Value</div>
-                <div className="text-base font-bold text-[#C6F432] font-mono">
-                  ₹{listing.estimatedValue?.toLocaleString()}
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Baseline Value</div>
+                <div className="text-base font-bold text-[#39FF14] font-mono mt-1">
+                  ₹{listing.estimatedValue?.toLocaleString('en-IN') || 0}
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Bids Received</div>
-                <div className="text-base font-bold text-[#F5E6CC] font-mono">{offers.length}</div>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Offers Placed</div>
+                <div className="text-base font-bold text-[#A3FF12] font-mono mt-1">{offers.length}</div>
               </div>
             </div>
 
             {/* Collector info */}
-            <div className="pt-4 border-t border-[#19191C] flex items-center justify-between text-xs text-[#A1A1AA]">
-              <div>Listed by: <strong className="text-white">{listing.collectorName}</strong></div>
-              <div>Posted: {new Date(listing.createdAt).toLocaleDateString()}</div>
+            <div className="pt-3 border-t border-[#202620] flex items-center justify-between text-xs font-mono text-[#737C73]">
+              <div>Listed by: <strong className="text-[#F4F6F1]">{listing.collectorName}</strong></div>
+              <div>Published: {new Date(listing.createdAt).toLocaleDateString()}</div>
             </div>
           </div>
 
-          {/* INCOMING OFFERS SECTION (Visible to Owner Collector and Bidders) */}
+          {/* INCOMING OFFERS SECTION */}
           <div className="space-y-4">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#C6F432]" />
-              Bids & Offers Received ({offers.length})
-            </h2>
+            <div className="flex items-center justify-between border-b border-[#202620] pb-2">
+              <h2 className="text-sm font-bold font-mono uppercase text-[#F4F6F1] flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-[#39FF14]" />
+                Submitted Recycler Offers ({offers.length})
+              </h2>
+            </div>
 
             {offers.length === 0 ? (
-              <div className="borderless-card p-8 text-center text-xs text-[#A1A1AA] bg-[#121214]">
-                No recycler offers placed on this batch yet.
+              <div className="border border-[#202620] bg-[#191D19] p-8 text-center text-xs font-mono text-[#737C73]">
+                No recycler bids submitted for this lot yet.
               </div>
             ) : (
               <div className="space-y-3">
                 {offers.map((offer) => (
                   <div
                     key={offer._id}
-                    className="borderless-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#121214]"
+                    className="border border-[#202620] bg-[#191D19] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">
+                        <span className="text-xs font-mono font-bold text-[#F4F6F1]">
                           {offer.recyclerCompany || offer.recyclerName}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full font-mono text-[10px] ${
+                          className={`px-2 py-0.5 font-mono text-[10px] border uppercase ${
                             offer.status === 'ACCEPTED'
-                              ? 'bg-[#C6F432]/10 text-[#C6F432]'
+                              ? 'bg-[#39FF14]/10 text-[#39FF14] border-[#39FF14]/40'
                               : offer.status === 'ACTIVE'
-                              ? 'bg-[#006B70]/30 text-white'
-                              : 'bg-[#19191C] text-[#A1A1AA]'
+                              ? 'bg-[#202620] text-[#A3FF12] border-[#292F29]'
+                              : 'bg-[#202620] text-[#737C73] border-[#292F29]'
                           }`}
                         >
                           {offer.status}
                         </span>
                       </div>
-                      <p className="text-xs text-[#A1A1AA]">{offer.message}</p>
+                      <p className="text-xs text-[#A2AAA0] font-mono">{offer.message}</p>
                     </div>
 
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Total Offer</div>
-                        <div className="text-lg font-bold font-mono text-[#C6F432]">
-                          ₹{offer.totalOfferedAmount?.toLocaleString()}
+                        <div className="text-[9px] uppercase font-mono text-[#737C73]">Bid Amount</div>
+                        <div className="text-base font-bold font-mono text-[#39FF14]">
+                          ₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}
                         </div>
                       </div>
 
@@ -277,13 +288,13 @@ export default function ListingDetailPage() {
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleAcceptOffer(offer._id)}
-                            className="px-3.5 py-1.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors"
+                            className="btn-primary py-1 px-3 text-[11px]"
                           >
                             Accept
                           </button>
                           <button
                             onClick={() => handleRejectOffer(offer._id)}
-                            className="px-3 py-1.5 rounded-xl bg-[#19191C] text-red-400 hover:bg-red-950/40 text-xs"
+                            className="btn-secondary py-1 px-3 text-[11px] text-red-400 hover:text-red-300"
                           >
                             Reject
                           </button>
@@ -299,96 +310,97 @@ export default function ListingDetailPage() {
 
         {/* Right Sidebar: Submit Offer (if Recycler) or Info (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          {/* BIDDING CARD */}
           {isRecycler ? (
-            <div className="borderless-card p-6 space-y-5 bg-[#121214]">
-              <div className="flex items-center justify-between pb-3 border-b border-[#19191C]">
-                <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-[#C6F432]" />
-                  Submit Recycler Offer
+            <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
+              <div className="pb-3 border-b border-[#202620]">
+                <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-[#F4F6F1] flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-[#39FF14]" />
+                  Submit Certified Recycler Offer
                 </h3>
               </div>
 
               <form onSubmit={handleSubmitOffer} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A1A1AA]">Price Per Unit (₹)</label>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[#A2AAA0]">Rate Per Unit / Kg (₹)</label>
                   <input
                     type="number"
                     min="1"
                     required
                     value={offeredPricePerUnit}
                     onChange={(e) => handlePricePerUnitChange(Number(e.target.value))}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A1A1AA]">Total Offer Amount (₹)</label>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[#A2AAA0]">Total Offer Sum (₹)</label>
                   <input
                     type="number"
                     min="1"
                     required
                     value={totalOfferedAmount}
                     onChange={(e) => setTotalOfferedAmount(Number(e.target.value))}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
 
                 {fairnessFeedback && (
-                  <div className="p-3 rounded-xl bg-[#006B70]/20 space-y-1 text-xs">
-                    <div className="font-semibold text-[#C6F432] flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5" /> AI Index: {fairnessFeedback.label}
+                  <div className="p-3 bg-[#202620] border border-[#292F29] space-y-1 text-xs font-mono">
+                    <div className="font-semibold text-[#39FF14] flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5" /> Market Index: {fairnessFeedback.label}
                     </div>
-                    <div className="text-[11px] text-[#A1A1AA] leading-relaxed">
+                    <div className="text-[10px] text-[#A2AAA0] leading-relaxed">
                       {fairnessFeedback.explanation}
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A1A1AA]">Proposed Pickup Date</label>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[#A2AAA0]">Target Pickup Date</label>
                   <input
                     type="date"
                     value={proposedPickupDate}
                     onChange={(e) => setProposedPickupDate(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#A1A1AA]">Message to Collector</label>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono uppercase text-[#A2AAA0]">Procurement Message</label>
                   <textarea
-                    rows={2}
+                    rows={3}
                     value={offerMessage}
                     onChange={(e) => setOfferMessage(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmittingOffer}
-                  className="w-full py-3 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors disabled:opacity-50"
+                  className="btn-primary w-full py-2.5 text-xs font-mono font-bold tracking-wider"
                 >
-                  {isSubmittingOffer ? 'Transmitting Offer...' : 'Place Official Bid'}
+                  {isSubmittingOffer ? 'Transmitting Offer...' : 'Submit Official Bid'}
                 </button>
               </form>
             </div>
           ) : (
-            <div className="borderless-card p-6 space-y-4 bg-[#121214]">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#C6F432]">
-                Certified Custody Protocol
+            <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3 font-mono">
+              <h3 className="text-xs uppercase tracking-wider text-[#39FF14] font-bold">
+                Custody Protocol Notice
               </h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Accepted bids generate a unique transaction with cryptographic QR verification and GPS geofence validation to safeguard physical handovers.
+              <p className="text-xs text-[#A2AAA0] leading-relaxed">
+                Accepted bids generate a cryptographic transaction certificate with HMAC-SHA256 QR verification and GPS geofence validation to safeguard physical handovers.
               </p>
               {!isAuthenticated && (
-                <NextLink
-                  href={`/login?redirect=/marketplace/${id}`}
-                  className="block text-center py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622]"
-                >
-                  Sign In to Place Offer
-                </NextLink>
+                <div className="pt-2">
+                  <NextLink
+                    href={`/login?redirect=/marketplace/${id}`}
+                    className="btn-primary w-full text-center block text-xs"
+                  >
+                    Sign In to Place Offer
+                  </NextLink>
+                </div>
               )}
             </div>
           )}

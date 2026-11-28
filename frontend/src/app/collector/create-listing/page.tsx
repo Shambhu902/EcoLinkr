@@ -8,11 +8,9 @@ import { catalogApi, marketplaceApi, aiApi } from '@/lib/api';
 import {
   PackagePlus,
   Sparkles,
-  ArrowRight,
   ArrowLeft,
   AlertCircle,
   CheckCircle2,
-  Image as ImageIcon,
   DollarSign,
   ShieldAlert,
   Save,
@@ -40,7 +38,7 @@ export default function CreateListingPage() {
   const [photoUrl, setPhotoUrl] = useState(
     'https://images.unsplash.com/photo-1511707171634-5f897ff025a5?auto=format&fit=crop&w=600&q=80'
   );
-  const [address, setAddress] = useState(user?.address?.street || 'Connaught Place');
+  const [address, setAddress] = useState(user?.address?.street || 'Industrial Area Phase 1');
   const [city, setCity] = useState(user?.address?.city || 'New Delhi');
   const [state, setState] = useState(user?.address?.state || 'Delhi');
   const [pincode, setPincode] = useState(user?.address?.pincode || '110001');
@@ -130,7 +128,7 @@ export default function CreateListingPage() {
       setCategoryId(selected.categoryId);
       setUnit(selected.unit || 'KG');
       if (!title) {
-        setTitle(`Used ${selected.name}`);
+        setTitle(`Lot of ${selected.name}`);
       }
     }
   };
@@ -147,7 +145,6 @@ export default function CreateListingPage() {
       if (res.prediction) {
         setAiPrediction(res.prediction);
         setAiClassificationId(res.classificationId);
-        // Pre-fill fields if user hasn't explicitly set them
         if (res.prediction.category) {
           setCategoryId(res.prediction.category);
           const matchingMat = materials.find((m) => m.categoryId === res.prediction.category);
@@ -223,12 +220,12 @@ export default function CreateListingPage() {
       if (res.success) {
         setSuccessMsg(
           isDraft
-            ? 'Listing saved as draft successfully!'
-            : 'Listing published to marketplace! Recyclers will now be able to submit bids.'
+            ? 'Listing saved as draft successfully.'
+            : 'Listing published to marketplace. Authorized recyclers may now place bids.'
         );
         setTimeout(() => {
           router.push('/dashboard/collector');
-        }, 1500);
+        }, 1200);
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to create listing.');
@@ -238,49 +235,51 @@ export default function CreateListingPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
+    <div className="w-full space-y-6 py-4">
+      {/* Top Header */}
+      <div className="border border-[#202620] bg-[#191D19] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
           <NextLink
             href="/dashboard/collector"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A2AAA0] hover:text-[#39FF14] transition-colors mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Collector Dashboard
           </NextLink>
-          <h1 className="text-3xl font-black text-white">Create Material Listing</h1>
-          <p className="text-sm text-[#A1A1AA]">
-            List electronic waste for purchase by CPCB-certified verified recyclers.
+          <h1 className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[#F4F6F1] uppercase">
+            Create Material Listing
+          </h1>
+          <p className="text-xs font-mono text-[#A2AAA0] mt-1">
+            Register electronic scrap lots for algorithmic valuation and certified recycler bidding.
           </p>
         </div>
       </div>
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-500/10 text-red-400 text-sm flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="p-4 bg-[#202620] border-l-4 border-red-500 text-red-300 text-xs font-mono flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-500/10 text-emerald-400 text-sm flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="p-4 bg-[#202620] border-l-4 border-[#39FF14] text-[#F4F6F1] text-xs font-mono flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#39FF14]" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left: Main Form */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Main Form (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Material & Classification */}
-          <div className="borderless-card p-6 space-y-4">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <PackagePlus className="w-4 h-4 text-[#C6F432]" />
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4 font-mono">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold flex items-center gap-2">
+              <PackagePlus className="w-4 h-4 text-[#39FF14]" />
               Material Identification
             </h2>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <label className="text-xs uppercase text-[#A2AAA0]">
                 Listing Title
               </label>
               <input
@@ -288,20 +287,20 @@ export default function CreateListingPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. 10 Discarded Laptops & Charging Adapters"
-                className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                placeholder="e.g. Batch of 15 Industrial Server Motherboards"
+                className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
-                  Material from Catalog
+                <label className="text-xs uppercase text-[#A2AAA0]">
+                  Material Taxonomy
                 </label>
                 <select
                   value={materialId}
                   onChange={(e) => handleMaterialChange(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
                 >
                   {materials.map((m) => (
                     <option key={m._id} value={m._id}>
@@ -312,13 +311,13 @@ export default function CreateListingPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
-                  Material Condition
+                <label className="text-xs uppercase text-[#A2AAA0]">
+                  Physical Condition
                 </label>
                 <select
                   value={condition}
                   onChange={(e) => setCondition(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
                 >
                   <option value="brandNew">Brand New / Sealed</option>
                   <option value="working">Working / Intact</option>
@@ -332,7 +331,7 @@ export default function CreateListingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {unit === 'UNIT' ? (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                  <label className="text-xs uppercase text-[#A2AAA0]">
                     Quantity (Units)
                   </label>
                   <input
@@ -340,12 +339,12 @@ export default function CreateListingPage() {
                     min="1"
                     value={quantity}
                     onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                    className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                  <label className="text-xs uppercase text-[#A2AAA0]">
                     Declared Weight (KG)
                   </label>
                   <input
@@ -354,13 +353,13 @@ export default function CreateListingPage() {
                     min="0.1"
                     value={weight}
                     onChange={(e) => setWeight(Math.max(0.1, parseFloat(e.target.value) || 0.1))}
-                    className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                    className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                <label className="text-xs uppercase text-[#A2AAA0]">
                   Photo Evidence URL
                 </label>
                 <input
@@ -368,81 +367,81 @@ export default function CreateListingPage() {
                   value={photoUrl}
                   onChange={(e) => setPhotoUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <label className="text-xs uppercase text-[#A2AAA0]">
                 Material Description & Condition Notes
               </label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe device condition, presence of batteries, extracted components, etc."
-                className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] resize-none"
+                placeholder="Detail brand, serials, physical condition, and battery disconnection..."
+                className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none resize-none"
               />
             </div>
           </div>
 
-          {/* AI Assistance Box */}
-          <div className="borderless-card p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#C6F432]" />
+          {/* AI Assistance Module */}
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4 font-mono">
+            <div className="flex items-center justify-between pb-2 border-b border-[#202620]">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#39FF14]" />
                 AI Vision Assistant
               </h2>
               <button
                 type="button"
                 onClick={handleAiInspection}
                 disabled={aiAnalyzing}
-                className="px-3.5 py-1.5 rounded-xl bg-[#C6F432]/10 text-[#C6F432] text-xs font-semibold hover:bg-[#C6F432]/20 transition-colors disabled:opacity-50"
+                className="btn-secondary text-[11px] py-1 px-3"
               >
-                {aiAnalyzing ? 'Analyzing photo...' : 'Inspect with AI'}
+                {aiAnalyzing ? 'Analyzing photo...' : 'Inspect with AI Vision'}
               </button>
             </div>
 
             {aiPrediction && (
-              <div className="p-4 rounded-xl bg-[#19191C] space-y-3">
+              <div className="p-4 bg-[#111311] border border-[#202620] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-[#C6F432]">
+                  <span className="text-xs text-[#39FF14] font-bold">
                     Detected: {aiPrediction.categoryName} ({Math.round(aiPrediction.confidence * 100)}% confidence)
                   </span>
-                  <span className="text-[11px] font-mono text-[#A1A1AA] bg-[#121214] px-2 py-0.5 rounded">
+                  <span className="badge-muted text-[10px]">
                     {aiPrediction.modelEngine}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#A1A1AA]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#A2AAA0]">
                   <div>
-                    <span className="text-white">Recoverable: </span>
-                    {aiPrediction.recoverableMetals?.slice(0, 2).join(', ')}
+                    <span className="text-[#F4F6F1]">Recoverable: </span>
+                    {aiPrediction.recoverableMetals?.slice(0, 3).join(', ')}
                   </div>
                   <div>
-                    <span className="text-white">Hazard Level: </span>
-                    {aiPrediction.hazardousMaterials?.slice(0, 2).join(', ')}
+                    <span className="text-[#F4F6F1]">Hazard Rating: </span>
+                    {aiPrediction.hazardousMaterials?.slice(0, 3).join(', ')}
                   </div>
                 </div>
 
-                <p className="text-xs text-[#F5E6CC]/80 italic">
+                <p className="text-xs text-[#A3FF12] italic">
                   &ldquo;{aiPrediction.safetyAdvisory}&rdquo;
                 </p>
 
-                <div className="flex items-center gap-2 pt-1 border-t border-[#27272A]/40 text-xs">
-                  <span className="text-[#A1A1AA]">Verify AI suggestion:</span>
+                <div className="flex items-center gap-2 pt-2 border-t border-[#202620] text-xs">
+                  <span className="text-[#737C73]">Feedback:</span>
                   <button
                     type="button"
                     onClick={() => handleConfirmAiSuggestion(true)}
-                    className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
+                    className="px-2.5 py-1 bg-[#202620] border border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 text-[10px]"
                   >
                     Confirm Accurate
                   </button>
                   <button
                     type="button"
                     onClick={() => handleConfirmAiSuggestion(false)}
-                    className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 hover:bg-amber-500/30"
+                    className="px-2.5 py-1 bg-[#202620] border border-[#292F29] text-[#A2AAA0] hover:text-white text-[10px]"
                   >
                     Adjust Category
                   </button>
@@ -452,82 +451,82 @@ export default function CreateListingPage() {
           </div>
 
           {/* Pickup Address */}
-          <div className="borderless-card p-6 space-y-4">
-            <h2 className="text-base font-bold text-white">Pickup Location</h2>
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4 font-mono">
+            <h2 className="text-xs uppercase tracking-wider text-[#39FF14] font-bold">Pickup Facility Location</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                <label className="text-xs uppercase text-[#A2AAA0]">
                   Street Address
                 </label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street / Unit"
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  placeholder="Street / Unit / Yard"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">City</label>
+                <label className="text-xs uppercase text-[#A2AAA0]">City</label>
                 <input
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">State</label>
+                <label className="text-xs uppercase text-[#A2AAA0]">State</label>
                 <input
                   type="text"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="w-full px-4 py-2.5 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Live Valuation & Action */}
+        {/* Right: Live Valuation & Action (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="borderless-card p-6 space-y-6 sticky top-24">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#C6F432]" />
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-6 sticky top-20 font-mono">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-[#39FF14]" />
               Valuation Engine
             </h2>
 
-            <div className="p-4 rounded-xl bg-[#19191C] space-y-3">
-              <div className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
-                Estimated Value
+            <div className="p-4 bg-[#111311] border border-[#202620] space-y-2">
+              <div className="text-[10px] uppercase text-[#737C73]">
+                Estimated Benchmark
               </div>
-              <div className="text-3xl font-black text-[#C6F432]">
+              <div className="text-3xl font-black text-[#39FF14]">
                 ₹{valuationData?.estimatedValue?.toLocaleString('en-IN') || 0}
               </div>
 
               {valuationData?.estimatedRange && (
-                <div className="text-xs text-[#A1A1AA] font-mono">
-                  Range: ₹{valuationData.estimatedRange.low?.toLocaleString('en-IN')} - ₹
+                <div className="text-xs text-[#A2AAA0]">
+                  Band: ₹{valuationData.estimatedRange.low?.toLocaleString('en-IN')} - ₹
                   {valuationData.estimatedRange.high?.toLocaleString('en-IN')}
                 </div>
               )}
 
               {valuationData?.formula && (
-                <div className="text-[11px] font-mono text-[#F5E6CC]/80 pt-2 border-t border-[#27272A]/40">
+                <div className="text-[10px] text-[#737C73] pt-2 border-t border-[#202620]">
                   {valuationData.formula}
                 </div>
               )}
             </div>
 
             {valuationData?.hazardClassification && (
-              <div className="p-3 rounded-xl bg-[#19191C] text-xs space-y-1">
+              <div className="p-3 bg-[#111311] border border-[#202620] text-xs space-y-1">
                 <div className="flex items-center gap-1.5 text-amber-400 font-semibold">
                   <ShieldAlert className="w-3.5 h-3.5" />
                   Hazard: {valuationData.hazardClassification}
                 </div>
-                <p className="text-[11px] text-[#A1A1AA] leading-normal">
+                <p className="text-[10px] text-[#A2AAA0] leading-normal">
                   {valuationData.safetyInstructions?.[0] || 'Store in dry place.'}
                 </p>
               </div>
@@ -538,7 +537,7 @@ export default function CreateListingPage() {
                 type="button"
                 onClick={() => handleSubmit(false)}
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-sm hover:bg-[#B5E622] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-primary w-full py-3.5 text-xs font-bold"
               >
                 <Send className="w-4 h-4" />
                 {isSubmitting ? 'Publishing...' : 'Publish to Marketplace'}
@@ -548,7 +547,7 @@ export default function CreateListingPage() {
                 type="button"
                 onClick={() => handleSubmit(true)}
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-[#19191C] text-white font-medium text-xs hover:bg-[#202024] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="btn-secondary w-full py-2.5 text-xs"
               >
                 <Save className="w-3.5 h-3.5" />
                 Save as Draft

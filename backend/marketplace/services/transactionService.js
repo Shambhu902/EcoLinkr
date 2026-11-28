@@ -247,15 +247,12 @@ class TransactionService {
     await transaction.save();
 
     // Update payment record to PROCESSING
-    await paymentRepo.updateById(
-      transaction._id, // or query by transactionId
-      {
-        status: 'PROCESSING',
-        amount: actualAmount,
-        paymentMethod: data.paymentMethod || 'UPI',
-        gatewayPaymentId: transaction.verification.paymentReferenceId,
-      }
-    );
+    await paymentRepo.updateByTransactionId(transaction._id, {
+      status: 'PROCESSING',
+      amount: actualAmount,
+      paymentMethod: data.paymentMethod || 'UPI',
+      gatewayPaymentId: transaction.verification.paymentReferenceId,
+    });
 
     return transaction;
   }

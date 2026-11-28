@@ -26,6 +26,10 @@ class PaymentRepository {
     return Payment.findByIdAndUpdate(id, { $set: updates }, { returnDocument: 'after', runValidators: true });
   }
 
+  async updateByTransactionId(transactionId, updates) {
+    return Payment.findOneAndUpdate({ transactionId }, { $set: updates }, { returnDocument: 'after', runValidators: true });
+  }
+
   async count(filter = {}) {
     return Payment.countDocuments(filter);
   }

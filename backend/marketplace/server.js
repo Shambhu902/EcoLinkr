@@ -3,14 +3,12 @@ dotenv.config();
 
 const app = require('./app');
 const { connectDB, disconnectDB } = require('./config/db');
-const { seedMarketplace } = require('./seed');
 
 const PORT = Number(process.env.PORT || 7000);
 
 async function startServer() {
   try {
     await connectDB();
-    await seedMarketplace();
 
     const server = app.listen(PORT, () => {
       console.log(`[Marketplace] Service is running on port ${PORT}`);

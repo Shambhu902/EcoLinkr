@@ -54,44 +54,45 @@ export default function PricingPage() {
   }, [selectedMatId, calcWeight, calcCondition]);
 
   return (
-    <div className="space-y-12 py-8 max-w-6xl mx-auto">
+    <div className="w-full space-y-8 pb-12">
       {/* Header */}
-      <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121214] text-[#C6F432] text-xs font-mono uppercase tracking-wider">
-          <DollarSign className="w-3.5 h-3.5" /> Open Market Indices
+      <div className="border-b border-[#202620] pb-6">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">INDEX MATRIX</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-          Transparent E-Waste Pricing Engine
+        <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          TRANSPARENT E-WASTE PRICING ENGINE
         </h1>
-        <p className="text-sm text-[#A1A1AA] leading-relaxed">
-          No opaque informal cuts. EcoLinkr benchmarks material scrap values against global precious metal refinery recoveries and published CPCB norms.
+        <p className="text-xs text-[#A2AAA0] mt-1 font-sans max-w-3xl">
+          No opaque informal cuts. EcoLinkr benchmarks material scrap values against global precious metal refinery recoveries and published CPCB standards.
         </p>
       </div>
 
       {/* INTERACTIVE ESTIMATOR WIDGET */}
-      <div className="borderless-card p-6 sm:p-10 bg-gradient-to-r from-[#121214] via-[#141416] to-[#0F0F10] space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#19191C]">
+      <div className="card p-6 sm:p-8 bg-[#191D19] border border-[#202620] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#202620]">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#C6F432]" />
+            <h2 className="text-sm font-bold font-mono text-[#F4F6F1] flex items-center gap-2 uppercase tracking-wider">
+              <Sparkles className="w-4 h-4 text-[#39FF14]" />
               Valuation Simulator
             </h2>
-            <p className="text-xs text-[#A1A1AA]">
+            <p className="text-xs text-[#A2AAA0]">
               Test any material combination with real-time condition multipliers.
             </p>
           </div>
-          <span className="text-xs font-mono text-[#C6F432] bg-[#C6F432]/10 px-3 py-1 rounded-full self-start sm:self-auto">
+          <span className="text-xs font-mono text-[#39FF14] bg-[#111311] border border-[#202620] px-3 py-1 uppercase self-start sm:self-auto">
             Formula: Weight × Base Unit Rate × Condition
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#A1A1AA]">Material Type</label>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Material Type</label>
             <select
               value={selectedMatId}
               onChange={(e) => setSelectedMatId(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-sm text-white"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             >
               {pricingList.map((p) => (
                 <option key={p.materialId} value={p.materialId}>
@@ -101,24 +102,24 @@ export default function PricingPage() {
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#A1A1AA]">Weight / Units</label>
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Weight / Units</label>
             <input
               type="number"
               min="0.5"
               step="0.5"
               value={calcWeight}
               onChange={(e) => setCalcWeight(Number(e.target.value))}
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-sm text-white font-mono"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#A1A1AA]">Condition Grade</label>
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Condition Grade</label>
             <select
               value={calcCondition}
               onChange={(e) => setCalcCondition(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-sm text-white capitalize"
+              className="input-field w-full px-3 py-2 text-xs font-mono capitalize"
             >
               <option value="brandNew">Brand New (1.25x – 1.5x)</option>
               <option value="working">Working Intact (1.0x)</option>
@@ -131,22 +132,22 @@ export default function PricingPage() {
 
         {/* Valuation Result Display */}
         {valuationResult && (
-          <div className="p-6 rounded-2xl bg-[#0B0B0C] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="p-5 bg-[#111311] border border-[#202620] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-1">
-              <div className="text-xs text-[#A1A1AA] uppercase font-mono">
+              <div className="text-[10px] text-[#737C73] uppercase font-mono">
                 {valuationResult.materialName} ({valuationResult.unitsEvaluated} {valuationResult.unit})
               </div>
-              <div className="text-3xl font-extrabold font-mono text-[#C6F432]">
+              <div className="text-3xl font-bold font-mono text-[#39FF14]">
                 ₹{valuationResult.estimatedValue?.toLocaleString()}
               </div>
-              <div className="text-xs text-[#A1A1AA]">
-                Effective Unit Rate: <strong className="text-white font-mono">₹{valuationResult.applicablePricePerUnit} / {valuationResult.unit}</strong>
+              <div className="text-xs text-[#A2AAA0] font-mono">
+                Effective Unit Rate: <span className="text-[#F4F6F1] font-bold">₹{valuationResult.applicablePricePerUnit} / {valuationResult.unit}</span>
               </div>
             </div>
 
             <NextLink
               href="/register?role=COLLECTOR"
-              className="px-6 py-3 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors flex items-center justify-center gap-2"
+              className="btn-primary px-6 py-2.5 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
             >
               List This Batch For Offers
               <ArrowRight className="w-4 h-4" />
@@ -157,30 +158,32 @@ export default function PricingPage() {
 
       {/* PRICING TABLE */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-white">Published Scrap Benchmark Indices</h2>
-        <div className="borderless-card overflow-x-auto bg-[#121214]">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#19191C] text-[#A1A1AA] uppercase font-mono text-[10px]">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+          Published Scrap Benchmark Indices
+        </h2>
+        <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+          <table className="w-full text-left text-xs font-sans">
+            <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
               <tr>
-                <th className="px-6 py-3.5">Material</th>
-                <th className="px-6 py-3.5">Category</th>
-                <th className="px-6 py-3.5">Base Spot Rate</th>
-                <th className="px-6 py-3.5">Working Condition</th>
-                <th className="px-6 py-3.5">Scrap Condition</th>
-                <th className="px-6 py-3.5">Brand New</th>
+                <th className="px-5 py-3">Material</th>
+                <th className="px-5 py-3">Category</th>
+                <th className="px-5 py-3">Base Benchmark</th>
+                <th className="px-5 py-3">Working (1.0x)</th>
+                <th className="px-5 py-3">Scrap (0.25x)</th>
+                <th className="px-5 py-3">Brand New (1.25x)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#19191C]">
+            <tbody className="divide-y divide-[#202620]">
               {pricingList.map((item) => (
-                <tr key={item.materialId} className="hover:bg-[#151518]">
-                  <td className="px-6 py-4 font-semibold text-white">{item.name}</td>
-                  <td className="px-6 py-4 text-[#A1A1AA]">{item.category}</td>
-                  <td className="px-6 py-4 font-mono font-bold text-[#C6F432]">
+                <tr key={item.materialId} className="hover:bg-[#202620]/40 transition-colors">
+                  <td className="px-5 py-3.5 font-bold font-mono text-[#F4F6F1] text-xs">{item.name}</td>
+                  <td className="px-5 py-3.5 text-[#A2AAA0] font-mono">{item.category}</td>
+                  <td className="px-5 py-3.5 font-mono font-bold text-[#39FF14]">
                     ₹{item.basePrice} / {item.unit}
                   </td>
-                  <td className="px-6 py-4 font-mono text-white">₹{item.workingPrice}</td>
-                  <td className="px-6 py-4 font-mono text-[#A1A1AA]">₹{item.scrapPrice}</td>
-                  <td className="px-6 py-4 font-mono text-[#F5E6CC]">₹{item.brandNewPrice}</td>
+                  <td className="px-5 py-3.5 font-mono text-[#F4F6F1]">₹{item.workingPrice}</td>
+                  <td className="px-5 py-3.5 font-mono text-[#737C73]">₹{item.scrapPrice}</td>
+                  <td className="px-5 py-3.5 font-mono text-[#A3FF12]">₹{item.brandNewPrice}</td>
                 </tr>
               ))}
             </tbody>

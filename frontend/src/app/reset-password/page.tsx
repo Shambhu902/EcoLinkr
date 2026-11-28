@@ -3,7 +3,6 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import NextLink from 'next/link';
-import { motion } from 'framer-motion';
 import { Lock, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { authApi } from '@/lib/api';
 
@@ -57,35 +56,35 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md space-y-8">
+    <div className="w-full max-w-md space-y-6">
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-[#C6F432]/10 flex items-center justify-center text-[#C6F432] mx-auto mb-4">
-          <Lock className="w-6 h-6" />
+        <div className="w-12 h-12 bg-[#191D19] border border-[#202620] flex items-center justify-center text-[#39FF14] mx-auto mb-3">
+          <Lock className="w-5 h-5" />
         </div>
-        <h1 className="text-3xl font-black text-white">Create New Password</h1>
-        <p className="text-sm text-[#A1A1AA]">
+        <h1 className="text-2xl font-bold font-mono text-[#F4F6F1]">CREATE NEW PASSWORD</h1>
+        <p className="text-xs text-[#A2AAA0] font-sans">
           Enter your recovery token and new secure password.
         </p>
       </div>
 
-      <div className="borderless-card p-8 space-y-6">
+      <div className="card p-6 sm:p-8 bg-[#191D19] border border-[#202620] space-y-5">
         {errorMsg && (
-          <div className="p-4 rounded-xl bg-red-500/10 text-red-400 text-sm flex items-center gap-2">
+          <div className="p-3 bg-red-950/20 border border-red-500/40 text-red-400 text-xs font-mono flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm flex items-center gap-2">
+          <div className="p-3 bg-[#111311] border border-[#39FF14]/40 text-[#39FF14] text-xs font-mono flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
               Reset Token
             </label>
             <input
@@ -94,12 +93,12 @@ function ResetPasswordForm() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste recovery token"
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] transition-colors font-mono"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
               New Password
             </label>
             <input
@@ -107,13 +106,13 @@ function ResetPasswordForm() {
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="At least 8 characters"
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] transition-colors"
+              placeholder="Minimum 8 characters"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
               Confirm New Password
             </label>
             <input
@@ -121,27 +120,33 @@ function ResetPasswordForm() {
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter new password"
-              className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] transition-colors"
+              placeholder="Re-enter password"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
           <button
             type="submit"
-            disabled={isLoading || !token}
-            className="w-full py-3.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-sm hover:bg-[#B5E622] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            disabled={isLoading}
+            className="btn-primary w-full py-2.5 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
           >
-            {isLoading ? 'Updating password...' : 'Save New Password'}
-            <ArrowRight className="w-4 h-4" />
+            {isLoading ? (
+              <span className="w-4 h-4 border-2 border-[#111311] border-t-transparent animate-spin" />
+            ) : (
+              <>
+                Update Password
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 
-        <div className="text-center pt-2">
+        <div className="pt-2 text-center">
           <NextLink
             href="/login"
-            className="text-xs text-[#A1A1AA] hover:text-white transition-colors"
+            className="text-xs font-mono text-[#737C73] hover:text-[#F4F6F1] transition-colors"
           >
-            Cancel and Return to Sign In
+            Back to Login
           </NextLink>
         </div>
       </div>
@@ -151,8 +156,8 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-[75vh] flex items-center justify-center py-12 px-4">
-      <Suspense fallback={<div className="text-sm text-[#A1A1AA]">Loading reset form...</div>}>
+    <div className="w-full min-h-[75vh] flex items-center justify-center py-12 px-4">
+      <Suspense fallback={<div className="text-center font-mono text-xs text-[#737C73]">Loading reset interface...</div>}>
         <ResetPasswordForm />
       </Suspense>
     </div>

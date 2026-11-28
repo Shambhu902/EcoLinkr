@@ -5,7 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'EcoLinkr — Turning E-Waste Into Opportunity',
+  title: 'EcoLinkr — Industrial Circular E-Waste Platform',
   description:
     'A unified circular e-waste platform connecting collectors and certified recyclers through transparent valuation, instant marketplace bidding, and cryptographic handover verification.',
 };
@@ -17,10 +17,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#0B0B0C] text-white flex flex-col antialiased selection:bg-[#C6F432] selection:text-[#0B0B0C]">
+      <body className="min-h-screen bg-[#111311] text-[#F4F6F1] flex flex-col antialiased selection:bg-[#39FF14] selection:text-[#111311] w-full m-0 p-0">
         <AuthProvider>
           <Navbar />
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
             {children}
           </main>
           <Footer />

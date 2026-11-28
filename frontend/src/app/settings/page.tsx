@@ -72,7 +72,7 @@ export default function SettingsPage() {
       setOtpSent(true);
       setOtpMsg({
         type: 'success',
-        text: `OTP sent! Verification code for testing: ${res.otp || '123456'}`,
+        text: `OTP verification code dispatched to registered mobile: ${res.otp || '123456'}`,
       });
     } catch (err: any) {
       setOtpMsg({ type: 'error', text: err.message || 'Failed to request OTP.' });
@@ -98,34 +98,43 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 py-8">
+    <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="space-y-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ACCOUNT SECURITY</span>
+          </div>
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            SECURITY & ACCOUNT GOVERNANCE
+          </h1>
+          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+            Manage credentials, two-factor phone verification, and session revocations.
+          </p>
+        </div>
+
         <NextLink
           href="/profile"
-          className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
+          className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-2 self-start sm:self-auto"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Profile
         </NextLink>
-        <h1 className="text-3xl font-black text-white">Security & Account Settings</h1>
-        <p className="text-sm text-[#A1A1AA]">
-          Manage credentials, two-factor phone verification, and session security.
-        </p>
       </div>
 
       {/* Change Password Card */}
-      <div className="borderless-card p-6 space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#C6F432]" />
-          Change Password
+      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-[#39FF14]" />
+          Change Account Password
         </h2>
 
         {passwordMsg && (
           <div
-            className={`p-4 rounded-xl text-xs flex items-center gap-2 ${
+            className={`p-3 text-xs font-mono border flex items-center gap-2 ${
               passwordMsg.type === 'success'
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-red-500/10 text-red-400'
+                ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
+                : 'bg-red-950/20 border-red-500/50 text-red-400'
             }`}
           >
             {passwordMsg.type === 'success' ? (
@@ -138,8 +147,8 @@ export default function SettingsPage() {
         )}
 
         <form onSubmit={handlePasswordChange} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+          <div className="space-y-1">
+            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
               Current Password
             </label>
             <input
@@ -147,13 +156,13 @@ export default function SettingsPage() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+              className="input-field w-full px-3 py-2 text-xs font-mono"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                 New Password
               </label>
               <input
@@ -162,12 +171,12 @@ export default function SettingsPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Min 8 characters"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                className="input-field w-full px-3 py-2 text-xs font-mono"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                 Confirm New Password
               </label>
               <input
@@ -176,7 +185,7 @@ export default function SettingsPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                className="input-field w-full px-3 py-2 text-xs font-mono"
               />
             </div>
           </div>
@@ -184,7 +193,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={passwordLoading}
-            className="px-5 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors disabled:opacity-50"
+            className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
           >
             {passwordLoading ? 'Updating password...' : 'Update Password'}
           </button>
@@ -192,18 +201,18 @@ export default function SettingsPage() {
       </div>
 
       {/* Phone Verification Card */}
-      <div className="borderless-card p-6 space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
-          <Phone className="w-4 h-4 text-[#C6F432]" />
+      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
+          <Phone className="w-4 h-4 text-[#39FF14]" />
           Phone Number Verification
         </h2>
 
         {otpMsg && (
           <div
-            className={`p-4 rounded-xl text-xs flex items-center gap-2 ${
+            className={`p-3 text-xs font-mono border flex items-center gap-2 ${
               otpMsg.type === 'success'
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-red-500/10 text-red-400'
+                ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
+                : 'bg-red-950/20 border-red-500/50 text-red-400'
             }`}
           >
             {otpMsg.type === 'success' ? (
@@ -222,13 +231,13 @@ export default function SettingsPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 9876543210"
-              className="flex-1 px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+              className="input-field flex-1 px-3 py-2 text-xs font-mono"
             />
             <button
               type="button"
               onClick={handleRequestOtp}
               disabled={otpLoading || !phone}
-              className="px-5 py-2.5 rounded-xl bg-[#19191C] text-white hover:bg-[#222226] font-medium text-xs transition-colors shrink-0 disabled:opacity-50"
+              className="btn-secondary px-5 py-2 text-xs font-mono uppercase tracking-wider shrink-0 disabled:opacity-50"
             >
               {otpLoading ? 'Sending...' : 'Request OTP'}
             </button>
@@ -242,13 +251,13 @@ export default function SettingsPage() {
                 onChange={(e) => setOtpCode(e.target.value)}
                 placeholder="Enter 6-digit OTP"
                 maxLength={6}
-                className="w-48 px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] font-mono"
+                className="input-field w-48 px-3 py-2 text-xs font-mono"
               />
               <button
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={otpLoading || !otpCode}
-                className="px-5 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors disabled:opacity-50"
+                className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
               >
                 Confirm OTP
               </button>
@@ -258,18 +267,18 @@ export default function SettingsPage() {
       </div>
 
       {/* Session Management Card */}
-      <div className="borderless-card p-6 space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-400" />
-          Active Sessions
+      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-yellow-400 font-bold flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-yellow-400" />
+          Active Sessions & Security Revocation
         </h2>
-        <p className="text-xs text-[#A1A1AA] leading-relaxed">
+        <p className="text-xs text-[#A2AAA0] leading-relaxed font-sans">
           Logged into EcoLinkr from this browser. Terminating active sessions will invalidate all refresh tokens across all devices.
         </p>
         <button
           type="button"
           onClick={logout}
-          className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-400 font-semibold text-xs hover:bg-red-500/20 transition-colors"
+          className="px-4 py-2 border border-red-500/40 text-red-400 hover:bg-red-950/30 font-mono text-xs uppercase tracking-wider transition-colors"
         >
           Sign Out of All Sessions
         </button>

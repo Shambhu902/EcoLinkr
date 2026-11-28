@@ -4,16 +4,12 @@ import React, { useState, useEffect } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { marketplaceApi, authApi } from '@/lib/api';
+import { marketplaceApi } from '@/lib/api';
 import {
   DollarSign,
-  TrendingUp,
   CreditCard,
-  CheckCircle2,
   Clock,
   ArrowLeft,
-  Building2,
-  Calendar,
   Leaf,
 } from 'lucide-react';
 
@@ -22,7 +18,6 @@ export default function CollectorEarningsPage() {
   const router = useRouter();
 
   const [transactions, setTransactions] = useState<any[]>([]);
-  const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,13 +33,8 @@ export default function CollectorEarningsPage() {
   const loadFinancials = async () => {
     setLoading(true);
     try {
-      const [txnRes, payRes]: any = await Promise.all([
-        marketplaceApi.getTransactions({ collectorId: user?._id }).catch(() => ({ transactions: [] })),
-        marketplaceApi.getPayments({ collectorId: user?._id }).catch(() => ({ payments: [] })),
-      ]);
-
-      setTransactions(txnRes.transactions || []);
-      setPayments(payRes.payments || []);
+      const res: any = await marketplaceApi.getTransactions({ collectorId: user?._id }).catch(() => ({ transactions: [] }));
+      setTransactions(res.transactions || []);
     } catch (err) {
       console.error('Failed to load collector financial telemetry:', err);
     } finally {
@@ -69,128 +59,128 @@ export default function CollectorEarningsPage() {
   );
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="w-full space-y-6 py-4 font-mono">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="border border-[#202620] bg-[#191D19] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <NextLink
             href="/dashboard/collector"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
+            className="inline-flex items-center gap-1.5 text-xs text-[#A2AAA0] hover:text-[#39FF14] transition-colors mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Collector Dashboard
           </NextLink>
-          <h1 className="text-3xl font-black text-white">Earnings & Payouts</h1>
-          <p className="text-sm text-[#A1A1AA]">
-            Track settled recycling revenue, verified payment receipts, and pending payout dues.
+          <h1 className="text-2xl sm:text-3xl font-black text-[#F4F6F1] uppercase">Earnings & Settlements</h1>
+          <p className="text-xs text-[#A2AAA0]">
+            Track verified recycling payouts, settled balances, and pending handover receipts.
           </p>
         </div>
       </div>
 
       {/* Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="borderless-card p-6 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="border border-[#202620] bg-[#191D19] p-6 space-y-2">
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#737C73]">
             <span>Total Settled Earnings</span>
-            <DollarSign className="w-4 h-4 text-[#C6F432]" />
+            <DollarSign className="w-4 h-4 text-[#39FF14]" />
           </div>
-          <div className="text-3xl font-black text-[#C6F432]">
+          <div className="text-3xl font-black text-[#39FF14]">
             ₹{totalSettledEarnings.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#A1A1AA]">Credited across {completedTransactions.length} completed transactions</p>
+          <p className="text-[11px] text-[#A2AAA0]">Credited across {completedTransactions.length} completed handovers</p>
         </div>
 
-        <div className="borderless-card p-6 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+        <div className="border border-[#202620] bg-[#191D19] p-6 space-y-2">
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#737C73]">
             <span>Pending Payout Dues</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-3xl font-black text-white">
+          <div className="text-3xl font-black text-[#F4F6F1]">
             ₹{totalPendingDues.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#A1A1AA]">In {pendingTransactions.length} ongoing handover verifications</p>
+          <p className="text-[11px] text-[#A2AAA0]">In {pendingTransactions.length} active transactions</p>
         </div>
 
-        <div className="borderless-card p-6 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+        <div className="border border-[#202620] bg-[#191D19] p-6 space-y-2">
+          <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#737C73]">
             <span>E-Waste Diverted</span>
-            <Leaf className="w-4 h-4 text-[#006B70]" />
+            <Leaf className="w-4 h-4 text-[#39FF14]" />
           </div>
-          <div className="text-3xl font-black text-[#F5E6CC]">
+          <div className="text-3xl font-black text-[#A3FF12]">
             {Math.round(totalKgDiverted * 10) / 10} kg
           </div>
-          <p className="text-[11px] text-[#A1A1AA]">Diverted from illegal landfills into certified recycling</p>
+          <p className="text-[11px] text-[#A2AAA0]">Diverted from landfills into authorized dismantling</p>
         </div>
       </div>
 
       {/* Payment Configuration Info */}
-      <div className="borderless-card p-6 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-[#C6F432]" />
-            Payout Account Destination
+      <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3">
+        <div className="flex items-center justify-between border-b border-[#202620] pb-2">
+          <h3 className="text-xs uppercase font-bold text-[#F4F6F1] flex items-center gap-2">
+            <CreditCard className="w-4 h-4 text-[#39FF14]" />
+            Settlement Account Destination
           </h3>
           <NextLink
             href="/profile"
-            className="text-xs font-mono text-[#C6F432] hover:underline"
+            className="text-xs text-[#39FF14] hover:underline"
           >
             Update in Profile →
           </NextLink>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono text-[#A1A1AA]">
-          <div className="p-3 rounded-xl bg-[#19191C]">
-            <span className="text-white block">Method:</span>
-            {user?.preferredPaymentMethod || 'UPI (Direct)'}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="p-3 bg-[#111311] border border-[#202620]">
+            <span className="text-[#737C73] block text-[10px] uppercase">Channel</span>
+            <span className="text-[#F4F6F1] font-bold">{user?.preferredPaymentMethod || 'UPI (Direct)'}</span>
           </div>
-          <div className="p-3 rounded-xl bg-[#19191C]">
-            <span className="text-white block">UPI / Bank Identifier:</span>
-            {user?.paymentDetails?.upiId || user?.paymentDetails?.accountNumber || 'rahul@okaxis (Configured)'}
+          <div className="p-3 bg-[#111311] border border-[#202620]">
+            <span className="text-[#737C73] block text-[10px] uppercase">Identifier</span>
+            <span className="text-[#F4F6F1] font-bold">{user?.paymentDetails?.upiId || user?.paymentDetails?.accountNumber || 'Not Configured'}</span>
           </div>
-          <div className="p-3 rounded-xl bg-[#19191C]">
-            <span className="text-white block">Settlement SLA:</span>
-            Instant upon physical QR verification
+          <div className="p-3 bg-[#111311] border border-[#202620]">
+            <span className="text-[#737C73] block text-[10px] uppercase">Protocol</span>
+            <span className="text-[#39FF14] font-bold">Instant upon physical QR verification</span>
           </div>
         </div>
       </div>
 
       {/* Payout History Table */}
-      <div className="borderless-card p-6 space-y-4">
-        <h3 className="text-base font-bold text-white">Settlement History</h3>
+      <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
+        <h3 className="text-xs uppercase font-bold text-[#F4F6F1]">Settlement History</h3>
 
         {loading ? (
-          <div className="text-center py-8 text-sm text-[#A1A1AA]">Loading payout history...</div>
+          <div className="text-center py-8 text-xs text-[#737C73]">Loading settlement history...</div>
         ) : completedTransactions.length === 0 ? (
-          <div className="text-center py-8 text-sm text-[#A1A1AA]">
-            No completed transaction payouts recorded yet.
+          <div className="text-center py-8 text-xs text-[#A2AAA0]">
+            Your earnings will appear here after completed transactions.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#19191C] text-[#A1A1AA]">
-                  <th className="pb-3 font-medium">Transaction</th>
-                  <th className="pb-3 font-medium">Recycler</th>
-                  <th className="pb-3 font-medium">Material</th>
-                  <th className="pb-3 font-medium">Amount</th>
-                  <th className="pb-3 font-medium">Method</th>
-                  <th className="pb-3 font-medium">Date</th>
-                  <th className="pb-3 font-medium">Status</th>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Recycler</th>
+                  <th>Material</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Date</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#19191C]">
+              <tbody>
                 {completedTransactions.map((t) => (
-                  <tr key={t._id} className="hover:bg-[#19191C]/50 transition-colors">
-                    <td className="py-3 text-white">{t.transactionNumber}</td>
-                    <td className="py-3 text-[#A1A1AA]">{t.recyclerName}</td>
-                    <td className="py-3 text-[#A1A1AA]">{t.materialName}</td>
-                    <td className="py-3 text-[#C6F432] font-bold">
+                  <tr key={t._id}>
+                    <td className="text-[#F4F6F1] font-bold">{t.transactionNumber}</td>
+                    <td className="text-[#A2AAA0]">{t.recyclerName}</td>
+                    <td className="text-[#A2AAA0]">{t.materialName}</td>
+                    <td className="text-[#39FF14] font-bold">
                       ₹{(t.verification?.actualAmountPaid || t.agreedAmount)?.toLocaleString('en-IN')}
                     </td>
-                    <td className="py-3 text-[#A1A1AA]">{t.verification?.paymentMethod || 'UPI'}</td>
-                    <td className="py-3 text-[#A1A1AA]">
+                    <td className="text-[#A2AAA0]">{t.verification?.paymentMethod || 'UPI'}</td>
+                    <td className="text-[#737C73]">
                       {new Date(t.updatedAt || t.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="py-3">
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold text-[10px]">
+                    <td>
+                      <span className="badge-neon">
                         SETTLED
                       </span>
                     </td>

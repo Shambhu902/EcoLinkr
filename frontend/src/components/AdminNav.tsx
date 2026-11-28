@@ -12,8 +12,6 @@ import {
   ShoppingBag,
   ArrowRightLeft,
   CreditCard,
-  BarChart3,
-  FileText,
 } from 'lucide-react';
 
 export default function AdminNav() {
@@ -28,13 +26,11 @@ export default function AdminNav() {
     { label: 'Marketplace', href: '/admin/marketplace', icon: ShoppingBag },
     { label: 'Transactions', href: '/admin/transactions', icon: ArrowRightLeft },
     { label: 'Payments', href: '/admin/payments', icon: CreditCard },
-    { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-    { label: 'Audit Logs', href: '/admin/audit-logs', icon: FileText },
   ];
 
   return (
-    <div className="w-full overflow-x-auto scrollbar-none py-2 mb-6">
-      <div className="flex items-center gap-1.5 p-1.5 bg-[#121214] rounded-2xl w-max min-w-full">
+    <div className="w-full overflow-x-auto py-2 mb-6 border-b border-[#202620]">
+      <div className="flex items-center gap-1 bg-[#191D19] p-1 border border-[#202620] w-max min-w-full">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -42,13 +38,13 @@ export default function AdminNav() {
             <NextLink
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
                 isActive
-                  ? 'bg-[#C6F432] text-[#0B0B0C] font-semibold shadow-sm'
-                  : 'text-[#A1A1AA] hover:text-white hover:bg-[#1A1A1E]'
+                  ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+                  : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#202620] border-transparent'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#0B0B0C]' : 'text-[#A1A1AA]'}`} />
+              <Icon className="w-3.5 h-3.5" />
               <span>{item.label}</span>
             </NextLink>
           );

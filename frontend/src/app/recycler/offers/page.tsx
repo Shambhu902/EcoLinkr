@@ -90,101 +90,109 @@ export default function RecyclerOffersPage() {
   };
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <NextLink
-            href="/dashboard/recycler"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Recycler Dashboard
-          </NextLink>
-          <h1 className="text-3xl font-black text-white">Manage Submitted Offers</h1>
-          <p className="text-sm text-[#A1A1AA]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">RECYCLER OPERATIONS</span>
+          </div>
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            SUBMITTED PURCHASE OFFERS
+          </h1>
+          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
             Track status of purchase bids submitted on collector e-waste listings.
           </p>
         </div>
 
-        <NextLink
-          href="/marketplace"
-          className="px-5 py-3 rounded-2xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors flex items-center gap-2 self-start sm:self-auto"
-        >
-          Browse Marketplace
-        </NextLink>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <NextLink
+            href="/dashboard/recycler"
+            className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-2"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Dashboard
+          </NextLink>
+          <NextLink
+            href="/marketplace"
+            className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider"
+          >
+            Browse Marketplace
+          </NextLink>
+        </div>
       </div>
 
       {loading ? (
-        <div className="borderless-card p-12 text-center text-[#A1A1AA] text-sm">
+        <div className="card p-12 text-center text-[#737C73] text-xs font-mono uppercase tracking-wider bg-[#191D19] border border-[#202620]">
           Loading submitted offers...
         </div>
       ) : offers.length === 0 ? (
-        <div className="borderless-card p-12 text-center space-y-4">
-          <Send className="w-10 h-10 text-[#A1A1AA] mx-auto opacity-50" />
-          <h3 className="text-base font-bold text-white">No active proposals</h3>
-          <p className="text-xs text-[#A1A1AA] max-w-sm mx-auto">
+        <div className="card p-12 text-center space-y-3 bg-[#191D19] border border-[#202620]">
+          <Send className="w-8 h-8 text-[#737C73] mx-auto opacity-50" />
+          <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">No offers received</h3>
+          <p className="text-xs text-[#737C73] max-w-sm mx-auto font-sans">
             You haven&apos;t placed any bids on marketplace listings. Discover available e-waste lots to place competitive purchase offers.
           </p>
           <NextLink
             href="/marketplace"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs"
+            className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-wider mt-2"
           >
             Explore Marketplace Now
           </NextLink>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {offers.map((offer) => (
             <div
               key={offer._id}
-              className="borderless-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]"
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono uppercase font-bold ${
+                    className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
                       offer.status === 'ACCEPTED'
-                        ? 'bg-emerald-500/10 text-emerald-400'
+                        ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
                         : offer.status === 'ACTIVE'
-                        ? 'bg-[#C6F432]/10 text-[#C6F432]'
+                        ? 'border-[#A3FF12]/40 text-[#A3FF12] bg-[#202620]'
                         : offer.status === 'REJECTED'
-                        ? 'bg-red-500/10 text-red-400'
-                        : 'bg-zinc-800 text-zinc-400'
+                        ? 'border-red-500/40 text-red-400 bg-red-950/20'
+                        : 'border-[#202620] text-[#737C73] bg-[#111311]'
                     }`}
                   >
                     {offer.status}
                   </span>
-                  <span className="text-xs text-white font-medium">
+                  <span className="text-xs text-[#F4F6F1] font-mono font-medium">
                     {offer.listingId?.title || 'E-Waste Item'}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#A1A1AA] font-mono">
-                  <span>
+                <div className="flex flex-wrap items-center gap-6 text-xs text-[#A2AAA0] font-mono">
+                  <div>
                     Offered Price:{' '}
-                    <span className="text-white font-bold">₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}</span>
-                  </span>
-                  <span>Unit Rate: ₹{offer.offeredPricePerUnit}</span>
-                  <span>Validity: {offer.validityDays} Days</span>
+                    <span className="text-[#39FF14] font-bold">₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div>Unit Rate: ₹{offer.offeredPricePerUnit}</div>
+                  <div>Validity: {offer.validityDays} Days</div>
                   {offer.proposedPickupDate && (
-                    <span>Pickup: {new Date(offer.proposedPickupDate).toLocaleDateString()}</span>
+                    <div>Pickup: {new Date(offer.proposedPickupDate).toLocaleDateString()}</div>
                   )}
                 </div>
 
                 {offer.message && (
-                  <p className="text-xs text-[#F5E6CC]/80 italic bg-[#19191C] p-2.5 rounded-xl">
+                  <p className="text-xs text-[#A2AAA0] italic bg-[#111311] border border-[#202620] p-2.5 font-sans">
                     &ldquo;{offer.message}&rdquo;
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 {offer.status === 'ACTIVE' && (
                   <>
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(offer)}
-                      className="px-3.5 py-2 rounded-xl bg-[#19191C] text-white hover:bg-[#202024] font-medium text-xs flex items-center gap-1.5 transition-colors"
+                      className="btn-secondary px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       Adjust
@@ -192,7 +200,7 @@ export default function RecyclerOffersPage() {
                     <button
                       type="button"
                       onClick={() => handleWithdrawOffer(offer._id)}
-                      className="px-3.5 py-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 font-medium text-xs flex items-center gap-1.5 transition-colors"
+                      className="px-3.5 py-1.5 border border-red-500/40 text-red-400 hover:bg-red-950/30 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Withdraw
@@ -203,7 +211,7 @@ export default function RecyclerOffersPage() {
                 {offer.status === 'ACCEPTED' && (
                   <NextLink
                     href="/recycler/transactions"
-                    className="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 font-semibold text-xs flex items-center gap-1.5"
+                    className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                   >
                     View Transaction →
                   </NextLink>
@@ -216,12 +224,14 @@ export default function RecyclerOffersPage() {
 
       {/* Edit Modal */}
       {editingOffer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="borderless-card p-6 w-full max-w-md space-y-4 bg-[#121214]">
-            <h3 className="text-base font-bold text-white">Adjust Offer Pricing</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+          <div className="card p-6 w-full max-w-md space-y-4 bg-[#191D19] border border-[#202620]">
+            <div className="border-b border-[#202620] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">Adjust Offer Pricing</h3>
+            </div>
             <form onSubmit={handleSaveEdit} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   Rate per Unit (₹)
                 </label>
                 <input
@@ -233,12 +243,12 @@ export default function RecyclerOffersPage() {
                     setNewPrice(p);
                     setNewTotal(p * (editingOffer.listingId?.weight || 1));
                   }}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   Total Bid Amount (₹)
                 </label>
                 <input
@@ -246,34 +256,34 @@ export default function RecyclerOffersPage() {
                   required
                   value={newTotal}
                   onChange={(e) => setNewTotal(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   Message to Collector
                 </label>
                 <textarea
                   rows={2}
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] resize-none"
+                  className="input-field w-full px-3 py-2 text-xs font-sans resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#202620]">
                 <button
                   type="button"
                   onClick={() => setEditingOffer(null)}
-                  className="px-4 py-2 rounded-xl text-xs text-[#A1A1AA] hover:text-white"
+                  className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="px-4 py-2 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] disabled:opacity-50"
+                  className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
                 >
                   {isUpdating ? 'Saving...' : 'Update Offer'}
                 </button>

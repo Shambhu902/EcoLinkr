@@ -4,14 +4,14 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Recycle, ArrowRight, ShieldAlert, Sparkles } from 'lucide-react';
+import { Recycle, ArrowRight, ShieldAlert, Lock, Mail } from 'lucide-react';
 
 function LoginForm() {
-  const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect');
+  const redirect = searchParams.get('redirect');
 
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,8 +24,8 @@ function LoginForm() {
 
     try {
       const user = await login({ email, password });
-      if (redirectUrl) {
-        router.push(redirectUrl);
+      if (redirect) {
+        router.push(redirect);
       } else if (user.role === 'ADMIN') {
         router.push('/dashboard/admin');
       } else if (user.role === 'RECYCLER') {
@@ -40,112 +40,91 @@ function LoginForm() {
     }
   };
 
-  const setDemoCredentials = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError(null);
-  };
-
   return (
-    <div className="max-w-md mx-auto py-12 px-4 space-y-8">
-      <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#C6F432] mb-2">
-          <Recycle className="w-6 h-6 text-[#0B0B0C]" />
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Sign In to EcoLinkr</h1>
-        <p className="text-sm text-[#A1A1AA]">
-          Access your collector listings, recycler bids, or administrative portal.
-        </p>
-      </div>
-
-      {/* Quick Demo Persona Switcher */}
-      <div className="borderless-card p-4 space-y-2 bg-[#121214]">
-        <div className="text-xs font-mono uppercase text-[#A1A1AA] flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#C6F432]" /> Instant Demo Sign-In
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => setDemoCredentials('collector@ecolinkr.com', 'Collector@123')}
-            className="p-2 text-left rounded-xl bg-[#19191C] hover:bg-[#202024] transition-colors text-xs"
-          >
-            <div className="font-semibold text-white">Collector</div>
-            <div className="text-[10px] text-[#A1A1AA]">Rahul Sharma</div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDemoCredentials('recycler@ecolinkr.com', 'Recycler@123')}
-            className="p-2 text-left rounded-xl bg-[#19191C] hover:bg-[#202024] transition-colors text-xs"
-          >
-            <div className="font-semibold text-white">Recycler</div>
-            <div className="text-[10px] text-[#A1A1AA]">GreenTech Ltd</div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setDemoCredentials('admin@ecolinkr.com', 'AdminPassword@2026')}
-            className="p-2 text-left rounded-xl bg-[#19191C] hover:bg-[#202024] transition-colors text-xs"
-          >
-            <div className="font-semibold text-white">Admin</div>
-            <div className="text-[10px] text-[#A1A1AA]">Operations</div>
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="p-4 rounded-xl bg-red-950/40 text-red-300 text-xs flex items-start gap-2">
-          <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="borderless-card p-6 sm:p-8 space-y-5 bg-[#121214]">
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-[#A1A1AA]">Email Address</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="e.g. collector@ecolinkr.com"
-            className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm placeholder-[#71717A]"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-[#A1A1AA]">Password</label>
+    <div className="w-full py-12 px-4 flex justify-center">
+      <div className="w-full max-w-xl space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#191D19] border border-[#202620] text-xs font-mono text-[#39FF14] uppercase tracking-wider">
+            <Recycle className="w-3.5 h-3.5" />
+            <span>AUTHENTICATED ACCESS</span>
           </div>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••••"
-            className="w-full px-4 py-3 rounded-xl bg-[#19191C] text-white text-sm placeholder-[#71717A]"
-          />
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            SIGN IN TO ECOLINKR
+          </h1>
+          <p className="text-xs text-[#A2AAA0] font-sans">
+            Access your real-time e-waste trading ledger, telemetry, and payouts.
+          </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full py-3.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-sm hover:bg-[#B5E622] transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-        >
-          {isSubmitting ? (
-            <span className="w-4 h-4 border-2 border-[#0B0B0C] border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <>
-              Sign In
-              <ArrowRight className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      </form>
+        {error && (
+          <div className="p-4 bg-red-950/20 border border-red-500/50 text-red-400 text-xs font-mono flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      <div className="text-center text-xs text-[#A1A1AA]">
-        Do not have an account?{' '}
-        <NextLink href="/register" className="text-[#C6F432] hover:underline font-medium">
-          Create collector or recycler account
-        </NextLink>
+        <form onSubmit={handleSubmit} className="card p-6 sm:p-8 space-y-5 bg-[#191D19] border border-[#202620]">
+          <div className="space-y-1.5">
+            <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0] flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5" />
+              Email Address
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="user@organization.org"
+              className="input-field w-full px-4 py-2.5 text-xs font-mono"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0] flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" />
+                Password
+              </label>
+              <NextLink
+                href="/forgot-password"
+                className="text-xs font-mono text-[#737C73] hover:text-[#39FF14] transition-colors"
+              >
+                Forgot Password?
+              </NextLink>
+            </div>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="input-field w-full px-4 py-2.5 text-xs font-mono"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="btn-primary w-full py-3 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
+          >
+            {isSubmitting ? (
+              <span className="w-4 h-4 border-2 border-[#111311] border-t-transparent animate-spin" />
+            ) : (
+              <>
+                Authenticate Session
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+
+          <div className="pt-4 border-t border-[#292F29] text-center text-xs font-mono text-[#A2AAA0]">
+            Don&apos;t have an account?{' '}
+            <NextLink href="/register" className="text-[#39FF14] hover:underline font-bold">
+              Register New Account →
+            </NextLink>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -153,7 +132,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="py-20 text-center text-xs text-[#A1A1AA]">Loading...</div>}>
+    <Suspense fallback={<div className="w-full py-20 text-center font-mono text-xs text-[#737C73]">Loading login portal...</div>}>
       <LoginForm />
     </Suspense>
   );

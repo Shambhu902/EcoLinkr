@@ -2,56 +2,56 @@
 
 import React from 'react';
 import NextLink from 'next/link';
-import { Recycle, ArrowUpRight, ShieldCheck, Cpu, Leaf } from 'lucide-react';
+import { Recycle, ShieldCheck, Cpu, Leaf } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-[#0B0B0C] border-t border-transparent pt-16 pb-12 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-12">
+    <footer className="bg-[#111311] border-t border-[#202620] pt-12 pb-8 mt-16 w-full">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10">
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-2xl bg-[#C6F432] flex items-center justify-center">
-                <Recycle className="w-5 h-5 text-[#0B0B0C]" />
+              <div className="w-8 h-8 bg-[#39FF14] flex items-center justify-center border border-[#39FF14]">
+                <Recycle className="w-4 h-4 text-[#111311]" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white">
-                Eco<span className="text-[#C6F432]">Linkr</span>
+              <span className="text-lg font-black tracking-tight text-[#F4F6F1] font-mono">
+                ECO<span className="text-[#39FF14]">LINKR</span>
               </span>
             </div>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Empowering responsible e-waste recovery with real-time valuation, transparent recycler matching, and cryptographic handover verification.
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
+              Industrial e-waste recovery ecosystem connecting collectors with verified recyclers through algorithmic valuation, transparent bidding, and cryptographic QR handover verification.
             </p>
-            <div className="flex items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121214] text-[#C6F432] text-xs font-mono">
-                <Leaf className="w-3.5 h-3.5" />
-                Zero Landfill Mission
+            <div className="flex items-center gap-2 pt-1">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#191D19] border border-[#202620] text-[#39FF14] text-[10px] font-mono uppercase tracking-wider">
+                <Leaf className="w-3 h-3 text-[#39FF14]" />
+                Zero Landfill Infrastructure
               </span>
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Platform Links */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white">Platform</h4>
-            <ul className="space-y-2 text-sm text-[#A1A1AA]">
+            <h4 className="text-[11px] uppercase font-mono tracking-wider text-[#F4F6F1] font-bold">Platform</h4>
+            <ul className="space-y-2 text-xs font-mono text-[#A2AAA0]">
               <li>
-                <NextLink href="/marketplace" className="hover:text-white transition-colors">
+                <NextLink href="/marketplace" className="hover:text-[#39FF14] transition-colors">
                   Material Marketplace
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/catalog" className="hover:text-white transition-colors">
+                <NextLink href="/catalog" className="hover:text-[#39FF14] transition-colors">
                   E-Waste Taxonomy
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/pricing" className="hover:text-white transition-colors">
-                  Transparent Pricing
+                <NextLink href="/pricing" className="hover:text-[#39FF14] transition-colors">
+                  Index Pricing
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/catalog?hazard=CRITICAL" className="hover:text-white transition-colors">
-                  Hazard Guidelines
+                <NextLink href="/how-it-works" className="hover:text-[#39FF14] transition-colors">
+                  Workflow Protocol
                 </NextLink>
               </li>
             </ul>
@@ -59,53 +59,56 @@ export const Footer: React.FC = () => {
 
           {/* Participant Roles */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white">Ecosystem</h4>
-            <ul className="space-y-2 text-sm text-[#A1A1AA]">
+            <h4 className="text-[11px] uppercase font-mono tracking-wider text-[#F4F6F1] font-bold">Ecosystem</h4>
+            <ul className="space-y-2 text-xs font-mono text-[#A2AAA0]">
               <li>
-                <NextLink href="/register?role=COLLECTOR" className="hover:text-white transition-colors">
-                  Collector Onboarding
+                <NextLink href="/register?role=COLLECTOR" className="hover:text-[#39FF14] transition-colors">
+                  Collector Registration
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/register?role=RECYCLER" className="hover:text-white transition-colors">
-                  Recycler Certification
+                <NextLink href="/register?role=RECYCLER" className="hover:text-[#39FF14] transition-colors">
+                  Recycler Authorization
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/login" className="hover:text-white transition-colors">
-                  Enterprise Portal
+                <NextLink href="/login" className="hover:text-[#39FF14] transition-colors">
+                  Operations Portal
                 </NextLink>
               </li>
               <li>
-                <NextLink href="/pricing" className="hover:text-white transition-colors">
-                  Fair Valuation Engine
+                <NextLink href="/about" className="hover:text-[#39FF14] transition-colors">
+                  Compliance & Standards
                 </NextLink>
               </li>
             </ul>
           </div>
 
-          {/* Standards & Trust */}
+          {/* Trust & Verification */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-white">Trust & Verification</h4>
-            <div className="bg-[#121214] p-4 rounded-2xl space-y-2">
-              <div className="flex items-center gap-2 text-white text-xs font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#C6F432]" />
-                CPCB Compliant Handover
+            <h4 className="text-[11px] uppercase font-mono tracking-wider text-[#F4F6F1] font-bold">Verification Engine</h4>
+            <div className="bg-[#191D19] border border-[#202620] p-4 space-y-2">
+              <div className="flex items-center gap-2 text-[#F4F6F1] text-xs font-mono font-semibold">
+                <ShieldCheck className="w-4 h-4 text-[#39FF14]" />
+                Cryptographic Custody Transfer
               </div>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Cryptographic QR codes, GPS geofencing, and photo evidence ensure verifiable custody transfers.
+              <p className="text-[11px] text-[#A2AAA0] leading-relaxed">
+                HMAC-SHA256 QR tokens, GPS coordinate matching, and digital evidence capture ensure tamper-evident custody handovers.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#A1A1AA] border-t border-[#19191C]/50 gap-4">
-          <p>© {new Date().getFullYear()} EcoLinkr Technologies. Turning E-Waste Into Opportunity.</p>
+        {/* Bottom Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-[#737C73] border-t border-[#202620] gap-4">
+          <p>© {new Date().getFullYear()} EcoLinkr Platform. All rights reserved.</p>
           <div className="flex items-center space-x-6">
-            <span>Security by Design</span>
+            <span>Security By Design</span>
             <span>Microservices Architecture</span>
-            <span className="text-[#C6F432]">All Systems Operational</span>
+            <span className="text-[#39FF14] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-[#39FF14] animate-pulse inline-block"></span>
+              All Systems Operational
+            </span>
           </div>
         </div>
       </div>

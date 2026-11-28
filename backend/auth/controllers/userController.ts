@@ -53,7 +53,7 @@ export class UserController {
 
   async verifyRecycler(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = String(req.params.id);
       const { status, notes } = req.body;
 
       if (!['VERIFIED', 'REJECTED', 'SUSPENDED'].includes(status)) {
@@ -82,7 +82,7 @@ export class UserController {
 
   async updateAccountStatus(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = String(req.params.id);
       const { accountStatus, reason } = req.body;
 
       if (!['ACTIVE', 'SUSPENDED', 'DEACTIVATED'].includes(accountStatus)) {
@@ -123,7 +123,7 @@ export class UserController {
 
   async getUserPublicInfo(req: Request, res: Response): Promise<void> {
     try {
-      const user = await userService.getProfile(req.params.id);
+      const user = await userService.getProfile(String(req.params.id));
       if (!user) {
         res.status(404).json({ success: false, message: 'User not found.' });
         return;

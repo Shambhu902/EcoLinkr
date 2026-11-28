@@ -18,10 +18,6 @@ app.use(
     allowedHeaders: [
       'Content-Type',
       'Authorization',
-      'x-user-id',
-      'x-user-role',
-      'x-user-email',
-      'x-user-name',
       'x-request-id',
     ],
     credentials: true,

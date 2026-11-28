@@ -77,17 +77,18 @@ export default function MaterialDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center">
-        <div className="inline-block w-8 h-8 border-2 border-[#C6F432] border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full py-20 flex flex-col items-center justify-center space-y-3">
+        <div className="w-8 h-8 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
+        <p className="text-xs text-[#737C73] font-mono uppercase tracking-wider">Loading specification...</p>
       </div>
     );
   }
 
   if (!material) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-xl font-bold text-white">Material specification not found</h2>
-        <NextLink href="/catalog" className="text-xs text-[#C6F432] underline">
+      <div className="w-full py-20 text-center space-y-4">
+        <h2 className="text-xl font-bold font-mono text-[#F4F6F1]">Material specification not found</h2>
+        <NextLink href="/catalog" className="text-xs text-[#39FF14] font-mono uppercase tracking-wider hover:underline">
           Return to Catalog
         </NextLink>
       </div>
@@ -95,30 +96,30 @@ export default function MaterialDetailPage() {
   }
 
   return (
-    <div className="space-y-8 py-6 max-w-5xl mx-auto">
+    <div className="w-full space-y-6 pb-12">
       {/* Back Link */}
       <NextLink
         href="/catalog"
-        className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors"
+        className="btn-secondary inline-flex items-center gap-2 px-3 py-1.5 text-xs font-mono uppercase tracking-wider"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Catalog
       </NextLink>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Main Details (8 cols) */}
-        <div className="lg:col-span-8 space-y-8">
-          <div className="borderless-card p-6 sm:p-8 space-y-6 bg-[#121214]">
+        <div className="lg:col-span-8 space-y-6">
+          <div className="card p-6 sm:p-8 space-y-5 bg-[#191D19] border border-[#202620]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="px-3 py-1 rounded-full bg-[#19191C] text-[#C6F432] font-mono text-xs">
+              <span className="px-2.5 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] font-mono text-xs uppercase">
                 {material.categoryName} · {material.subcategoryName}
               </span>
               <span
-                className={`px-3 py-1 rounded-full font-mono text-xs ${
+                className={`px-2.5 py-0.5 font-mono text-xs uppercase border ${
                   material.hazardClassification === 'CRITICAL'
-                    ? 'bg-red-500/20 text-red-400'
+                    ? 'border-red-500/40 text-red-400 bg-red-950/20'
                     : material.hazardClassification === 'HIGH'
-                    ? 'bg-[#F5E6CC]/20 text-[#F5E6CC]'
-                    : 'bg-[#006B70]/20 text-[#C6F432]'
+                    ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
+                    : 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
                 }`}
               >
                 {material.hazardClassification} HAZARD
@@ -126,21 +127,21 @@ export default function MaterialDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white">{material.name}</h1>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">{material.description}</p>
+              <h1 className="text-2xl sm:text-3xl font-bold font-mono text-[#F4F6F1]">{material.name}</h1>
+              <p className="text-xs text-[#A2AAA0] leading-relaxed font-sans">{material.description}</p>
             </div>
 
             {/* Base Spot Price Pill */}
-            <div className="p-4 rounded-2xl bg-[#0B0B0C] flex items-center justify-between">
+            <div className="p-4 bg-[#111311] border border-[#202620] flex items-center justify-between">
               <div>
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Standard Benchmark</div>
-                <div className="text-xl font-bold font-mono text-white">
-                  ₹{material.basePricePerUnit} <span className="text-xs text-[#A1A1AA]">per {material.unit}</span>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Standard Benchmark</div>
+                <div className="text-xl font-bold font-mono text-[#39FF14]">
+                  ₹{material.basePricePerUnit} <span className="text-xs text-[#737C73] font-normal">per {material.unit}</span>
                 </div>
               </div>
               <NextLink
                 href={`/marketplace?category=${material.categoryId}`}
-                className="px-4 py-2 rounded-xl bg-[#C6F432] text-[#0B0B0C] text-xs font-semibold hover:bg-[#B5E622] flex items-center gap-1.5"
+                className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
               >
                 Find Marketplace Batches
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -150,15 +151,15 @@ export default function MaterialDetailPage() {
 
           {/* Specifications Table */}
           {material.specifications && material.specifications.length > 0 && (
-            <div className="borderless-card p-6 sm:p-8 space-y-4 bg-[#121214]">
-              <h2 className="text-sm font-bold text-white uppercase font-mono tracking-wider">
+            <div className="card p-6 sm:p-8 space-y-4 bg-[#191D19] border border-[#202620]">
+              <h2 className="text-xs font-bold font-mono text-[#F4F6F1] uppercase tracking-wider">
                 Recoverable Content & Scientific Specifications
               </h2>
-              <div className="divide-y divide-[#19191C]">
+              <div className="divide-y divide-[#202620]">
                 {material.specifications.map((spec: any, idx: number) => (
                   <div key={idx} className="py-2.5 flex items-center justify-between text-xs">
-                    <span className="text-[#A1A1AA]">{spec.key}</span>
-                    <span className="font-mono text-white font-medium">{spec.value}</span>
+                    <span className="text-[#A2AAA0]">{spec.key}</span>
+                    <span className="font-mono text-[#F4F6F1] font-medium">{spec.value}</span>
                   </div>
                 ))}
               </div>
@@ -166,20 +167,20 @@ export default function MaterialDetailPage() {
           )}
 
           {/* Safety Protocols & Hazardous Substances */}
-          <div className="borderless-card p-6 sm:p-8 space-y-5 bg-[#121214]">
-            <h2 className="text-sm font-bold text-white uppercase font-mono tracking-wider flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#F5E6CC]" />
+          <div className="card p-6 sm:p-8 space-y-5 bg-[#191D19] border border-[#202620]">
+            <h2 className="text-xs font-bold font-mono text-[#F4F6F1] uppercase tracking-wider flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-yellow-400" />
               Safe Handling & Hazardous Substances Protocol
             </h2>
 
             {material.hazardousSubstances && material.hazardousSubstances.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs text-[#A1A1AA]">Hazardous compounds present:</div>
+                <div className="text-xs text-[#737C73] font-mono uppercase">Hazardous compounds present:</div>
                 <div className="flex flex-wrap gap-2">
                   {material.hazardousSubstances.map((s: string) => (
                     <span
                       key={s}
-                      className="px-3 py-1 rounded-lg bg-red-950/30 text-red-300 text-xs font-mono"
+                      className="px-2.5 py-1 bg-red-950/30 border border-red-500/40 text-red-300 text-xs font-mono"
                     >
                       {s}
                     </span>
@@ -190,12 +191,12 @@ export default function MaterialDetailPage() {
 
             {material.safetyInstructions && material.safetyInstructions.length > 0 && (
               <div className="space-y-2 pt-2">
-                <div className="text-xs text-[#A1A1AA]">Mandatory handling procedures:</div>
-                <ul className="space-y-2 text-xs text-white">
+                <div className="text-xs text-[#737C73] font-mono uppercase">Mandatory handling procedures:</div>
+                <ul className="space-y-2 text-xs text-[#F4F6F1]">
                   {material.safetyInstructions.map((ins: string, idx: number) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#C6F432] shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{ins}</span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#39FF14] shrink-0 mt-0.5" />
+                      <span className="leading-relaxed font-sans">{ins}</span>
                     </li>
                   ))}
                 </ul>
@@ -207,46 +208,46 @@ export default function MaterialDetailPage() {
         {/* Right Sidebar: Dynamic Valuation & Price History (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
           {/* VALUATION CALCULATOR */}
-          <div className="borderless-card p-6 space-y-4 bg-[#121214]">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#C6F432]">
+          <div className="card p-6 space-y-4 bg-[#191D19] border border-[#202620]">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#39FF14]">
               <Sparkles className="w-3.5 h-3.5" /> Instant Valuation Calculator
             </div>
-            <p className="text-xs text-[#A1A1AA] leading-relaxed">
-              Formula: Weight × Base Unit Rate × Condition Multiplier
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
+              Formula: Weight × Benchmark Rate × Condition Multiplier
             </p>
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[11px] text-[#A1A1AA]">Weight (kg)</label>
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Weight (kg)</label>
                 <input
                   type="number"
                   min="0.1"
                   step="0.5"
                   value={calcWeight}
                   onChange={(e) => setCalcWeight(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#19191C] text-xs text-white"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               {material.unit === 'UNIT' && (
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[#A1A1AA]">Units / Pieces</label>
+                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Units / Pieces</label>
                   <input
                     type="number"
                     min="1"
                     value={calcQuantity}
                     onChange={(e) => setCalcQuantity(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#19191C] text-xs text-white"
+                    className="input-field w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
               )}
 
               <div className="space-y-1">
-                <label className="text-[11px] text-[#A1A1AA]">Physical Condition</label>
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Physical Condition</label>
                 <select
                   value={calcCondition}
                   onChange={(e) => setCalcCondition(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#19191C] text-xs text-white capitalize"
+                  className="input-field w-full px-3 py-2 text-xs font-mono capitalize"
                 >
                   <option value="brandNew">Brand New (1.25x)</option>
                   <option value="working">Working (1.0x)</option>
@@ -256,13 +257,13 @@ export default function MaterialDetailPage() {
                 </select>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#0B0B0C] space-y-1">
-                <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Estimated Value</div>
-                <div className="text-2xl font-bold font-mono text-[#C6F432]">
+              <div className="p-4 bg-[#111311] border border-[#202620] space-y-1">
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Estimated Value</div>
+                <div className="text-2xl font-bold font-mono text-[#39FF14]">
                   ₹{calcValuation?.estimatedValue?.toLocaleString() || '0'}
                 </div>
                 {calcValuation?.estimatedRange && (
-                  <div className="text-[10px] text-[#A1A1AA] font-mono">
+                  <div className="text-[10px] text-[#737C73] font-mono">
                     Range: ₹{calcValuation.estimatedRange.low} – ₹{calcValuation.estimatedRange.high}
                   </div>
                 )}
@@ -271,22 +272,22 @@ export default function MaterialDetailPage() {
           </div>
 
           {/* PRICE HISTORY */}
-          <div className="borderless-card p-6 space-y-4 bg-[#121214]">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#F5E6CC]">
-              <History className="w-3.5 h-3.5" /> Price Audit Trail
+          <div className="card p-6 space-y-4 bg-[#191D19] border border-[#202620]">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#A3FF12]">
+              <History className="w-3.5 h-3.5" /> Price Revision Audit Log
             </div>
 
             {priceHistory.length === 0 ? (
-              <p className="text-xs text-[#A1A1AA]">Initial benchmark rate active. No revisions logged.</p>
+              <p className="text-xs text-[#737C73] font-mono">Initial benchmark rate active. No revisions logged.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {priceHistory.map((h) => (
-                  <div key={h._id} className="p-3 rounded-xl bg-[#19191C] space-y-1 text-xs">
-                    <div className="flex justify-between font-mono">
-                      <span className="text-[#A1A1AA]">₹{h.previousPrice} → <strong className="text-[#C6F432]">₹{h.newPrice}</strong></span>
-                      <span className="text-[10px] text-[#A1A1AA]">{new Date(h.createdAt).toLocaleDateString()}</span>
+                  <div key={h._id} className="p-3 bg-[#111311] border border-[#202620] space-y-1 text-xs font-mono">
+                    <div className="flex justify-between">
+                      <span className="text-[#737C73]">₹{h.previousPrice} → <strong className="text-[#39FF14]">₹{h.newPrice}</strong></span>
+                      <span className="text-[10px] text-[#737C73]">{new Date(h.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <div className="text-[11px] text-[#A1A1AA]">{h.reason}</div>
+                    <div className="text-[11px] text-[#A2AAA0] font-sans">{h.reason}</div>
                   </div>
                 ))}
               </div>

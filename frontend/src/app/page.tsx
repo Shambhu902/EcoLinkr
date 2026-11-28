@@ -2,13 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import NextLink from 'next/link';
-import { motion } from 'framer-motion';
 import {
   Recycle,
   ShieldCheck,
   TrendingUp,
   ArrowRight,
-  QrCode,
   MapPin,
   Cpu,
   Battery,
@@ -19,7 +17,6 @@ import {
   Leaf,
   CheckCircle2,
   Sparkles,
-  Award,
 } from 'lucide-react';
 import { catalogApi, marketplaceApi } from '@/lib/api';
 
@@ -36,7 +33,7 @@ export default function HomePage() {
           marketplaceApi.getListings({ status: 'AVAILABLE' }).catch(() => ({ listings: [] })),
         ]);
         if (catRes.categories) setCategories(catRes.categories);
-        if (marketRes.listings) setRecentListings(marketRes.listings.slice(0, 3));
+        if (marketRes.listings) setRecentListings(marketRes.listings.slice(0, 4));
       } catch (err) {
         console.error('Error fetching landing data:', err);
       } finally {
@@ -56,36 +53,31 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-24 py-8">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden pt-8 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121214] text-[#C6F432] text-xs font-mono uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-pulse"></span>
-              Next-Gen E-Waste Microservices Architecture
+    <div className="w-full space-y-16 py-4">
+      {/* 1. HERO SECTION - Full Width Industrial Dashboard Look */}
+      <section className="w-full border border-[#202620] bg-[#191D19] p-8 md:p-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-8 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#202620] border border-[#39FF14]/30 text-[#39FF14] text-[10px] font-mono uppercase tracking-widest">
+              <span className="w-2 h-2 bg-[#39FF14] animate-pulse"></span>
+              Unified Circular E-Waste Infrastructure
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.1]">
-              Turning E-Waste Into{' '}
-              <span className="text-[#C6F432] underline decoration-[#C6F432]/30 underline-offset-8">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-mono tracking-tight text-[#F4F6F1] leading-none uppercase">
+              Turn E-Waste Into{' '}
+              <span className="text-[#39FF14] underline decoration-[#39FF14]/40 underline-offset-8">
                 Opportunity.
               </span>
             </h1>
 
-            <p className="text-lg text-[#A1A1AA] max-w-xl leading-relaxed">
-              India&apos;s unified circular marketplace connecting collectors with verified recyclers. Transparent data-driven pricing, AI-assisted estimation, and cryptographic QR handover validation.
+            <p className="text-sm sm:text-base text-[#A2AAA0] leading-relaxed font-mono">
+              India&apos;s unified circular marketplace connecting collectors directly with authorized recyclers. Data-driven algorithmic pricing, transparent bidding, and cryptographic QR handover verification.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <NextLink
                 href="/marketplace"
-                className="px-6 py-3.5 rounded-2xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-sm hover:bg-[#B5E622] transition-transform hover:scale-[1.02] flex items-center gap-2"
+                className="btn-primary"
               >
                 Explore Marketplace
                 <ArrowRight className="w-4 h-4" />
@@ -93,334 +85,239 @@ export default function HomePage() {
 
               <NextLink
                 href="/pricing"
-                className="px-6 py-3.5 rounded-2xl bg-[#121214] text-white font-medium text-sm hover:bg-[#19191C] transition-colors flex items-center gap-2"
+                className="btn-secondary"
               >
-                Instant Price Calculator
+                Fair Valuation Index
               </NextLink>
 
               <NextLink
                 href="/register?role=RECYCLER"
-                className="px-6 py-3.5 rounded-2xl bg-transparent text-[#F5E6CC] hover:text-white font-medium text-sm transition-colors"
+                className="btn-outline"
               >
                 Recycler Onboarding →
               </NextLink>
             </div>
 
-            {/* Quick Metrics */}
-            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-[#19191C]">
-              <div>
-                <div className="text-2xl font-bold text-white font-mono">100%</div>
-                <div className="text-xs text-[#A1A1AA]">Audit Traceability</div>
+            {/* Quick Metrics Bar */}
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[#202620]">
+              <div className="bg-[#111311] border border-[#202620] p-4">
+                <div className="text-xl sm:text-2xl font-bold text-[#F4F6F1] font-mono">100%</div>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Custody Auditability</div>
               </div>
-              <div>
-                <div className="text-2xl font-bold text-[#C6F432] font-mono">₹ 0</div>
-                <div className="text-xs text-[#A1A1AA]">Middleman Fees</div>
+              <div className="bg-[#111311] border border-[#202620] p-4">
+                <div className="text-xl sm:text-2xl font-bold text-[#39FF14] font-mono">₹ 0</div>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Intermediary Tolls</div>
               </div>
-              <div>
-                <div className="text-2xl font-bold text-[#F5E6CC] font-mono">CPCB</div>
-                <div className="text-xs text-[#A1A1AA]">Compliant Standards</div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Visual Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-5 relative"
-          >
-            <div className="borderless-card p-6 sm:p-8 space-y-6 relative overflow-hidden bg-gradient-to-b from-[#121214] to-[#0F0F10]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#006B70]/30 flex items-center justify-center text-[#C6F432]">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Cryptographic Handover</h3>
-                    <p className="text-xs text-[#A1A1AA]">Verified Custody Transfer</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#C6F432]/10 text-[#C6F432] text-xs font-mono">
-                  ACTIVE SAGA
-                </span>
-              </div>
-
-              {/* Simulation Visual Box */}
-              <div className="p-4 rounded-xl bg-[#0B0B0C] space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">Handover Protocol:</span>
-                  <span className="font-mono text-white">TXN-2026-OKHLA-98</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">GPS Proximity Validation:</span>
-                  <span className="text-[#C6F432] font-medium flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> 18m separation (Passed)
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">Weight Tolerance Check:</span>
-                  <span className="font-mono text-white">45.0 kg (±0.0% dev)</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#A1A1AA]">Instant Settlement:</span>
-                  <span className="font-mono font-bold text-[#F5E6CC]">₹ 18,900 UPI</span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-xs text-[#A1A1AA] flex items-center justify-between">
-                  <span>Verification Stages</span>
-                  <span className="font-mono text-[#C6F432]">4 of 4 Complete</span>
-                </div>
-                <div className="w-full bg-[#19191C] h-2 rounded-full overflow-hidden">
-                  <div className="bg-[#C6F432] h-full w-full rounded-full transition-all"></div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 text-xs text-[#A1A1AA]">
-                <span className="flex items-center gap-1">
-                  <QrCode className="w-4 h-4 text-[#C6F432]" /> Tamper-Proof Token
-                </span>
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-[#006B70]" /> Geofence Authenticated
-                </span>
+              <div className="bg-[#111311] border border-[#202620] p-4">
+                <div className="text-xl sm:text-2xl font-bold text-[#A3FF12] font-mono">CPCB</div>
+                <div className="text-[10px] uppercase font-mono text-[#737C73]">Regulatory Compliance</div>
               </div>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Right Visual Panel - System Protocol Card */}
+          <div className="lg:col-span-4 bg-[#111311] border border-[#202620] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#39FF14]">
+                Protocol Status
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#39FF14]">
+                <span className="w-1.5 h-1.5 bg-[#39FF14] animate-ping inline-block"></span>
+                ACTIVE
+              </span>
+            </div>
+
+            <div className="space-y-3 font-mono text-xs">
+              <div className="flex justify-between items-center py-1.5 border-b border-[#191D19]">
+                <span className="text-[#737C73]">Valuation Engine</span>
+                <span className="text-[#F4F6F1]">Multi-Factor Realtime</span>
+              </div>
+              <div className="flex justify-between items-center py-1.5 border-b border-[#191D19]">
+                <span className="text-[#737C73]">Handover Token</span>
+                <span className="text-[#F4F6F1]">HMAC-SHA256 Nonce</span>
+              </div>
+              <div className="flex justify-between items-center py-1.5 border-b border-[#191D19]">
+                <span className="text-[#737C73]">Settlement Layer</span>
+                <span className="text-[#39FF14]">Instant Escrow Clearing</span>
+              </div>
+              <div className="flex justify-between items-center py-1.5">
+                <span className="text-[#737C73]">Recycler Verification</span>
+                <span className="text-[#F4F6F1]">CPCB/SPCB Authorized</span>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <NextLink
+                href="/how-it-works"
+                className="w-full btn-secondary text-center block text-[11px]"
+              >
+                Review Handover Protocol →
+              </NextLink>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 2. PLATFORM INTRODUCTION */}
-      <section className="space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#C6F432]">Architecture & Trust</h2>
-          <h3 className="text-3xl font-bold tracking-tight text-white">
-            Transforming Informal E-Waste Into High-Yield Circular Materials
-          </h3>
-          <p className="text-sm text-[#A1A1AA] leading-relaxed">
-            Over 90% of discarded electronic assets end up in unorganized, hazardous scrap yards. EcoLinkr establishes an equitable ecosystem with auditable material lifecycles.
-          </p>
+      {/* 2. THREE-STAGE WORKFLOW */}
+      <section className="w-full space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#202620] pb-4 gap-2">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#39FF14]">Operating Pipeline</span>
+            <h2 className="text-xl sm:text-2xl font-bold font-mono text-[#F4F6F1] uppercase">Three Pillars of Traceability</h2>
+          </div>
+          <NextLink href="/how-it-works" className="text-xs font-mono text-[#39FF14] hover:underline flex items-center gap-1">
+            Detailed Step-by-Step Architecture →
+          </NextLink>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="borderless-card p-6 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-[#19191C] flex items-center justify-center text-[#C6F432]">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <h4 className="text-base font-semibold text-white">Algorithmic Valuation</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Data-driven pricing updated with global scrap metal commodity indices and condition modifiers. No subjective low-ball offers.
-            </p>
-          </div>
-
-          <div className="borderless-card p-6 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-[#19191C] flex items-center justify-center text-[#F5E6CC]">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h4 className="text-base font-semibold text-white">Verified Recyclers Only</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Every recycler undergo rigorous regulatory screening, facility verification, and compliance checks before submitting offers.
-            </p>
-          </div>
-
-          <div className="borderless-card p-6 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-[#19191C] flex items-center justify-center text-[#006B70]">
-              <Leaf className="w-5 h-5 text-[#C6F432]" />
-            </div>
-            <h4 className="text-base font-semibold text-white">Safe Hazard Custody</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Automated safety guidance, hazard classifications, and handling protocols for batteries, CRT screens, and heavy metals.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. HOW IT WORKS */}
-      <section className="space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#C6F432]">End-to-End Workflow</h2>
-          <h3 className="text-3xl font-bold tracking-tight text-white">How EcoLinkr Operates</h3>
-          <p className="text-sm text-[#A1A1AA]">A seamless, auditable 3-step loop between collectors and certified recyclers.</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-          <div className="borderless-card p-8 space-y-4 relative">
-            <div className="w-10 h-10 rounded-2xl bg-[#C6F432] text-[#0B0B0C] font-mono font-bold flex items-center justify-center text-sm">
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3">
+            <div className="w-9 h-9 bg-[#202620] border border-[#292F29] flex items-center justify-center text-[#39FF14] font-mono font-bold text-sm">
               01
             </div>
-            <h4 className="text-lg font-bold text-white">Record & Value</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Collector lists e-waste items with weight and photos. The catalog engine instantly computes a fair benchmark range.
+            <h3 className="text-base font-bold font-mono text-[#F4F6F1]">Algorithmic Valuation</h3>
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
+              Collectors select e-waste materials from standardized taxonomies. The valuation engine calculates benchmark rates adjusted by weight, functional condition, and regional market indices.
             </p>
-            <ul className="text-xs text-[#A1A1AA] space-y-1.5 pt-2">
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#C6F432]" /> Instant weight multiplier
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#C6F432]" /> AI condition scoring
-              </li>
-            </ul>
           </div>
 
-          <div className="borderless-card p-8 space-y-4 relative">
-            <div className="w-10 h-10 rounded-2xl bg-[#F5E6CC] text-[#0B0B0C] font-mono font-bold flex items-center justify-center text-sm">
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3">
+            <div className="w-9 h-9 bg-[#202620] border border-[#292F29] flex items-center justify-center text-[#39FF14] font-mono font-bold text-sm">
               02
             </div>
-            <h4 className="text-lg font-bold text-white">Bid & Compare</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Certified recyclers within service radius inspect listings and submit binding purchase offers with pickup timelines.
+            <h3 className="text-base font-bold font-mono text-[#F4F6F1]">Direct Recycler Bidding</h3>
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
+              Authorized recyclers review available lots, compare material grades, and place competitive bids. Zero middleman extortion ensures maximum revenue realization for grassroots collectors.
             </p>
-            <ul className="text-xs text-[#A1A1AA] space-y-1.5 pt-2">
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#F5E6CC]" /> Recycler pricing overrides
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#F5E6CC]" /> Multi-offer comparison
-              </li>
-            </ul>
           </div>
 
-          <div className="borderless-card p-8 space-y-4 relative">
-            <div className="w-10 h-10 rounded-2xl bg-[#006B70] text-white font-mono font-bold flex items-center justify-center text-sm">
+          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3">
+            <div className="w-9 h-9 bg-[#202620] border border-[#292F29] flex items-center justify-center text-[#39FF14] font-mono font-bold text-sm">
               03
             </div>
-            <h4 className="text-lg font-bold text-white">QR Geofenced Handover</h4>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Both parties meet, scan secure QR code, verify GPS coordinates, record final weight, and settle payment digitally.
+            <h3 className="text-base font-bold font-mono text-[#F4F6F1]">Cryptographic Handover</h3>
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
+              Physical custody transfer is cryptographically verified on-site via one-time dynamic QR tokens, GPS coordinate confirmation, and weighbridge evidence records.
             </p>
-            <ul className="text-xs text-[#A1A1AA] space-y-1.5 pt-2">
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#006B70]" /> Cryptographic token check
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#006B70]" /> Immutable transaction log
-              </li>
-            </ul>
           </div>
         </div>
       </section>
 
-      {/* 4. MATERIAL CATEGORIES */}
-      <section className="space-y-6">
-        <div className="flex items-end justify-between">
-          <div className="space-y-1">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#C6F432]">E-Waste Taxonomy</h2>
-            <h3 className="text-2xl font-bold tracking-tight text-white">Supported Material Categories</h3>
+      {/* 3. MATERIAL TAXONOMY BROWSER */}
+      <section className="w-full space-y-6">
+        <div className="flex items-end justify-between border-b border-[#202620] pb-4">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#39FF14]">Standardized Taxonomy</span>
+            <h2 className="text-xl sm:text-2xl font-bold font-mono text-[#F4F6F1] uppercase">Classified E-Waste Streams</h2>
           </div>
-          <NextLink href="/catalog" className="text-xs font-medium text-[#C6F432] hover:underline flex items-center gap-1">
-            View full catalog ({categories.length} categories) →
+          <NextLink href="/catalog" className="text-xs font-mono text-[#39FF14] hover:underline">
+            View Complete Catalog →
           </NextLink>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {categories.map((cat) => {
-            const Icon = categoryIcons[cat.id] || Box;
-            return (
+        {categories.length === 0 ? (
+          <div className="p-8 text-center text-xs font-mono text-[#737C73] border border-[#202620] bg-[#191D19]">
+            Catalog taxonomy loading...
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {categories.map((cat) => {
+              const Icon = categoryIcons[cat.id] || Box;
+              return (
+                <NextLink
+                  key={cat.id || cat.name}
+                  href={`/catalog?category=${cat.id}`}
+                  className="border border-[#202620] bg-[#191D19] p-4 hover:border-[#39FF14] hover:bg-[#202620] transition-colors flex flex-col items-start justify-between min-h-[120px] group"
+                >
+                  <Icon className="w-5 h-5 text-[#39FF14] group-hover:scale-110 transition-transform" />
+                  <div className="mt-4">
+                    <h4 className="text-xs font-mono font-bold text-[#F4F6F1] group-hover:text-[#39FF14] transition-colors leading-tight">
+                      {cat.name}
+                    </h4>
+                    <span className="text-[10px] font-mono text-[#737C73] block mt-1">
+                      {cat.subcategories?.length || 0} sub-classes
+                    </span>
+                  </div>
+                </NextLink>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* 4. LIVE MARKETPLACE PREVIEW */}
+      <section className="w-full space-y-6">
+        <div className="flex items-end justify-between border-b border-[#202620] pb-4">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#39FF14]">Marketplace Stream</span>
+            <h2 className="text-xl sm:text-2xl font-bold font-mono text-[#F4F6F1] uppercase">Active Recovery Listings</h2>
+          </div>
+          <NextLink href="/marketplace" className="text-xs font-mono text-[#39FF14] hover:underline">
+            Browse All Active Listings →
+          </NextLink>
+        </div>
+
+        {recentListings.length === 0 ? (
+          <div className="border border-[#202620] bg-[#191D19] p-12 text-center space-y-3">
+            <Recycle className="w-8 h-8 text-[#657D45] mx-auto" />
+            <h3 className="text-base font-mono font-bold text-[#F4F6F1]">No material listings yet.</h3>
+            <p className="text-xs font-mono text-[#A2AAA0] max-w-md mx-auto">
+              New batches posted by registered collectors will appear here in real time.
+            </p>
+            <div className="pt-2">
+              <NextLink href="/collector/create-listing" className="btn-primary text-xs">
+                Create First Listing
+              </NextLink>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {recentListings.map((item) => (
               <NextLink
-                key={cat.id}
-                href={`/catalog?category=${cat.id}`}
-                className="borderless-card-interactive p-5 flex flex-col items-center text-center space-y-3 group"
+                key={item._id}
+                href={`/marketplace/${item._id}`}
+                className="border border-[#202620] bg-[#191D19] hover:border-[#39FF14] transition-colors flex flex-col justify-between group"
               >
-                <div className="w-12 h-12 rounded-2xl bg-[#19191C] group-hover:bg-[#C6F432] flex items-center justify-center transition-colors">
-                  <Icon className="w-6 h-6 text-[#C6F432] group-hover:text-[#0B0B0C] transition-colors" />
+                <div className="p-5 space-y-3">
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="px-2 py-0.5 bg-[#202620] text-[#39FF14] border border-[#292F29]">
+                      {item.categoryName}
+                    </span>
+                    <span className="text-[#A2AAA0]">
+                      {item.unit === 'UNIT' ? `${item.quantity} Units` : `${item.weight} kg`}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-bold font-mono text-[#F4F6F1] group-hover:text-[#39FF14] transition-colors line-clamp-1">
+                      {item.title}
+                    </h4>
+                    <p className="text-xs text-[#A2AAA0] line-clamp-2 mt-1 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-[#737C73]">
+                    <MapPin className="w-3.5 h-3.5 text-[#39FF14]" />
+                    <span>{item.location?.city || 'Delhi NCR'}</span>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-white group-hover:text-[#C6F432] transition-colors">
-                    {cat.name}
-                  </h4>
-                  <p className="text-[11px] text-[#A1A1AA] font-mono mt-0.5">
-                    {cat.totalItems} material types
-                  </p>
+
+                <div className="px-5 py-3 bg-[#202620] border-t border-[#292F29] flex items-center justify-between">
+                  <div>
+                    <div className="text-[9px] uppercase font-mono text-[#737C73]">Valuation</div>
+                    <div className="text-sm font-bold font-mono text-[#39FF14]">
+                      ₹{item.estimatedValue?.toLocaleString('en-IN') || 0}
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#F4F6F1] group-hover:text-[#39FF14]">
+                    Inspect Lot →
+                  </span>
                 </div>
               </NextLink>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 5. MARKETPLACE PREVIEW */}
-      <section className="space-y-6">
-        <div className="flex items-end justify-between">
-          <div className="space-y-1">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#C6F432]">Live Marketplace</h2>
-            <h3 className="text-2xl font-bold tracking-tight text-white">Active Electronic Waste Listings</h3>
+            ))}
           </div>
-          <NextLink href="/marketplace" className="text-xs font-medium text-[#C6F432] hover:underline flex items-center gap-1">
-            Browse all available listings →
-          </NextLink>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {recentListings.map((item) => (
-            <NextLink
-              key={item._id}
-              href={`/marketplace/${item._id}`}
-              className="borderless-card-interactive overflow-hidden flex flex-col justify-between group"
-            >
-              <div className="p-6 space-y-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="px-2.5 py-1 rounded-full bg-[#19191C] text-[#C6F432] font-mono text-[10px]">
-                    {item.categoryName}
-                  </span>
-                  <span className="text-[#A1A1AA] font-mono">{item.unit === 'UNIT' ? `${item.quantity} Units` : `${item.weight} kg`}</span>
-                </div>
-
-                <div>
-                  <h4 className="text-base font-bold text-white group-hover:text-[#C6F432] transition-colors line-clamp-1">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-[#A1A1AA] line-clamp-2 mt-1 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-                  <MapPin className="w-3.5 h-3.5 text-[#006B70]" />
-                  <span>{item.location?.city || 'Delhi NCR'}</span>
-                </div>
-              </div>
-
-              <div className="px-6 py-4 bg-[#141416] flex items-center justify-between border-t border-transparent">
-                <div>
-                  <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Estimated Value</div>
-                  <div className="text-lg font-bold text-white font-mono">₹{item.estimatedValue?.toLocaleString()}</div>
-                </div>
-                <span className="px-3 py-1.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] text-xs font-semibold group-hover:bg-[#B5E622] transition-colors">
-                  View Details
-                </span>
-              </div>
-            </NextLink>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. SUSTAINABILITY & CIRCULAR IMPACT */}
-      <section className="borderless-card p-8 sm:p-12 relative overflow-hidden bg-gradient-to-r from-[#121214] via-[#141416] to-[#0F0F10]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#006B70]/30 text-[#C6F432] text-xs font-mono">
-              <Leaf className="w-3.5 h-3.5" /> Environmental Accounting
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Every Kilogram Traceably Recovered Protects Waterways & Diverts Toxic Leachate
-            </h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed max-w-2xl">
-              By redirecting circuit boards, lithium batteries, and leaded components directly into certified hydrometallurgical and smelting channels, EcoLinkr mitigates toxic mercury, lead, and cadmium seepage into groundwater.
-            </p>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-4">
-            <div className="bg-[#0B0B0C] p-4 rounded-2xl space-y-1">
-              <div className="text-2xl font-bold font-mono text-[#C6F432]">3,450 kg</div>
-              <div className="text-xs text-[#A1A1AA]">CO2 Avoided This Month</div>
-            </div>
-            <div className="bg-[#0B0B0C] p-4 rounded-2xl space-y-1">
-              <div className="text-2xl font-bold font-mono text-[#F5E6CC]">2,850 kg</div>
-              <div className="text-xs text-[#A1A1AA]">Landfill Mass Traceably Diverted</div>
-            </div>
-          </div>
-        </div>
+        )}
       </section>
     </div>
   );

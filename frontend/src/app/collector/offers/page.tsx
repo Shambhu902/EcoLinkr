@@ -9,13 +9,10 @@ import {
   Tag,
   CheckCircle2,
   XCircle,
-  Clock,
   Building2,
   ShieldCheck,
   ArrowLeft,
-  ChevronRight,
   Sparkles,
-  AlertCircle,
 } from 'lucide-react';
 
 export default function CollectorOffersPage() {
@@ -40,7 +37,6 @@ export default function CollectorOffersPage() {
   const loadOffers = async () => {
     setLoading(true);
     try {
-      // First get collector's listings
       const listRes: any = await marketplaceApi.getListings({ collectorId: user?._id });
       const myListings = listRes.listings || [];
       const listingIds = myListings.map((l: any) => l._id);
@@ -51,7 +47,6 @@ export default function CollectorOffersPage() {
         return;
       }
 
-      // Fetch offers for these listings
       const allOffers: any[] = [];
       for (const id of listingIds) {
         const oRes: any = await marketplaceApi.getOffers({ listingId: id });
@@ -62,14 +57,13 @@ export default function CollectorOffersPage() {
 
       setOffers(allOffers);
 
-      // Assess AI fairness for active offers
       const fairnessAssessments: Record<string, any> = {};
       for (const o of allOffers.slice(0, 10)) {
         if (o.listingId) {
           try {
             const fRes: any = await aiApi.checkFairness({
               offeredAmount: o.totalOfferedAmount,
-              estimatedValue: o.listingId.estimatedValue || o.totalOfferedAmount,
+              estimatedValue: o.listingId?.estimatedValue || o.totalOfferedAmount,
             });
             if (fRes.fairness) {
               fairnessAssessments[o._id] = fRes.fairness;
@@ -116,83 +110,81 @@ export default function CollectorOffersPage() {
   };
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="w-full space-y-6 py-4 font-mono">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="border border-[#202620] bg-[#191D19] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <NextLink
             href="/dashboard/collector"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
+            className="inline-flex items-center gap-1.5 text-xs text-[#A2AAA0] hover:text-[#39FF14] transition-colors mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Collector Dashboard
           </NextLink>
-          <h1 className="text-3xl font-black text-white">Incoming Recycler Offers</h1>
-          <p className="text-sm text-[#A1A1AA]">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#F4F6F1] uppercase">Incoming Recycler Bids</h1>
+          <p className="text-xs text-[#A2AAA0]">
             Review purchase bids from CPCB-certified recycling partners, compare rates, and accept transactions.
           </p>
         </div>
       </div>
 
       {loading ? (
-        <div className="borderless-card p-12 text-center text-[#A1A1AA] text-sm">
+        <div className="border border-[#202620] bg-[#191D19] p-12 text-center text-[#737C73] text-xs">
           Loading incoming bids...
         </div>
       ) : offers.length === 0 ? (
-        <div className="borderless-card p-12 text-center space-y-4">
-          <Tag className="w-10 h-10 text-[#A1A1AA] mx-auto opacity-50" />
-          <h3 className="text-base font-bold text-white">No incoming offers yet</h3>
-          <p className="text-xs text-[#A1A1AA] max-w-sm mx-auto">
+        <div className="border border-[#202620] bg-[#191D19] p-12 text-center space-y-4">
+          <Tag className="w-10 h-10 text-[#657D45] mx-auto" />
+          <h3 className="text-base font-bold text-[#F4F6F1]">No offers received.</h3>
+          <p className="text-xs text-[#A2AAA0] max-w-sm mx-auto">
             When verified recyclers discover your listings on the marketplace, their purchase proposals will appear here.
           </p>
           <NextLink
             href="/collector/create-listing"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs"
+            className="btn-primary text-xs"
           >
             Create New Listing
           </NextLink>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {offers.map((offer) => {
             const fairness = fairnessMap[offer._id];
             return (
               <div
                 key={offer._id}
-                className="borderless-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="border border-[#202620] bg-[#191D19] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono uppercase font-bold ${
+                      className={`px-2 py-0.5 text-[10px] font-mono uppercase font-bold border ${
                         offer.status === 'ACTIVE'
-                          ? 'bg-[#C6F432]/10 text-[#C6F432]'
+                          ? 'bg-[#39FF14]/10 text-[#39FF14] border-[#39FF14]/30'
                           : offer.status === 'ACCEPTED'
-                          ? 'bg-emerald-500/10 text-emerald-400'
-                          : offer.status === 'REJECTED'
-                          ? 'bg-red-500/10 text-red-400'
-                          : 'bg-zinc-800 text-zinc-400'
+                          ? 'bg-[#39FF14]/20 text-[#39FF14] border-[#39FF14]'
+                          : 'bg-[#202620] text-[#737C73] border-[#292F29]'
                       }`}
                     >
                       {offer.status}
                     </span>
-                    <span className="text-xs text-white font-medium">
+                    <span className="text-xs text-[#F4F6F1] font-bold">
                       Listing: {offer.listingId?.title || 'E-Waste Item'}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-sm text-white">
-                    <Building2 className="w-4 h-4 text-[#C6F432]" />
+                  <div className="flex items-center gap-2 text-sm text-[#F4F6F1]">
+                    <Building2 className="w-4 h-4 text-[#39FF14]" />
                     <span className="font-bold">{offer.recyclerCompany || offer.recyclerName}</span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#006B70] bg-[#006B70]/10 px-2 py-0.5 rounded">
-                      <ShieldCheck className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1 text-[10px] text-[#39FF14] bg-[#202620] border border-[#292F29] px-2 py-0.5">
+                      <ShieldCheck className="w-3 h-3 text-[#39FF14]" />
                       CPCB Certified
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-6 text-xs text-[#A1A1AA] font-mono">
+                  <div className="flex flex-wrap items-center gap-6 text-xs text-[#A2AAA0]">
                     <div>
                       Offered Amount:{' '}
-                      <span className="text-white font-bold text-sm">
+                      <span className="text-[#39FF14] font-bold text-sm">
                         ₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -203,13 +195,13 @@ export default function CollectorOffersPage() {
                   </div>
 
                   {offer.message && (
-                    <p className="text-xs text-[#F5E6CC]/80 italic bg-[#19191C] p-2.5 rounded-xl">
+                    <p className="text-xs text-[#A2AAA0] italic bg-[#111311] border border-[#202620] p-3">
                       &ldquo;{offer.message}&rdquo;
                     </p>
                   )}
 
                   {fairness && (
-                    <div className="flex items-center gap-2 text-xs font-mono text-[#C6F432] bg-[#121214] px-3 py-1.5 rounded-xl w-fit">
+                    <div className="flex items-center gap-2 text-xs text-[#39FF14] bg-[#111311] border border-[#202620] px-3 py-1.5 w-fit">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>{fairness.label.replace(/_/g, ' ')}: {fairness.explanation}</span>
                     </div>
@@ -217,12 +209,12 @@ export default function CollectorOffersPage() {
                 </div>
 
                 {offer.status === 'ACTIVE' && (
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleAcceptOffer(offer._id)}
                       disabled={actionProcessing === offer._id}
-                      className="px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                      className="btn-primary py-2 px-4 text-xs"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       {actionProcessing === offer._id ? 'Accepting...' : 'Accept Offer'}
@@ -231,7 +223,7 @@ export default function CollectorOffersPage() {
                       type="button"
                       onClick={() => handleRejectOffer(offer._id)}
                       disabled={actionProcessing === offer._id}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#19191C] text-red-400 font-medium text-xs hover:bg-[#202024] transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                      className="btn-secondary py-2 px-3 text-xs text-red-400 hover:text-red-300"
                     >
                       <XCircle className="w-4 h-4" />
                       Decline

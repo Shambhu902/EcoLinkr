@@ -112,90 +112,97 @@ export default function RecyclerTransactionsPage() {
   };
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <NextLink
-            href="/dashboard/recycler"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white transition-colors mb-2"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Recycler Dashboard
-          </NextLink>
-          <h1 className="text-3xl font-black text-white">Handover & Transaction Ledger</h1>
-          <p className="text-sm text-[#A1A1AA]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">RECYCLER OPERATIONS</span>
+          </div>
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            HANDOVER & TRANSACTION LEDGER
+          </h1>
+          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
             Verify collector QR codes, record calibrated weighing results, and settle payouts.
           </p>
         </div>
+
+        <NextLink
+          href="/dashboard/recycler"
+          className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-2 self-start sm:self-auto"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
+        </NextLink>
       </div>
 
       {loading ? (
-        <div className="borderless-card p-12 text-center text-[#A1A1AA] text-sm">
+        <div className="card p-12 text-center text-[#737C73] text-xs font-mono uppercase tracking-wider bg-[#191D19] border border-[#202620]">
           Loading transactions...
         </div>
       ) : transactions.length === 0 ? (
-        <div className="borderless-card p-12 text-center space-y-4">
-          <QrCode className="w-10 h-10 text-[#A1A1AA] mx-auto opacity-50" />
-          <h3 className="text-base font-bold text-white">No active handover transactions</h3>
-          <p className="text-xs text-[#A1A1AA] max-w-sm mx-auto">
+        <div className="card p-12 text-center space-y-3 bg-[#191D19] border border-[#202620]">
+          <QrCode className="w-8 h-8 text-[#737C73] mx-auto opacity-50" />
+          <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">No transactions available</h3>
+          <p className="text-xs text-[#737C73] max-w-sm mx-auto font-sans">
             Once a collector accepts one of your bids on the marketplace, the handover transaction is generated here.
           </p>
           <NextLink
             href="/marketplace"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs"
+            className="btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-wider mt-2"
           >
             Browse E-Waste Listings
           </NextLink>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {transactions.map((txn) => (
             <div
               key={txn._id}
-              className="borderless-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]"
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono uppercase font-bold ${
+                    className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
                       txn.status === 'COMPLETED'
-                        ? 'bg-emerald-500/10 text-emerald-400'
+                        ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
                         : txn.status === 'HANDOVER_VERIFIED'
-                        ? 'bg-cyan-500/10 text-cyan-400'
-                        : 'bg-[#C6F432]/10 text-[#C6F432]'
+                        ? 'border-[#A3FF12]/40 text-[#A3FF12] bg-[#202620]'
+                        : 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
                     }`}
                   >
                     {txn.status.replace(/_/g, ' ')}
                   </span>
-                  <span className="text-xs text-[#A1A1AA] font-mono">
+                  <span className="text-xs text-[#737C73] font-mono">
                     Ref: {txn.transactionNumber}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-bold text-white">{txn.materialName}</h3>
+                <h3 className="text-base font-bold font-mono text-[#F4F6F1]">{txn.materialName}</h3>
 
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#A1A1AA] font-mono">
-                  <span>Collector: {txn.collectorName}</span>
-                  <span>Agreed: ₹{txn.agreedAmount?.toLocaleString('en-IN')}</span>
-                  <span>Weight: {txn.agreedWeightOrUnits} {txn.unit}</span>
-                  <span>Payment: {txn.paymentStatus}</span>
+                <div className="flex flex-wrap items-center gap-6 text-xs text-[#A2AAA0] font-mono">
+                  <div>Collector: <span className="text-[#F4F6F1]">{txn.collectorName}</span></div>
+                  <div>Agreed: <span className="text-[#39FF14]">₹{txn.agreedAmount?.toLocaleString('en-IN')}</span></div>
+                  <div>Weight: {txn.agreedWeightOrUnits} {txn.unit}</div>
+                  <div>Payment: {txn.paymentStatus}</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 {txn.status !== 'COMPLETED' ? (
                   <button
                     type="button"
                     onClick={() => handleOpenHandoverModal(txn)}
-                    className="px-4 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] text-xs font-semibold hover:bg-[#B5E622] flex items-center gap-1.5 transition-colors"
+                    className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                   >
-                    <QrCode className="w-4 h-4" />
-                    Verify QR & Complete
+                    <QrCode className="w-3.5 h-3.5" />
+                    Verify QR & Settle
                   </button>
                 ) : (
                   <NextLink
                     href={`/transactions/${txn._id}`}
-                    className="px-4 py-2.5 rounded-xl bg-[#19191C] text-white hover:bg-[#202024] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                   >
                     View Record
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -209,38 +216,38 @@ export default function RecyclerTransactionsPage() {
 
       {/* Handover Verification Modal */}
       {activeModalTxn && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="borderless-card p-6 w-full max-w-lg space-y-4 bg-[#121214]">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#C6F432]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+          <div className="card p-6 w-full max-w-lg space-y-4 bg-[#191D19] border border-[#202620]">
+            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#39FF14]" />
                 Handover Verification & Settlement
               </h3>
               <button
                 type="button"
                 onClick={() => setActiveModalTxn(null)}
-                className="text-[#A1A1AA] hover:text-white text-xs"
+                className="text-[#737C73] hover:text-[#F4F6F1] text-xs font-mono"
               >
                 ✕
               </button>
             </div>
 
             {modalError && (
-              <div className="p-3 rounded-xl bg-red-500/10 text-red-400 text-xs flex items-center gap-2">
+              <div className="p-3 bg-red-950/30 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{modalError}</span>
               </div>
             )}
 
             <form onSubmit={handleCompleteHandover} className="space-y-4">
-              <div className="p-3 rounded-xl bg-[#19191C] space-y-1 text-xs font-mono">
-                <div className="text-white">Transaction: {activeModalTxn.transactionNumber}</div>
-                <div className="text-[#A1A1AA]">Collector: {activeModalTxn.collectorName}</div>
-                <div className="text-[#C6F432]">Agreed Payout: ₹{activeModalTxn.agreedAmount}</div>
+              <div className="p-3 bg-[#111311] border border-[#202620] space-y-1 text-xs font-mono">
+                <div className="text-[#F4F6F1]">Transaction: {activeModalTxn.transactionNumber}</div>
+                <div className="text-[#A2AAA0]">Collector: {activeModalTxn.collectorName}</div>
+                <div className="text-[#39FF14] font-bold">Agreed Payout: ₹{activeModalTxn.agreedAmount}</div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   QR Verification Token (from Collector screen)
                 </label>
                 <input
@@ -249,13 +256,13 @@ export default function RecyclerTransactionsPage() {
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
                   placeholder="Paste or scan token"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432] font-mono"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                     Measured Weight (KG)
                   </label>
                   <input
@@ -264,12 +271,12 @@ export default function RecyclerTransactionsPage() {
                     required
                     value={actualWeight}
                     onChange={(e) => setActualWeight(parseFloat(e.target.value) || 0)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                    className="input-field w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                     Settled Payout (₹)
                   </label>
                   <input
@@ -277,19 +284,19 @@ export default function RecyclerTransactionsPage() {
                     required
                     value={actualAmount}
                     onChange={(e) => setActualAmount(parseFloat(e.target.value) || 0)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                    className="input-field w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   Payment Method
                 </label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 >
                   <option value="UPI">UPI Instant Direct</option>
                   <option value="BANK_TRANSFER">NEFT / IMPS Bank Transfer</option>
@@ -297,8 +304,8 @@ export default function RecyclerTransactionsPage() {
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
                   Verification Notes / Payout Reference
                 </label>
                 <input
@@ -306,24 +313,24 @@ export default function RecyclerTransactionsPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. UTR / UPI Transaction Reference 20261119"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm focus:ring-1 focus:ring-[#C6F432]"
+                  className="input-field w-full px-3 py-2 text-xs font-sans"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#202620]">
                 <button
                   type="button"
                   onClick={() => setActiveModalTxn(null)}
-                  className="px-4 py-2 rounded-xl text-xs text-[#A1A1AA] hover:text-white"
+                  className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isVerifying}
-                  className="px-5 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] disabled:opacity-50 flex items-center gap-1.5"
+                  className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-3.5 h-3.5" />
                   {isVerifying ? 'Authenticating & Settling...' : 'Authenticate & Settle'}
                 </button>
               </div>

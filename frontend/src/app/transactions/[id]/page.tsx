@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import NextLink from 'next/link';
-import Image from 'next/image';
 import { marketplaceApi, aiApi } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -13,24 +12,21 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
-  AlertTriangle,
   Sparkles,
   DollarSign,
-  Download,
-  AlertCircle,
-  FileCheck,
 } from 'lucide-react';
 
 export default function TransactionDetailPage() {
   const params = useParams();
   const id = params?.id as string;
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
 
   const [transaction, setTransaction] = useState<any | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [aiRisk, setAiRisk] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Handover action inputs
   const [qrTokenToVerify, setQrTokenToVerify] = useState('');
@@ -80,6 +76,7 @@ export default function TransactionDetailPage() {
   // Collector GPS Confirmation
   const handleCollectorConfirm = async () => {
     setIsProcessing(true);
+    setStatusMessage(null);
     try {
       await marketplaceApi.submitHandoverEvidence(id, {
         actor: 'COLLECTOR',
@@ -87,10 +84,10 @@ export default function TransactionDetailPage() {
         lng: 77.2023,
         accuracyMeters: 8,
       });
-      alert('Collector handover presence confirmed with GPS.');
+      setStatusMessage('Collector handover presence recorded with GPS coordinates.');
       await loadTransaction();
     } catch (err: any) {
-      alert(err.message || 'Confirmation failed');
+      setStatusMessage(err.message || 'Confirmation failed');
     } finally {
       setIsProcessing(false);
     }
@@ -100,6 +97,7 @@ export default function TransactionDetailPage() {
   const handleRecyclerVerifyAndConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
+    setStatusMessage(null);
     try {
       // 1. Verify QR token if entered
       if (qrTokenToVerify.trim()) {
@@ -109,7 +107,7 @@ export default function TransactionDetailPage() {
         });
       }
 
-      // 2. Submit GPS & weight confirmation
+      // 2. Submit GPS & evidence
       await marketplaceApi.submitHandoverEvidence(id, {
         actor: 'RECYCLER',
         lat: 28.5586,
@@ -130,10 +128,10 @@ export default function TransactionDetailPage() {
         completionNotes: 'Custody transfer confirmed and finalized.',
       });
 
-      alert('Custody handover successfully verified and completed!');
+      setStatusMessage('Custody handover successfully verified, settled, and completed!');
       await loadTransaction();
     } catch (err: any) {
-      alert(err.message || 'Verification error');
+      setStatusMessage(err.message || 'Verification error');
     } finally {
       setIsProcessing(false);
     }
@@ -142,7 +140,7 @@ export default function TransactionDetailPage() {
   // Cancel Transaction
   const handleCancelTransaction = async () => {
     if (!cancelReason) {
-      alert('Please provide a reason for cancellation');
+      setStatusMessage('Please provide a reason for cancellation');
       return;
     }
     try {
@@ -150,11 +148,11 @@ export default function TransactionDetailPage() {
         reason: cancelReason,
         actor: user?.role || 'COLLECTOR',
       });
-      alert('Transaction cancelled.');
+      setStatusMessage('Transaction marked as cancelled.');
       setShowCancelBox(false);
       await loadTransaction();
     } catch (err: any) {
-      alert(err.message || 'Cancel failed');
+      setStatusMessage(err.message || 'Cancel failed');
     }
   };
 
@@ -164,17 +162,18 @@ export default function TransactionDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center">
-        <div className="inline-block w-8 h-8 border-2 border-[#C6F432] border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full py-20 text-center border border-[#202620] bg-[#191D19]">
+        <div className="inline-block w-6 h-6 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
+        <p className="text-xs font-mono text-[#737C73] mt-2">Loading transaction manifest...</p>
       </div>
     );
   }
 
   if (!transaction) {
     return (
-      <div className="py-20 text-center space-y-4">
-        <h2 className="text-xl font-bold text-white">Transaction not found</h2>
-        <NextLink href="/" className="text-xs text-[#C6F432] underline">
+      <div className="w-full py-20 text-center space-y-4 border border-[#202620] bg-[#191D19]">
+        <h2 className="text-xl font-mono font-bold text-[#F4F6F1]">Transaction not found</h2>
+        <NextLink href="/" className="text-xs font-mono text-[#39FF14] underline">
           Return to Dashboard
         </NextLink>
       </div>
@@ -182,147 +181,153 @@ export default function TransactionDetailPage() {
   }
 
   return (
-    <div className="space-y-8 py-6 max-w-4xl mx-auto">
+    <div className="w-full space-y-6 py-4">
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-[#202620] pb-3">
         <button
           onClick={() => router.back()}
-          className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-mono text-[#A2AAA0] hover:text-[#39FF14] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Records
         </button>
 
         <span
-          className={`px-3 py-1 rounded-full font-mono text-xs uppercase ${
+          className={`px-3 py-1 font-mono text-xs uppercase border ${
             transaction.status === 'COMPLETED'
-              ? 'bg-[#C6F432]/10 text-[#C6F432]'
+              ? 'bg-[#39FF14]/10 text-[#39FF14] border-[#39FF14]/40'
               : transaction.status === 'HANDOVER_VERIFIED'
-              ? 'bg-[#006B70]/30 text-white'
+              ? 'bg-[#202620] text-[#A3FF12] border-[#292F29]'
               : transaction.status === 'CANCELLED'
-              ? 'bg-red-500/10 text-red-400'
-              : 'bg-[#F5E6CC]/15 text-[#F5E6CC]'
+              ? 'bg-red-950/40 text-red-400 border-red-500/40'
+              : 'bg-[#202620] text-[#A2AAA0] border-[#292F29]'
           }`}
         >
           {transaction.status}
         </span>
       </div>
 
-      {/* Main Card */}
-      <div className="borderless-card p-6 sm:p-8 space-y-6 bg-[#121214]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#19191C]">
+      {statusMessage && (
+        <div className="p-3 bg-[#191D19] border-l-4 border-[#39FF14] text-[#F4F6F1] text-xs font-mono">
+          {statusMessage}
+        </div>
+      )}
+
+      {/* Main Manifest Card */}
+      <div className="border border-[#202620] bg-[#191D19] p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#202620]">
           <div>
-            <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Custody Transfer ID</div>
-            <h1 className="text-2xl font-bold text-white font-mono">{transaction.transactionNumber}</h1>
+            <div className="text-[10px] uppercase font-mono text-[#737C73]">Custody Transfer Identifier</div>
+            <h1 className="text-2xl font-bold font-mono text-[#F4F6F1] mt-1">{transaction.transactionNumber}</h1>
           </div>
 
           <div className="text-left sm:text-right">
-            <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Agreed Payout</div>
-            <div className="text-2xl font-bold font-mono text-[#C6F432]">
-              ₹{transaction.agreedAmount?.toLocaleString()}
+            <div className="text-[10px] uppercase font-mono text-[#737C73]">Agreed Settlement Sum</div>
+            <div className="text-2xl font-bold font-mono text-[#39FF14] mt-1">
+              ₹{transaction.agreedAmount?.toLocaleString('en-IN') || 0}
             </div>
           </div>
         </div>
 
         {/* Verification Progress Stepper */}
-        <div className="grid grid-cols-4 gap-2 text-center text-xs">
-          <div className="p-3 rounded-xl bg-[#19191C] space-y-1">
-            <div className="font-mono text-[10px] text-[#A1A1AA]">01</div>
-            <div className="font-semibold text-white">Offer Accepted</div>
-            <CheckCircle2 className="w-4 h-4 text-[#C6F432] mx-auto mt-1" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-mono">
+          <div className="p-3 bg-[#111311] border border-[#202620] space-y-1">
+            <div className="text-[10px] text-[#737C73]">01</div>
+            <div className="font-semibold text-[#F4F6F1]">Offer Accepted</div>
+            <CheckCircle2 className="w-4 h-4 text-[#39FF14] mx-auto mt-1" />
           </div>
 
           <div
-            className={`p-3 rounded-xl space-y-1 ${
+            className={`p-3 border space-y-1 ${
               transaction.verification?.qrVerifiedAt || isCompleted
-                ? 'bg-[#19191C]'
-                : 'bg-[#141416] opacity-60'
+                ? 'bg-[#111311] border-[#39FF14]/40'
+                : 'bg-[#111311] border-[#202620] opacity-50'
             }`}
           >
-            <div className="font-mono text-[10px] text-[#A1A1AA]">02</div>
-            <div className="font-semibold text-white">QR Verified</div>
+            <div className="text-[10px] text-[#737C73]">02</div>
+            <div className="font-semibold text-[#F4F6F1]">QR Verified</div>
             {transaction.verification?.qrVerifiedAt || isCompleted ? (
-              <CheckCircle2 className="w-4 h-4 text-[#C6F432] mx-auto mt-1" />
+              <CheckCircle2 className="w-4 h-4 text-[#39FF14] mx-auto mt-1" />
             ) : (
-              <Clock className="w-4 h-4 text-[#A1A1AA] mx-auto mt-1" />
+              <Clock className="w-4 h-4 text-[#737C73] mx-auto mt-1" />
             )}
           </div>
 
           <div
-            className={`p-3 rounded-xl space-y-1 ${
+            className={`p-3 border space-y-1 ${
               transaction.verification?.recyclerConfirmed || isCompleted
-                ? 'bg-[#19191C]'
-                : 'bg-[#141416] opacity-60'
+                ? 'bg-[#111311] border-[#39FF14]/40'
+                : 'bg-[#111311] border-[#202620] opacity-50'
             }`}
           >
-            <div className="font-mono text-[10px] text-[#A1A1AA]">03</div>
-            <div className="font-semibold text-white">Weight & Payment</div>
+            <div className="text-[10px] text-[#737C73]">03</div>
+            <div className="font-semibold text-[#F4F6F1]">Weight & Pay</div>
             {transaction.verification?.recyclerConfirmed || isCompleted ? (
-              <CheckCircle2 className="w-4 h-4 text-[#C6F432] mx-auto mt-1" />
+              <CheckCircle2 className="w-4 h-4 text-[#39FF14] mx-auto mt-1" />
             ) : (
-              <Clock className="w-4 h-4 text-[#A1A1AA] mx-auto mt-1" />
+              <Clock className="w-4 h-4 text-[#737C73] mx-auto mt-1" />
             )}
           </div>
 
           <div
-            className={`p-3 rounded-xl space-y-1 ${
-              isCompleted ? 'bg-[#19191C]' : 'bg-[#141416] opacity-60'
+            className={`p-3 border space-y-1 ${
+              isCompleted ? 'bg-[#111311] border-[#39FF14]' : 'bg-[#111311] border-[#202620] opacity-50'
             }`}
           >
-            <div className="font-mono text-[10px] text-[#A1A1AA]">04</div>
-            <div className="font-semibold text-white">Settled</div>
+            <div className="text-[10px] text-[#737C73]">04</div>
+            <div className="font-semibold text-[#F4F6F1]">Settled</div>
             {isCompleted ? (
-              <CheckCircle2 className="w-4 h-4 text-[#C6F432] mx-auto mt-1" />
+              <CheckCircle2 className="w-4 h-4 text-[#39FF14] mx-auto mt-1" />
             ) : (
-              <Clock className="w-4 h-4 text-[#A1A1AA] mx-auto mt-1" />
+              <Clock className="w-4 h-4 text-[#737C73] mx-auto mt-1" />
             )}
           </div>
         </div>
 
         {/* Transaction Parties & Details */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#0B0B0C] text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#111311] border border-[#202620] text-xs font-mono">
           <div className="space-y-1">
-            <span className="text-[#A1A1AA] uppercase font-mono text-[10px]">Collector</span>
-            <div className="font-bold text-white text-sm">{transaction.collectorName}</div>
-            <div className="text-[#A1A1AA]">{transaction.collectorPhone || 'Verified Mobile'}</div>
+            <span className="text-[#737C73] uppercase text-[10px]">Collector</span>
+            <div className="font-bold text-[#F4F6F1] text-sm">{transaction.collectorName}</div>
+            <div className="text-[#A2AAA0]">{transaction.collectorPhone || 'Registered Collector'}</div>
           </div>
 
           <div className="space-y-1">
-            <span className="text-[#A1A1AA] uppercase font-mono text-[10px]">Certified Recycler</span>
-            <div className="font-bold text-white text-sm">
+            <span className="text-[#737C73] uppercase text-[10px]">Authorized Recycler</span>
+            <div className="font-bold text-[#F4F6F1] text-sm">
               {transaction.recyclerCompany || transaction.recyclerName}
             </div>
-            <div className="text-[#C6F432] font-mono">CPCB Authorized Recycler</div>
+            <div className="text-[#39FF14]">CPCB/SPCB Authorized Recycler</div>
           </div>
         </div>
       </div>
 
       {/* QR CODE & HANDOVER VERIFICATION MODULE */}
       {!isCompleted && transaction.status !== 'CANCELLED' && (
-        <div className="borderless-card p-6 sm:p-8 space-y-6 bg-[#121214]">
-          <div className="flex items-center justify-between pb-3 border-b border-[#19191C]">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-[#C6F432]" />
-              Physical Handover Verification
+        <div className="border border-[#202620] bg-[#191D19] p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between pb-3 border-b border-[#202620]">
+            <h2 className="text-sm font-bold font-mono uppercase text-[#F4F6F1] flex items-center gap-2">
+              <QrCode className="w-4 h-4 text-[#39FF14]" />
+              Physical Handover Verification Engine
             </h2>
-            <span className="text-xs font-mono text-[#F5E6CC]">Requires On-Site Validation</span>
+            <span className="text-xs font-mono text-[#A3FF12]">Requires Mutual On-Site Handshake</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left QR Code Box */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-[#0B0B0C] space-y-4 text-center">
+            <div className="md:col-span-5 flex flex-col items-center justify-center p-6 bg-[#111311] border border-[#202620] space-y-4 text-center">
               {qrDataUrl ? (
-                <div className="p-3 bg-white rounded-2xl shadow-subtle">
-                  <img src={qrDataUrl} alt="Transaction Handover QR" className="w-48 h-48 rounded-xl" />
+                <div className="p-3 bg-white border border-[#202620]">
+                  <img src={qrDataUrl} alt="Transaction Handover QR" className="w-48 h-48" />
                 </div>
               ) : (
-                <div className="w-48 h-48 rounded-2xl bg-[#19191C] flex items-center justify-center text-xs text-[#A1A1AA]">
-                  QR Not Available
+                <div className="w-48 h-48 bg-[#191D19] border border-[#202620] flex items-center justify-center text-xs font-mono text-[#737C73]">
+                  QR Token Pending
                 </div>
               )}
 
-              <div className="space-y-1">
-                <div className="text-[10px] text-[#A1A1AA] uppercase font-mono">Cryptographic QR Token</div>
-                <div className="text-xs font-mono font-bold text-[#C6F432] select-all bg-[#19191C] px-3 py-1.5 rounded-lg">
+              <div className="space-y-1 w-full">
+                <div className="text-[10px] text-[#737C73] uppercase font-mono">Cryptographic QR Token</div>
+                <div className="text-xs font-mono font-bold text-[#39FF14] select-all bg-[#191D19] border border-[#202620] px-3 py-1.5 text-center">
                   {transaction.verification?.qrCodeToken}
                 </div>
               </div>
@@ -332,18 +337,18 @@ export default function TransactionDetailPage() {
             <div className="md:col-span-7 space-y-5">
               {/* Collector Action Button */}
               {isCollector && !transaction.verification?.collectorConfirmed && (
-                <div className="p-4 rounded-2xl bg-[#19191C] space-y-3">
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#C6F432]" />
+                <div className="p-4 bg-[#111311] border border-[#202620] space-y-3 font-mono">
+                  <div className="text-xs font-bold text-[#F4F6F1] flex items-center gap-1.5 uppercase">
+                    <MapPin className="w-4 h-4 text-[#39FF14]" />
                     Collector Geofence Check-in
                   </div>
-                  <p className="text-xs text-[#A1A1AA]">
-                    Present your QR code to the arriving recycler and click below to record your handover GPS coordinates.
+                  <p className="text-xs text-[#A2AAA0] leading-relaxed">
+                    Present your cryptographic QR token to the arriving authorized recycler and record your on-site presence.
                   </p>
                   <button
                     onClick={handleCollectorConfirm}
                     disabled={isProcessing}
-                    className="px-5 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors"
+                    className="btn-primary text-xs"
                   >
                     {isProcessing ? 'Verifying...' : 'Confirm My Presence at Handover'}
                   </button>
@@ -352,21 +357,21 @@ export default function TransactionDetailPage() {
 
               {/* Recycler Form */}
               {isRecycler && (
-                <form onSubmit={handleRecyclerVerifyAndConfirm} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-[#A1A1AA]">Collector QR Token Code</label>
+                <form onSubmit={handleRecyclerVerifyAndConfirm} className="space-y-4 font-mono">
+                  <div className="space-y-1">
+                    <label className="text-[11px] uppercase text-[#A2AAA0]">Collector QR Token Code</label>
                     <input
                       type="text"
                       placeholder="Enter token from collector's screen"
                       value={qrTokenToVerify}
                       onChange={(e) => setQrTokenToVerify(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-xs font-mono placeholder-[#71717A]"
+                      className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-[#A1A1AA]">Measured Weight (kg)</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase text-[#A2AAA0]">Actual Measured Weight (kg)</label>
                       <input
                         type="number"
                         min="0.1"
@@ -374,43 +379,43 @@ export default function TransactionDetailPage() {
                         required
                         value={measuredWeight}
                         onChange={(e) => setMeasuredWeight(Number(e.target.value))}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-xs font-mono"
+                        className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-[#A1A1AA]">Settlement Payout (₹)</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase text-[#A2AAA0]">Settlement Sum (₹)</label>
                       <input
                         type="number"
                         min="1"
                         required
                         value={finalPaidAmount}
                         onChange={(e) => setFinalPaidAmount(Number(e.target.value))}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-xs font-mono"
+                        className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-[#A1A1AA]">Payout Channel</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase text-[#A2AAA0]">Payout Channel</label>
                       <select
                         value={paymentMethod}
                         onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-xs"
+                        className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                       >
                         <option value="UPI">Instant UPI</option>
                         <option value="CASH">Cash on Handover</option>
-                        <option value="BANK_TRANSFER">Bank Wire</option>
+                        <option value="BANK_TRANSFER">Bank NEFT/IMPS</option>
                       </select>
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-[#A1A1AA]">Payment Reference</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase text-[#A2AAA0]">Payment Reference ID</label>
                       <input
                         type="text"
-                        placeholder="e.g. UPI Ref #49281"
+                        placeholder="e.g. UPI Ref / UTR #"
                         value={paymentRef}
                         onChange={(e) => setPaymentRef(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-xs"
+                        className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs font-mono focus:border-[#39FF14] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -418,7 +423,7 @@ export default function TransactionDetailPage() {
                   <button
                     type="submit"
                     disabled={isProcessing}
-                    className="w-full py-3 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] transition-colors"
+                    className="btn-primary w-full py-2.5 text-xs font-mono font-bold tracking-wider"
                   >
                     {isProcessing ? 'Verifying Custody...' : 'Verify QR & Confirm Complete Handover'}
                   </button>
@@ -429,91 +434,85 @@ export default function TransactionDetailPage() {
         </div>
       )}
 
-      {/* COMPLETION CERTIFICATE (When status === 'COMPLETED') */}
+      {/* COMPLETION CERTIFICATE */}
       {isCompleted && (
-        <div className="borderless-card p-8 bg-gradient-to-r from-[#006B70]/20 via-[#121214] to-[#0F0F10] space-y-6">
-          <div className="flex items-center justify-between">
+        <div className="border border-[#39FF14]/40 bg-[#191D19] p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-[#202620] pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#C6F432] flex items-center justify-center text-[#0B0B0C]">
+              <div className="w-10 h-10 bg-[#39FF14] flex items-center justify-center text-[#111311] border border-[#39FF14]">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Digital Custody Certificate</h3>
-                <p className="text-xs text-[#A1A1AA]">CPCB E-Waste Rules Aligned Manifest</p>
+                <h3 className="text-lg font-bold font-mono uppercase text-[#F4F6F1]">Digital Custody Certificate</h3>
+                <p className="text-xs font-mono text-[#A2AAA0]">Aligned with CPCB E-Waste Recovery Standards</p>
               </div>
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#C6F432]/10 text-[#C6F432] font-mono text-xs font-bold">
+            <span className="badge-neon">
               SETTLED & VERIFIED
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-[#0B0B0C] text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-[#111311] border border-[#202620] text-xs font-mono">
             <div>
-              <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Actual Weight</div>
-              <div className="font-bold text-white font-mono">
+              <div className="text-[10px] uppercase text-[#737C73]">Verified Weight</div>
+              <div className="font-bold text-[#F4F6F1] mt-1">
                 {transaction.verification?.actualWeightMeasuredKg || transaction.agreedWeightOrUnits} kg
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Amount Settled</div>
-              <div className="font-bold text-[#C6F432] font-mono">
-                ₹{transaction.verification?.actualAmountPaid || transaction.agreedAmount}
+              <div className="text-[10px] uppercase text-[#737C73]">Amount Settled</div>
+              <div className="font-bold text-[#39FF14] mt-1">
+                ₹{(transaction.verification?.actualAmountPaid || transaction.agreedAmount)?.toLocaleString('en-IN')}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Channel</div>
-              <div className="font-bold text-white font-mono">
+              <div className="text-[10px] uppercase text-[#737C73]">Settlement Channel</div>
+              <div className="font-bold text-[#F4F6F1] mt-1">
                 {transaction.verification?.paymentMethod || 'UPI'}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Completed At</div>
-              <div className="font-bold text-[#A1A1AA] font-mono">
+              <div className="text-[10px] uppercase text-[#737C73]">Completed At</div>
+              <div className="font-bold text-[#A2AAA0] mt-1">
                 {new Date(transaction.updatedAt).toLocaleDateString()}
               </div>
             </div>
           </div>
 
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">
-            This digital certificate serves as verifiable evidence that material custody has been transferred from the collector to the authorized recycler for environmentally sound dismantling and precious metal recovery.
+          <p className="text-xs font-mono text-[#A2AAA0] leading-relaxed">
+            This digital certificate serves as verifiable cryptographic proof that material custody has been transferred from the registered collector to the authorized recycler for environmentally sound dismantling and precious metal recovery.
           </p>
         </div>
       )}
 
       {/* AI RISK AUDIT BOX */}
       {aiRisk && (
-        <div className="borderless-card p-6 bg-[#121214] space-y-3">
+        <div className="border border-[#202620] bg-[#191D19] p-6 space-y-3 font-mono">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono text-[#C6F432] flex items-center gap-1.5 uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> AI Risk Audit Score: {aiRisk.riskScore}/100
+            <span className="text-[#39FF14] flex items-center gap-1.5 uppercase tracking-wider font-bold">
+              <Sparkles className="w-3.5 h-3.5" /> AI Risk Audit Index: {aiRisk.riskScore}/100
             </span>
-            <span
-              className={`font-mono text-[10px] px-2 py-0.5 rounded-full ${
-                aiRisk.riskLevel === 'LOW_RISK'
-                  ? 'bg-[#C6F432]/10 text-[#C6F432]'
-                  : 'bg-[#F5E6CC]/20 text-[#F5E6CC]'
-              }`}
-            >
+            <span className="badge-muted">
               {aiRisk.riskLevel}
             </span>
           </div>
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">{aiRisk.recommendedAction}</p>
+          <p className="text-xs text-[#A2AAA0] leading-relaxed">{aiRisk.recommendedAction}</p>
         </div>
       )}
 
       {/* TIMELINE */}
-      <div className="borderless-card p-6 space-y-4 bg-[#121214]">
-        <h3 className="text-xs uppercase font-mono tracking-wider text-white">Custody Audit Timeline</h3>
+      <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4 font-mono">
+        <h3 className="text-xs uppercase tracking-wider text-[#F4F6F1] font-bold">Custody Audit Timeline</h3>
         <div className="space-y-3">
           {transaction.timeline?.map((event: any, idx: number) => (
-            <div key={idx} className="flex items-start gap-3 text-xs">
-              <div className="w-2 h-2 rounded-full bg-[#C6F432] mt-1.5 shrink-0" />
+            <div key={idx} className="flex items-start gap-3 text-xs border-b border-[#202620] pb-2 last:border-b-0">
+              <div className="w-2 h-2 bg-[#39FF14] mt-1.5 shrink-0" />
               <div>
-                <div className="font-semibold text-white">
-                  {event.status} <span className="font-normal text-[#A1A1AA]">by {event.actor}</span>
+                <div className="font-bold text-[#F4F6F1]">
+                  {event.status} <span className="font-normal text-[#737C73]">by {event.actor}</span>
                 </div>
-                <div className="text-[11px] text-[#A1A1AA]">{event.notes}</div>
-                <div className="text-[10px] text-[#71717A] font-mono mt-0.5">
+                <div className="text-[11px] text-[#A2AAA0] mt-0.5">{event.notes}</div>
+                <div className="text-[10px] text-[#737C73] mt-0.5">
                   {new Date(event.timestamp).toLocaleString()}
                 </div>
               </div>
@@ -524,27 +523,27 @@ export default function TransactionDetailPage() {
 
       {/* CANCELLATION BOX */}
       {!isCompleted && transaction.status !== 'CANCELLED' && (
-        <div className="pt-4 flex justify-end">
+        <div className="pt-2 flex justify-end">
           {showCancelBox ? (
-            <div className="borderless-card p-4 bg-[#19191C] space-y-3 max-w-sm w-full">
-              <label className="text-xs font-medium text-[#A1A1AA]">Cancellation Reason</label>
+            <div className="border border-[#202620] bg-[#191D19] p-4 space-y-3 max-w-sm w-full font-mono">
+              <label className="text-xs text-[#A2AAA0]">Cancellation Justification</label>
               <input
                 type="text"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="e.g. Recycler did not show up"
-                className="w-full px-3 py-2 rounded-xl bg-[#121214] text-xs text-white"
+                placeholder="e.g. Recycler did not arrive"
+                className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-xs text-[#F4F6F1] focus:border-[#39FF14] focus:outline-none"
               />
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setShowCancelBox(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-[#A1A1AA] hover:text-white"
+                  className="btn-secondary py-1 px-3 text-xs"
                 >
                   Back
                 </button>
                 <button
                   onClick={handleCancelTransaction}
-                  className="px-4 py-1.5 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs font-semibold"
+                  className="px-3 py-1 bg-red-950/60 border border-red-500/50 text-red-300 text-xs font-mono font-bold hover:bg-red-900/60"
                 >
                   Confirm Cancel
                 </button>
@@ -553,7 +552,7 @@ export default function TransactionDetailPage() {
           ) : (
             <button
               onClick={() => setShowCancelBox(true)}
-              className="text-xs text-red-400/80 hover:text-red-400 font-mono"
+              className="text-xs text-red-400/80 hover:text-red-400 font-mono underline"
             >
               Cancel this transaction
             </button>

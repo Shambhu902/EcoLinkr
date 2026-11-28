@@ -94,36 +94,37 @@ export default function ProfilePage() {
 
   if (isLoading || !user) {
     return (
-      <div className="py-20 text-center">
-        <div className="inline-block w-6 h-6 border-2 border-[#C6F432] border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full py-20 flex flex-col items-center justify-center space-y-3">
+        <div className="w-8 h-8 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
+        <p className="text-xs text-[#737C73] font-mono uppercase tracking-wider">Loading profile...</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 space-y-8">
+    <div className="w-full space-y-6 pb-12">
       {/* Profile Header */}
-      <div className="borderless-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-[#121214]">
+      <div className="card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-3xl bg-[#006B70] flex items-center justify-center text-white font-bold text-2xl">
+          <div className="w-14 h-14 bg-[#111311] border border-[#202620] flex items-center justify-center text-[#39FF14] font-bold font-mono text-xl">
             {user.name?.charAt(0).toUpperCase()}
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-white">{user.name}</h1>
-            <p className="text-xs text-[#A1A1AA]">{user.email}</p>
+            <h1 className="text-xl font-bold font-mono text-[#F4F6F1]">{user.name}</h1>
+            <p className="text-xs text-[#A2AAA0] font-mono">{user.email}</p>
             <div className="flex items-center gap-2 pt-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#19191C] text-[#C6F432] text-[10px] font-mono uppercase">
+              <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] text-[10px] font-mono uppercase">
                 {user.role}
               </span>
 
               {user.role === 'RECYCLER' && (
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase flex items-center gap-1 ${
+                  className={`px-2 py-0.5 text-[10px] font-mono uppercase border flex items-center gap-1 ${
                     user.verificationStatus === 'VERIFIED'
-                      ? 'bg-[#C6F432]/10 text-[#C6F432]'
+                      ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
                       : user.verificationStatus === 'PENDING'
-                      ? 'bg-[#F5E6CC]/10 text-[#F5E6CC]'
-                      : 'bg-red-500/10 text-red-400'
+                      ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
+                      : 'border-red-500/40 text-red-400 bg-red-950/20'
                   }`}
                 >
                   {user.verificationStatus === 'VERIFIED' ? (
@@ -139,17 +140,17 @@ export default function ProfilePage() {
         </div>
 
         <div className="text-right">
-          <div className="text-[10px] text-[#A1A1AA] font-mono uppercase">Account ID</div>
-          <div className="text-xs font-mono text-white mt-0.5">{user._id}</div>
+          <div className="text-[10px] text-[#737C73] font-mono uppercase">Account ID</div>
+          <div className="text-xs font-mono text-[#F4F6F1] mt-0.5">{user._id}</div>
         </div>
       </div>
 
       {feedback && (
         <div
-          className={`p-4 rounded-2xl text-xs flex items-center gap-2 ${
+          className={`p-3.5 text-xs font-mono uppercase tracking-wider border flex items-center gap-2 ${
             feedback.type === 'success'
-              ? 'bg-[#C6F432]/10 text-[#C6F432]'
-              : 'bg-red-950/40 text-red-300'
+              ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
+              : 'bg-red-950/20 border-red-500/50 text-red-400'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -162,108 +163,108 @@ export default function ProfilePage() {
       )}
 
       {/* Profile Form */}
-      <form onSubmit={handleSave} className="borderless-card p-6 sm:p-8 space-y-6 bg-[#121214]">
+      <form onSubmit={handleSave} className="card p-6 sm:p-8 space-y-6 bg-[#191D19] border border-[#202620]">
         <div className="space-y-4">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#C6F432]">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
             General Information
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Full Name</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Full Name</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-sans"
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Phone Number</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Phone Number</label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-mono"
               />
             </div>
           </div>
         </div>
 
         {/* Location Information */}
-        <div className="space-y-4 pt-4 border-t border-[#19191C]">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#C6F432]">
+        <div className="space-y-4 pt-4 border-t border-[#202620]">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
             Operational Address
           </h2>
           <div className="space-y-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Street Address</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Street Address</label>
               <input
                 type="text"
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-sans"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">City</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">City</label>
                 <input
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-3 py-2 text-xs font-sans"
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">State</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">State</label>
                 <input
                   type="text"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-3 py-2 text-xs font-sans"
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">Pincode</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Pincode</label>
                 <input
                   type="text"
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Payout Information (Collectors & Recyclers) */}
-        <div className="space-y-4 pt-4 border-t border-[#19191C]">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#C6F432]">
+        {/* Payout Information */}
+        <div className="space-y-4 pt-4 border-t border-[#202620]">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
             Financial Settlement
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Preferred Settlement Channel</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Preferred Settlement Channel</label>
               <select
                 value={preferredPaymentMethod}
                 onChange={(e) => setPreferredPaymentMethod(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-mono"
               >
                 <option value="UPI">UPI Transfer</option>
                 <option value="BANK_TRANSFER">Bank NEFT/IMPS</option>
                 <option value="CASH">Cash on Verification</option>
               </select>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">VPA / UPI ID</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">VPA / UPI ID</label>
               <input
                 type="text"
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
                 placeholder="e.g. user@okhdfcbank"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-mono"
               />
             </div>
           </div>
@@ -271,51 +272,51 @@ export default function ProfilePage() {
 
         {/* Recycler Accreditation */}
         {user.role === 'RECYCLER' && (
-          <div className="space-y-4 pt-4 border-t border-[#19191C]">
-            <h2 className="text-xs uppercase font-mono tracking-wider text-[#C6F432]">
+          <div className="space-y-4 pt-4 border-t border-[#202620]">
+            <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
               Recycling Enterprise Parameters
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">Enterprise Entity Name</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Enterprise Entity Name</label>
                 <input
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">CPCB Authorization #</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">CPCB Authorization #</label>
                 <input
                   type="text"
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[#A1A1AA]">Processing Facility Address</label>
+            <div className="space-y-1">
+              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Processing Facility Address</label>
               <input
                 type="text"
                 value={facilityAddress}
                 onChange={(e) => setFacilityAddress(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                className="input-field w-full px-3 py-2 text-xs font-sans"
               />
             </div>
           </div>
         )}
 
-        <div className="pt-4 flex justify-end">
+        <div className="pt-4 border-t border-[#202620] flex justify-end">
           <button
             type="submit"
             disabled={isSaving}
-            className="px-6 py-3 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-sm hover:bg-[#B5E622] transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="btn-primary px-6 py-2.5 text-xs font-mono uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
           >
             {isSaving ? (
-              <span className="w-4 h-4 border-2 border-[#0B0B0C] border-t-transparent rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-[#111311] border-t-transparent animate-spin" />
             ) : (
               <>
                 <Save className="w-4 h-4" />

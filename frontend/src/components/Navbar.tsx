@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/navigation';
 import { usePathname } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -39,20 +38,20 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#0B0B0C]/90 backdrop-blur-md transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Brand Logo */}
+    <nav className="sticky top-0 z-50 bg-[#111311]/95 border-b border-[#202620] backdrop-blur-md w-full">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Brand Logo - Sharp Rectangular Industrial Styling */}
           <NextLink href="/" className="flex items-center space-x-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-[#C6F432] flex items-center justify-center transition-transform group-hover:scale-105">
-              <Recycle className="w-5 h-5 text-[#0B0B0C]" />
+            <div className="w-9 h-9 bg-[#39FF14] flex items-center justify-center transition-transform group-hover:scale-105 border border-[#39FF14]">
+              <Recycle className="w-5 h-5 text-[#111311]" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-white flex items-center gap-1">
-                Eco<span className="text-[#C6F432]">Linkr</span>
+              <span className="text-lg font-black tracking-tight text-[#F4F6F1] flex items-center gap-1 font-mono">
+                ECO<span className="text-[#39FF14]">LINKR</span>
               </span>
-              <span className="text-[10px] tracking-wider text-[#A1A1AA] uppercase font-mono">
-                Circular E-Waste
+              <span className="text-[9px] tracking-widest text-[#737C73] uppercase font-mono">
+                CIRCULAR RECOVERY
               </span>
             </div>
           </NextLink>
@@ -66,13 +65,13 @@ export const Navbar: React.FC = () => {
                 <NextLink
                   key={link.name}
                   href={link.href}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-colors border ${
                     isActive
-                      ? 'bg-[#19191C] text-[#C6F432]'
-                      : 'text-[#A1A1AA] hover:text-white hover:bg-[#121214]'
+                      ? 'bg-[#202620] text-[#39FF14] border-[#39FF14]/40'
+                      : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-transparent'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                   <span>{link.name}</span>
                 </NextLink>
               );
@@ -81,34 +80,34 @@ export const Navbar: React.FC = () => {
             {isAuthenticated && (
               <NextLink
                 href={getDashboardLink()}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-colors border ${
                   pathname?.startsWith('/dashboard')
-                    ? 'bg-[#19191C] text-[#C6F432]'
-                    : 'text-[#A1A1AA] hover:text-white hover:bg-[#121214]'
+                    ? 'bg-[#202620] text-[#39FF14] border-[#39FF14]'
+                    : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-transparent'
                 }`}
               >
-                <LayoutDashboard className="w-4 h-4" />
+                <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Dashboard</span>
               </NextLink>
             )}
           </div>
 
-          {/* Auth Actions / User Pill */}
+          {/* Auth Actions / User Section */}
           <div className="hidden md:flex items-center space-x-3">
             {isAuthenticated && user ? (
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2">
                 <NextLink
                   href="/profile"
-                  className="flex items-center space-x-3 bg-[#121214] hover:bg-[#19191C] px-3.5 py-2 rounded-2xl transition-all"
+                  className="flex items-center space-x-3 bg-[#191D19] border border-[#202620] hover:border-[#39FF14]/50 px-3 py-1.5 transition-all"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-[#006B70] flex items-center justify-center text-white font-semibold text-xs">
-                    {user.name.charAt(0).toUpperCase()}
+                  <div className="w-7 h-7 bg-[#202620] border border-[#292F29] flex items-center justify-center text-[#39FF14] font-mono font-bold text-xs">
+                    {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-xs font-medium text-white max-w-[120px] truncate">
+                    <span className="text-xs font-medium text-[#F4F6F1] max-w-[120px] truncate">
                       {user.name}
                     </span>
-                    <span className="text-[10px] text-[#C6F432] font-mono uppercase tracking-wider">
+                    <span className="text-[9px] text-[#39FF14] font-mono uppercase tracking-wider">
                       {user.role}
                     </span>
                   </div>
@@ -116,25 +115,25 @@ export const Navbar: React.FC = () => {
 
                 <button
                   onClick={logout}
-                  title="Log out"
-                  className="p-2.5 rounded-xl bg-[#121214] hover:bg-[#19191C] text-[#A1A1AA] hover:text-red-400 transition-colors"
+                  title="Sign Out"
+                  className="p-2 bg-[#191D19] border border-[#202620] hover:border-red-500/50 text-[#A2AAA0] hover:text-red-400 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2">
                 <NextLink
                   href="/login"
-                  className="px-4 py-2 text-sm font-medium text-[#A1A1AA] hover:text-white transition-colors"
+                  className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#A2AAA0] hover:text-[#F4F6F1] transition-colors border border-transparent hover:border-[#292F29]"
                 >
                   Sign In
                 </NextLink>
                 <NextLink
                   href="/register"
-                  className="px-5 py-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] text-sm font-semibold hover:bg-[#B5E622] transition-transform hover:scale-[1.02] shadow-sm"
+                  className="px-4 py-2 bg-[#39FF14] text-[#111311] text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#A3FF12] transition-colors border border-[#39FF14]"
                 >
-                  Join EcoLinkr
+                  Get Started
                 </NextLink>
               </div>
             )}
@@ -144,9 +143,9 @@ export const Navbar: React.FC = () => {
           <div className="flex md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-[#121214] text-[#A1A1AA] hover:text-white"
+              className="p-2 bg-[#191D19] border border-[#202620] text-[#A2AAA0] hover:text-[#F4F6F1]"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -154,13 +153,13 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#121214] px-4 pt-2 pb-6 space-y-2 borderless-card rounded-b-2xl mx-2 mb-2">
+        <div className="md:hidden bg-[#191D19] border-t border-[#202620] px-4 pt-3 pb-6 space-y-2">
           {navLinks.map((link) => (
             <NextLink
               key={link.name}
               href={link.href}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-4 py-3 rounded-xl text-base font-medium text-[#A1A1AA] hover:text-white hover:bg-[#19191C]"
+              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#202620] border-l-2 border-transparent hover:border-[#39FF14]"
             >
               {link.name}
             </NextLink>
@@ -170,19 +169,19 @@ export const Navbar: React.FC = () => {
             <NextLink
               href={getDashboardLink()}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-4 py-3 rounded-xl text-base font-medium text-[#C6F432] bg-[#19191C]"
+              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#39FF14] bg-[#202620] border-l-2 border-[#39FF14]"
             >
               Dashboard ({user?.role})
             </NextLink>
           )}
 
-          <div className="pt-4 flex flex-col gap-2">
+          <div className="pt-3 border-t border-[#202620] flex flex-col gap-2">
             {isAuthenticated ? (
               <>
                 <NextLink
                   href="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-3 rounded-xl text-sm font-medium text-white bg-[#19191C]"
+                  className="block px-3 py-2 text-xs font-mono text-[#F4F6F1] bg-[#202620]"
                 >
                   Profile ({user?.name})
                 </NextLink>
@@ -191,7 +190,7 @@ export const Navbar: React.FC = () => {
                     setMobileMenuOpen(false);
                     logout();
                   }}
-                  className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-red-400 bg-[#19191C]"
+                  className="w-full text-left px-3 py-2 text-xs font-mono text-red-400 bg-[#202620]"
                 >
                   Log Out
                 </button>
@@ -201,16 +200,16 @@ export const Navbar: React.FC = () => {
                 <NextLink
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-3 rounded-xl text-sm font-medium text-white bg-[#19191C]"
+                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#F4F6F1] bg-[#202620] border border-[#292F29]"
                 >
                   Sign In
                 </NextLink>
                 <NextLink
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-3 rounded-xl text-sm font-semibold text-[#0B0B0C] bg-[#C6F432]"
+                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider text-[#111311] bg-[#39FF14] border border-[#39FF14]"
                 >
-                  Join EcoLinkr
+                  Get Started
                 </NextLink>
               </>
             )}

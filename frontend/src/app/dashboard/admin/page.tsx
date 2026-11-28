@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { authApi, catalogApi, marketplaceApi, aiApi } from '@/lib/api';
+import { authApi, catalogApi, marketplaceApi } from '@/lib/api';
+import AdminNav from '@/components/AdminNav';
 import {
   Users,
   Building2,
@@ -21,6 +22,7 @@ import {
   Sparkles,
   ChevronRight,
   RefreshCw,
+  ArrowUpRight,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -96,7 +98,7 @@ export default function AdminDashboardPage() {
     try {
       await authApi.verifyRecycler(id, {
         status,
-        notes: actionNotes || `Status updated to ${status} by admin`,
+        notes: actionNotes || `Status updated to ${status} by admin governance`,
       });
       setActionRecyclerId(null);
       setActionNotes('');
@@ -115,7 +117,7 @@ export default function AdminDashboardPage() {
     try {
       await catalogApi.updateBasePrice(priceModalMat._id, {
         basePricePerUnit: Number(newBasePrice),
-        reason: priceChangeReason || 'Market adjustment',
+        reason: priceChangeReason || 'Market benchmark adjustment',
         changedBy: user?.name || 'Admin',
       });
       setPriceModalMat(null);
@@ -139,227 +141,243 @@ export default function AdminDashboardPage() {
 
   if (isLoading || loadingData) {
     return (
-      <div className="py-20 text-center space-y-3">
-        <div className="inline-block w-8 h-8 border-2 border-[#C6F432] border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-xs text-[#A1A1AA] font-mono">Loading EcoLinkr Governance Console...</p>
+      <div className="w-full min-h-[60vh] flex flex-col items-center justify-center space-y-4">
+        <div className="w-8 h-8 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
+        <p className="text-xs text-[#A2AAA0] font-mono tracking-wider uppercase">Loading EcoLinkr Governance Console...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 py-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="w-full space-y-6 pb-12">
+      <AdminNav />
+
+      {/* Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#202620] pb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            Operations & Governance Portal <span className="text-[#C6F432]">·</span> Admin
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+          </div>
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            GOVERNANCE & TELEMETRY
           </h1>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
             Real-time platform oversight, recycler accreditation, transparent catalog pricing, and custody audit trails.
           </p>
         </div>
 
         <button
           onClick={loadAdminData}
-          className="px-4 py-2 rounded-xl bg-[#19191C] hover:bg-[#202024] text-xs font-mono text-[#A1A1AA] hover:text-white flex items-center gap-2 self-start sm:self-auto"
+          className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-2 self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Refresh Telemetry
         </button>
       </div>
 
-      {/* METRICS ROW (8 Metrics required by prompt) */}
+      {/* 8 METRICS GRID */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Total Users</div>
-          <div className="text-xl font-bold font-mono text-white">{authStats.totalUsers ?? usersList.length}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Total Users</div>
+          <div className="text-xl font-bold font-mono text-[#F4F6F1] mt-1">{authStats.totalUsers ?? usersList.length}</div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Collectors</div>
-          <div className="text-xl font-bold font-mono text-[#C6F432]">{authStats.totalCollectors ?? 0}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Collectors</div>
+          <div className="text-xl font-bold font-mono text-[#A3FF12] mt-1">{authStats.totalCollectors ?? 0}</div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Recyclers</div>
-          <div className="text-xl font-bold font-mono text-[#006B70]">{authStats.totalRecyclers ?? 0}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Recyclers</div>
+          <div className="text-xl font-bold font-mono text-[#39FF14] mt-1">{authStats.totalRecyclers ?? 0}</div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Pending Audit</div>
-          <div className="text-xl font-bold font-mono text-[#F5E6CC]">{pendingRecyclers.length}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Pending Audit</div>
+          <div className={`text-xl font-bold font-mono mt-1 ${pendingRecyclers.length > 0 ? 'text-[#39FF14]' : 'text-[#A2AAA0]'}`}>
+            {pendingRecyclers.length}
+          </div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Active Batches</div>
-          <div className="text-xl font-bold font-mono text-white">{marketStats.activeListings ?? 0}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Active Batches</div>
+          <div className="text-xl font-bold font-mono text-[#F4F6F1] mt-1">{marketStats.activeListings ?? 0}</div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Total Txns</div>
-          <div className="text-xl font-bold font-mono text-white">{marketStats.totalTransactions ?? transactions.length}</div>
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Total Txns</div>
+          <div className="text-xl font-bold font-mono text-[#F4F6F1] mt-1">{marketStats.totalTransactions ?? transactions.length}</div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Collected Mass</div>
-          <div className="text-xl font-bold font-mono text-[#C6F432]">
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Collected Mass</div>
+          <div className="text-xl font-bold font-mono text-[#A3FF12] mt-1">
             {marketStats.totalVolumeKg ?? 0} kg
           </div>
         </div>
 
-        <div className="borderless-card p-4 space-y-1 bg-[#121214]">
-          <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Total Value</div>
-          <div className="text-xl font-bold font-mono text-[#F5E6CC]">
+        <div className="card p-3 bg-[#191D19] border border-[#202620]">
+          <div className="text-[10px] uppercase font-mono text-[#737C73]">Gross Transacted</div>
+          <div className="text-xl font-bold font-mono text-[#39FF14] mt-1">
             ₹{marketStats.totalTransactionValue?.toLocaleString() ?? 0}
           </div>
         </div>
       </div>
 
-      {/* TABS NAVIGATION */}
-      <div className="flex items-center space-x-2 border-b border-[#19191C] pb-2 overflow-x-auto">
+      {/* TAB NAVIGATION */}
+      <div className="flex items-center gap-1 border-b border-[#202620] overflow-x-auto pb-2">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'overview'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
-          Governance Overview
+          Overview
         </button>
 
         <button
           onClick={() => setActiveTab('verifications')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'verifications'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <ShieldCheck className="w-4 h-4" />
           Recycler Approvals ({pendingRecyclers.length})
         </button>
 
         <button
           onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'users'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <Users className="w-4 h-4" />
-          User Management ({usersList.length})
+          Users ({usersList.length})
         </button>
 
         <button
           onClick={() => setActiveTab('catalog')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'catalog'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <Package className="w-4 h-4" />
-          Catalog Materials ({materials.length})
+          Catalog ({materials.length})
         </button>
 
         <button
           onClick={() => setActiveTab('pricing')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'pricing'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          Price Indices Management
+          Pricing Indices
         </button>
 
         <button
           onClick={() => setActiveTab('transactions')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`px-4 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
             activeTab === 'transactions'
-              ? 'bg-[#19191C] text-[#C6F432]'
-              : 'text-[#A1A1AA] hover:text-white'
+              ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+              : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-[#202620]'
           }`}
         >
-          <Clock className="w-4 h-4" />
-          Transaction Monitoring ({transactions.length})
+          Transactions ({transactions.length})
         </button>
       </div>
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-8 space-y-6">
-            {/* Pending Approvals Callout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 space-y-6">
+            {/* Pending Approvals Alert */}
             {pendingRecyclers.length > 0 && (
-              <div className="borderless-card p-6 bg-[#F5E6CC]/10 space-y-3">
+              <div className="card p-5 bg-[#191D19] border-l-4 border-l-[#39FF14] border-t border-r border-b border-[#202620] space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#F5E6CC]">
+                  <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#39FF14]">
                     <AlertTriangle className="w-4 h-4" />
                     {pendingRecyclers.length} Recycler Accreditation(s) Require Audit
                   </div>
                   <button
                     onClick={() => setActiveTab('verifications')}
-                    className="text-xs font-mono text-[#F5E6CC] underline"
+                    className="text-xs font-mono text-[#39FF14] hover:underline"
                   >
                     Review Queue →
                   </button>
                 </div>
-                <p className="text-xs text-[#A1A1AA]">
-                  Authorized recycling enterprises have submitted their CPCB registration details for review.
+                <p className="text-xs text-[#A2AAA0]">
+                  Authorized recycling enterprises have submitted their CPCB registration and environmental credentials for verification.
                 </p>
               </div>
             )}
 
             {/* Recent Platform Transactions */}
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-white">Live Transaction Stream</h2>
-              <div className="borderless-card p-6 space-y-3 bg-[#121214]">
-                {transactions.slice(0, 5).map((txn) => (
-                  <div
-                    key={txn._id}
-                    className="flex items-center justify-between py-2.5 border-b border-[#19191C] last:border-0 text-xs"
-                  >
-                    <div>
-                      <div className="font-mono text-white font-medium">{txn.transactionNumber}</div>
-                      <div className="text-[11px] text-[#A1A1AA]">
-                        {txn.collectorName} → {txn.recyclerCompany || txn.recyclerName}
+            <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+              <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+                <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">Live Transaction Stream</h2>
+                <NextLink href="/admin/transactions" className="text-xs font-mono text-[#39FF14] hover:underline flex items-center gap-1">
+                  View All ({transactions.length}) <ArrowUpRight className="w-3.5 h-3.5" />
+                </NextLink>
+              </div>
+
+              {transactions.length === 0 ? (
+                <div className="py-8 text-center text-xs font-mono text-[#737C73]">
+                  No transactions available yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#202620]">
+                  {transactions.slice(0, 6).map((txn) => (
+                    <div
+                      key={txn._id}
+                      className="flex items-center justify-between py-3 text-xs"
+                    >
+                      <div>
+                        <div className="font-mono text-[#F4F6F1] font-bold">{txn.transactionNumber}</div>
+                        <div className="text-[11px] text-[#A2AAA0] mt-0.5">
+                          {txn.collectorName} → {txn.recyclerCompany || txn.recyclerName}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-mono font-bold text-[#39FF14]">₹{txn.agreedAmount?.toLocaleString()}</div>
+                        <span className="inline-block mt-0.5 px-2 py-0.5 bg-[#202620] text-[#A2AAA0] text-[10px] font-mono uppercase">
+                          {txn.status}
+                        </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-mono font-bold text-[#C6F432]">₹{txn.agreedAmount}</div>
-                      <span className="text-[10px] text-[#A1A1AA] font-mono">{txn.status}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           {/* AI Insights & Environmental Audit */}
-          <div className="md:col-span-4 space-y-6">
-            <div className="borderless-card p-6 space-y-4 bg-gradient-to-b from-[#121214] to-[#0F0F10]">
-              <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#C6F432]">
-                <Sparkles className="w-3.5 h-3.5" /> AI Circular Telemetry
+          <div className="lg:col-span-4 space-y-6">
+            <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#39FF14]">
+                <Sparkles className="w-3.5 h-3.5" /> Circular Material Telemetry
               </div>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Automated material composition models indicate 450kg high-purity copper and 320g recovery-ready gold currently circulating across active transactions.
+              <p className="text-xs text-[#A2AAA0] leading-relaxed">
+                Aggregated platform recovery models indicate clean metals segregation and zero documented toxic landfill diversion across verified batches.
               </p>
-              <div className="p-3.5 rounded-xl bg-[#0B0B0C] space-y-2 text-xs">
+              <div className="p-4 bg-[#111311] border border-[#202620] space-y-2.5 text-xs font-mono">
                 <div className="flex justify-between">
-                  <span className="text-[#A1A1AA]">Precious Metals Yield:</span>
-                  <span className="font-mono text-white font-bold">~₹ 1.92 Lakh</span>
+                  <span className="text-[#737C73]">Catalog Materials:</span>
+                  <span className="text-[#F4F6F1] font-bold">{materials.length} Active</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#A1A1AA]">Copper Cable Yield:</span>
-                  <span className="font-mono text-white font-bold">~₹ 1.71 Lakh</span>
+                  <span className="text-[#737C73]">Registered Entities:</span>
+                  <span className="text-[#F4F6F1] font-bold">{usersList.length}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#A1A1AA]">Landfill Toxic Leakage Risk:</span>
-                  <span className="font-mono text-[#C6F432] font-bold">0.0% (Contained)</span>
+                  <span className="text-[#737C73]">Toxic Leakage Risk:</span>
+                  <span className="text-[#39FF14] font-bold">0.0% (Contained)</span>
                 </div>
               </div>
             </div>
@@ -370,44 +388,48 @@ export default function AdminDashboardPage() {
       {/* TAB 2: RECYCLER VERIFICATION QUEUE */}
       {activeTab === 'verifications' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-white">Pending Recycler Accreditations ({pendingRecyclers.length})</h2>
+          <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+              Pending Recycler Accreditations ({pendingRecyclers.length})
+            </h2>
+          </div>
 
           {pendingRecyclers.length === 0 ? (
-            <div className="borderless-card p-8 text-center text-xs text-[#A1A1AA] bg-[#121214]">
+            <div className="card p-12 text-center text-xs font-mono text-[#737C73] bg-[#191D19] border border-[#202620]">
               All recycler registrations have been reviewed. No pending verifications in queue.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {pendingRecyclers.map((rec) => (
                 <div
                   key={rec._id}
-                  className="borderless-card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-[#121214]"
+                  className="card p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]"
                 >
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-bold text-white">{rec.companyName || rec.name}</span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#F5E6CC]/15 text-[#F5E6CC] text-[10px] font-mono">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold font-mono text-[#F4F6F1]">{rec.companyName || rec.name}</span>
+                      <span className="px-2 py-0.5 bg-[#202620] text-[#39FF14] text-[10px] font-mono border border-[#39FF14]/30 uppercase">
                         PENDING AUDIT
                       </span>
                     </div>
 
-                    <div className="text-xs text-[#A1A1AA] space-y-1">
-                      <div>Authorized Rep: <strong className="text-white">{rec.name}</strong> ({rec.email})</div>
-                      <div>CPCB / State PCB Reg: <strong className="text-white font-mono">{rec.licenseNumber || 'Not provided'}</strong></div>
-                      <div>Facility: {rec.facilityAddress || rec.address?.street || 'Plot 18, Industrial Area'}</div>
+                    <div className="text-xs text-[#A2AAA0] space-y-1 font-mono">
+                      <div>Representative: <span className="text-[#F4F6F1]">{rec.name}</span> ({rec.email})</div>
+                      <div>CPCB / State PCB Reg: <span className="text-[#39FF14]">{rec.licenseNumber || 'Not provided'}</span></div>
+                      <div>Facility: {rec.facilityAddress || rec.address?.street || 'Not specified'}</div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleVerifyRecycler(rec._id, 'VERIFIED')}
-                      className="px-4 py-2 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622] flex items-center gap-1.5"
+                      className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Approve Recycler
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                     </button>
                     <button
                       onClick={() => handleVerifyRecycler(rec._id, 'REJECTED')}
-                      className="px-4 py-2 rounded-xl bg-[#19191C] text-red-400 hover:bg-red-950/40 text-xs font-semibold flex items-center gap-1.5"
+                      className="px-4 py-2 border border-red-500/40 text-red-400 hover:bg-red-950/40 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>
@@ -422,8 +444,10 @@ export default function AdminDashboardPage() {
       {/* TAB 3: USER MANAGEMENT */}
       {activeTab === 'users' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <h2 className="text-sm font-bold text-white">Registered Participants ({filteredUsers.length})</h2>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#202620] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+              Registered Participants ({filteredUsers.length})
+            </h2>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <input
@@ -431,12 +455,12 @@ export default function AdminDashboardPage() {
                 placeholder="Search name, email, company..."
                 value={searchUser}
                 onChange={(e) => setSearchUser(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-[#19191C] text-white text-xs w-full sm:w-64"
+                className="input-field px-3 py-1.5 text-xs w-full sm:w-64 font-mono"
               />
               <select
                 value={userRoleFilter}
                 onChange={(e) => setUserRoleFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-[#19191C] text-white text-xs"
+                className="input-field px-3 py-1.5 text-xs font-mono"
               >
                 <option value="">All Roles</option>
                 <option value="COLLECTOR">Collectors</option>
@@ -446,9 +470,9 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="borderless-card overflow-x-auto bg-[#121214]">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#19191C] text-[#A1A1AA] uppercase font-mono text-[10px]">
+          <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+            <table className="w-full text-left text-xs font-sans">
+              <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
                 <tr>
                   <th className="px-5 py-3">User</th>
                   <th className="px-5 py-3">Role</th>
@@ -457,65 +481,78 @@ export default function AdminDashboardPage() {
                   <th className="px-5 py-3">Registered</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#19191C]">
-                {filteredUsers.map((u) => (
-                  <tr key={u._id} className="hover:bg-[#151518]">
-                    <td className="px-5 py-3.5">
-                      <div className="font-semibold text-white">{u.name}</div>
-                      <div className="text-[11px] text-[#A1A1AA]">{u.email}</div>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-[#C6F432]">{u.role}</td>
-                    <td className="px-5 py-3.5 text-[#A1A1AA]">{u.address?.city || 'Delhi'}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded-full bg-[#19191C] text-[10px] font-mono text-white">
-                        {u.verificationStatus || 'VERIFIED'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-[#A1A1AA] font-mono text-[11px]">
-                      {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active'}
+              <tbody className="divide-y divide-[#202620]">
+                {filteredUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-8 text-center text-xs font-mono text-[#737C73]">
+                      No users match the search filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredUsers.map((u) => (
+                    <tr key={u._id} className="hover:bg-[#202620]/40 transition-colors">
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-[#F4F6F1] font-mono">{u.name}</div>
+                        <div className="text-[11px] text-[#A2AAA0]">{u.email}</div>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-[11px] text-[#39FF14]">{u.role}</td>
+                      <td className="px-5 py-3.5 text-[#A2AAA0]">{u.address?.city || 'Delhi'}</td>
+                      <td className="px-5 py-3.5">
+                        <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[10px] font-mono text-[#F4F6F1] uppercase">
+                          {u.verificationStatus || 'VERIFIED'}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-[#737C73] font-mono text-[11px]">
+                        {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active'}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
         </div>
       )}
 
-      {/* TAB 4: CATALOG MANAGEMENT */}
+      {/* TAB 4: CATALOG TAXONOMY */}
       {activeTab === 'catalog' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white">E-Waste Catalog Taxonomy ({materials.length} Materials)</h2>
+          <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+              E-Waste Catalog Taxonomy ({materials.length} Materials)
+            </h2>
+            <NextLink href="/admin/catalog" className="text-xs font-mono text-[#39FF14] hover:underline flex items-center gap-1">
+              Full Catalog Management <ArrowUpRight className="w-3.5 h-3.5" />
+            </NextLink>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {materials.map((m) => (
-              <div key={m._id} className="borderless-card p-6 space-y-3 bg-[#121214]">
+              <div key={m._id} className="card p-5 space-y-3 bg-[#191D19] border border-[#202620]">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#19191C] text-[#C6F432] font-mono text-[10px]">
+                  <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] font-mono text-[10px] uppercase">
                     {m.categoryName}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full font-mono text-[10px] ${
+                    className={`px-2 py-0.5 font-mono text-[10px] uppercase border ${
                       m.hazardClassification === 'CRITICAL'
-                        ? 'bg-red-500/20 text-red-400'
+                        ? 'border-red-500/40 text-red-400 bg-red-950/20'
                         : m.hazardClassification === 'HIGH'
-                        ? 'bg-[#F5E6CC]/20 text-[#F5E6CC]'
-                        : 'bg-[#006B70]/20 text-[#C6F432]'
+                        ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
+                        : 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
                     }`}
                   >
-                    {m.hazardClassification} HAZARD
+                    {m.hazardClassification}
                   </span>
                 </div>
 
-                <h3 className="text-sm font-bold text-white">{m.name}</h3>
-                <p className="text-xs text-[#A1A1AA] line-clamp-2 leading-relaxed">{m.description}</p>
+                <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">{m.name}</h3>
+                <p className="text-xs text-[#A2AAA0] line-clamp-2 leading-relaxed">{m.description}</p>
 
-                <div className="pt-3 border-t border-[#19191C] flex items-center justify-between">
+                <div className="pt-3 border-t border-[#202620] flex items-center justify-between">
                   <div>
-                    <div className="text-[10px] uppercase font-mono text-[#A1A1AA]">Current Baseline</div>
-                    <div className="text-base font-bold font-mono text-white">
+                    <div className="text-[10px] uppercase font-mono text-[#737C73]">Benchmark</div>
+                    <div className="text-sm font-bold font-mono text-[#39FF14]">
                       ₹{m.basePricePerUnit} / {m.unit}
                     </div>
                   </div>
@@ -525,7 +562,7 @@ export default function AdminDashboardPage() {
                       setPriceModalMat(m);
                       setNewBasePrice(m.basePricePerUnit);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#19191C] text-[#C6F432] hover:bg-[#202024] text-xs font-semibold"
+                    className="btn-secondary px-3 py-1.5 text-xs font-mono uppercase tracking-wider"
                   >
                     Adjust Rate
                   </button>
@@ -539,25 +576,30 @@ export default function AdminDashboardPage() {
       {/* TAB 5: PRICING MANAGEMENT */}
       {activeTab === 'pricing' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-white">Pricing Multipliers & Index Controls</h2>
-          <div className="borderless-card p-6 bg-[#121214] space-y-4">
-            <p className="text-xs text-[#A1A1AA] leading-relaxed">
+          <div className="border-b border-[#202620] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+              Pricing Multipliers & Index Controls
+            </h2>
+          </div>
+
+          <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+            <p className="text-xs text-[#A2AAA0] leading-relaxed">
               Base catalog prices dictate the automated valuation engine formula:
               <br />
-              <code className="text-[#C6F432] font-mono text-xs">
-                Estimated Value = Weight × Applicable Price Per Unit × Condition Multiplier
+              <code className="text-[#39FF14] font-mono text-xs block mt-1">
+                Estimated Value = Weight × Benchmark Price Per Unit × Condition Multiplier
               </code>
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
               {materials.map((m) => (
-                <div key={m._id} className="p-4 rounded-xl bg-[#19191C] flex items-center justify-between">
+                <div key={m._id} className="p-4 bg-[#111311] border border-[#202620] flex items-center justify-between">
                   <div>
-                    <div className="text-xs font-semibold text-white">{m.name}</div>
-                    <div className="text-[11px] text-[#A1A1AA] font-mono">Category: {m.categoryName}</div>
+                    <div className="text-xs font-bold font-mono text-[#F4F6F1]">{m.name}</div>
+                    <div className="text-[11px] text-[#737C73] font-mono">Category: {m.categoryName}</div>
                   </div>
-                  <div className="text-right flex items-center gap-4">
-                    <span className="font-mono font-bold text-sm text-[#C6F432]">
+                  <div className="text-right flex items-center gap-3">
+                    <span className="font-mono font-bold text-sm text-[#39FF14]">
                       ₹{m.basePricePerUnit} / {m.unit}
                     </span>
                     <button
@@ -565,7 +607,7 @@ export default function AdminDashboardPage() {
                         setPriceModalMat(m);
                         setNewBasePrice(m.basePricePerUnit);
                       }}
-                      className="px-3 py-1 rounded-lg bg-[#121214] text-xs text-white hover:bg-[#252529]"
+                      className="btn-secondary px-3 py-1 text-xs font-mono uppercase tracking-wider"
                     >
                       Update
                     </button>
@@ -580,11 +622,18 @@ export default function AdminDashboardPage() {
       {/* TAB 6: TRANSACTION MONITORING */}
       {activeTab === 'transactions' && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-white">Global Platform Transactions ({transactions.length})</h2>
+          <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold">
+              Global Platform Transactions ({transactions.length})
+            </h2>
+            <NextLink href="/admin/transactions" className="text-xs font-mono text-[#39FF14] hover:underline flex items-center gap-1">
+              Full Ledger View <ArrowUpRight className="w-3.5 h-3.5" />
+            </NextLink>
+          </div>
 
-          <div className="borderless-card overflow-x-auto bg-[#121214]">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#19191C] text-[#A1A1AA] uppercase font-mono text-[10px]">
+          <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+            <table className="w-full text-left text-xs font-sans">
+              <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
                 <tr>
                   <th className="px-5 py-3">Txn #</th>
                   <th className="px-5 py-3">Collector</th>
@@ -595,29 +644,37 @@ export default function AdminDashboardPage() {
                   <th className="px-5 py-3">Audit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#19191C]">
-                {transactions.map((t) => (
-                  <tr key={t._id} className="hover:bg-[#151518]">
-                    <td className="px-5 py-3.5 font-mono text-white font-medium">{t.transactionNumber}</td>
-                    <td className="px-5 py-3.5 text-white">{t.collectorName}</td>
-                    <td className="px-5 py-3.5 text-[#A1A1AA]">{t.recyclerCompany || t.recyclerName}</td>
-                    <td className="px-5 py-3.5 text-[#A1A1AA]">{t.materialName}</td>
-                    <td className="px-5 py-3.5 font-mono font-bold text-[#C6F432]">₹{t.agreedAmount}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded-full bg-[#19191C] text-[10px] font-mono text-white">
-                        {t.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <NextLink
-                        href={`/transactions/${t._id}`}
-                        className="text-[#C6F432] hover:underline font-mono text-[11px]"
-                      >
-                        Inspect →
-                      </NextLink>
+              <tbody className="divide-y divide-[#202620]">
+                {transactions.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-5 py-8 text-center text-xs font-mono text-[#737C73]">
+                      No transactions available.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  transactions.map((t) => (
+                    <tr key={t._id} className="hover:bg-[#202620]/40 transition-colors">
+                      <td className="px-5 py-3.5 font-mono text-[#F4F6F1] font-bold">{t.transactionNumber}</td>
+                      <td className="px-5 py-3.5 text-[#F4F6F1]">{t.collectorName}</td>
+                      <td className="px-5 py-3.5 text-[#A2AAA0]">{t.recyclerCompany || t.recyclerName}</td>
+                      <td className="px-5 py-3.5 text-[#A2AAA0]">{t.materialName}</td>
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#39FF14]">₹{t.agreedAmount?.toLocaleString()}</td>
+                      <td className="px-5 py-3.5">
+                        <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[10px] font-mono text-[#F4F6F1] uppercase">
+                          {t.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <NextLink
+                          href={`/transactions/${t._id}`}
+                          className="text-[#39FF14] hover:underline font-mono text-[11px]"
+                        >
+                          Inspect →
+                        </NextLink>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -626,16 +683,17 @@ export default function AdminDashboardPage() {
 
       {/* ADJUST BASE PRICE MODAL */}
       {priceModalMat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="borderless-card p-6 sm:p-8 max-w-md w-full bg-[#121214] space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+          <div className="card p-6 sm:p-8 max-w-md w-full bg-[#191D19] border border-[#202620] space-y-5">
             <div>
-              <h3 className="text-base font-bold text-white">Update Benchmark Rate</h3>
-              <p className="text-xs text-[#A1A1AA]">{priceModalMat.name}</p>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14] mb-1">RATE ADJUSTMENT</div>
+              <h3 className="text-base font-bold font-mono text-[#F4F6F1]">Update Benchmark Rate</h3>
+              <p className="text-xs text-[#A2AAA0] mt-0.5">{priceModalMat.name}</p>
             </div>
 
             <form onSubmit={handleUpdateBasePrice} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">
                   New Price Per {priceModalMat.unit} (₹)
                 </label>
                 <input
@@ -644,34 +702,34 @@ export default function AdminDashboardPage() {
                   required
                   value={newBasePrice}
                   onChange={(e) => setNewBasePrice(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm font-mono"
+                  className="input-field w-full px-4 py-2 text-sm font-mono"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#A1A1AA]">Reason for Revision</label>
+                <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Reason for Revision</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Copper scrap commodity index rally"
                   value={priceChangeReason}
                   onChange={(e) => setPriceChangeReason(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#19191C] text-white text-sm"
+                  className="input-field w-full px-4 py-2 text-sm font-sans"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex justify-end gap-3 pt-3 border-t border-[#202620]">
                 <button
                   type="button"
                   onClick={() => setPriceModalMat(null)}
-                  className="px-4 py-2 rounded-xl bg-[#19191C] text-white text-xs hover:bg-[#202024]"
+                  className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdatingPrice}
-                  className="px-5 py-2 rounded-xl bg-[#C6F432] text-[#0B0B0C] font-semibold text-xs hover:bg-[#B5E622]"
+                  className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider"
                 >
                   {isUpdatingPrice ? 'Publishing...' : 'Log & Publish Rate'}
                 </button>

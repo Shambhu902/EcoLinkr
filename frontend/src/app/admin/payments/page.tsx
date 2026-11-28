@@ -84,98 +84,97 @@ export default function AdminPaymentsPage() {
   });
 
   return (
-    <div className="space-y-8 py-8">
+    <div className="w-full space-y-6 pb-12">
+      <AdminNav />
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
         <div>
-          <h1 className="text-3xl font-black text-white">Payment & Escrow Management</h1>
-          <p className="text-sm text-[#A1A1AA]">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+          </div>
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+            PAYMENT & ESCROW SETTLEMENTS
+          </h1>
+          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
             Administer platform payment transactions, external gateway integrations, escrow lock status, and settlement history.
           </p>
         </div>
         <button
           onClick={loadPaymentData}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#121214] text-white text-xs hover:bg-[#1A1A1E] transition-colors self-start"
+          className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-2 self-start"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Refresh Payments
         </button>
       </div>
 
-      {/* Admin Navigation */}
-      <AdminNav />
-
       {/* Payment Gateway Integration Status Notice */}
-      <div
-        className={`p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-          providerStatus.isExternalConfigured
-            ? 'bg-[#C6F432]/10 text-white'
-            : 'bg-[#18181B] text-[#A1A1AA]'
-        }`}
-      >
+      <div className="card p-5 bg-[#191D19] border border-[#202620] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <ShieldCheck
               className={`w-4 h-4 ${
-                providerStatus.isExternalConfigured ? 'text-[#C6F432]' : 'text-amber-400'
+                providerStatus.isExternalConfigured ? 'text-[#39FF14]' : 'text-yellow-400'
               }`}
             />
-            <span className="font-bold text-white text-sm">
+            <span className="font-bold text-[#F4F6F1] font-mono text-xs uppercase tracking-wider">
               Payment Gateway Mode: {providerStatus.provider || 'INTERNAL_ESCROW_SANDBOX'}
             </span>
           </div>
-          <p className="text-xs text-[#A1A1AA] max-w-2xl">
+          <p className="text-xs text-[#A2AAA0] max-w-2xl font-sans">
             {providerStatus.notice ||
               'Operating in platform escrow verification mode with cryptographically signed settlements.'}
           </p>
         </div>
         <span
-          className={`px-3 py-1 rounded-full text-[10px] font-mono font-bold ${
+          className={`px-2.5 py-1 text-[10px] font-mono uppercase border ${
             providerStatus.isExternalConfigured
-              ? 'bg-[#C6F432] text-[#0B0B0C]'
-              : 'bg-amber-500/20 text-amber-300'
+              ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+              : 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
           }`}
         >
-          {providerStatus.isExternalConfigured ? 'LIVE GATEWAY ACTIVE' : 'PENDING EXTERNAL CONFIG'}
+          {providerStatus.isExternalConfigured ? 'LIVE GATEWAY ACTIVE' : 'INTERNAL ESCROW ACTIVE'}
         </span>
       </div>
 
       {/* Financial Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-[#121214] space-y-1">
-          <span className="text-xs text-[#A1A1AA]">Total Volume Settled</span>
-          <div className="text-2xl font-black font-mono text-white">₹{totalVolume.toLocaleString()}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
+          <span className="text-[10px] font-mono uppercase text-[#737C73]">Total Volume Settled</span>
+          <div className="text-2xl font-bold font-mono text-[#F4F6F1]">₹{totalVolume.toLocaleString()}</div>
         </div>
-        <div className="p-5 rounded-2xl bg-[#121214] space-y-1">
-          <span className="text-xs text-[#A1A1AA]">Released to Collectors</span>
-          <div className="text-2xl font-black font-mono text-[#C6F432]">
+        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
+          <span className="text-[10px] font-mono uppercase text-[#737C73]">Released to Collectors</span>
+          <div className="text-2xl font-bold font-mono text-[#39FF14]">
             ₹{releasedFunds.toLocaleString()}
           </div>
         </div>
-        <div className="p-5 rounded-2xl bg-[#121214] space-y-1">
-          <span className="text-xs text-[#A1A1AA]">Escrow Locked Funds</span>
-          <div className="text-2xl font-black font-mono text-amber-400">
+        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
+          <span className="text-[10px] font-mono uppercase text-[#737C73]">Escrow Locked Funds</span>
+          <div className="text-2xl font-bold font-mono text-[#A3FF12]">
             ₹{escrowLockedFunds.toLocaleString()}
           </div>
         </div>
-        <div className="p-5 rounded-2xl bg-[#121214] space-y-1">
-          <span className="text-xs text-[#A1A1AA]">Pending Settlement Dues</span>
-          <div className="text-2xl font-black font-mono text-[#F5E6CC]">
+        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
+          <span className="text-[10px] font-mono uppercase text-[#737C73]">Pending Settlement Dues</span>
+          <div className="text-2xl font-bold font-mono text-[#E8EBE5]">
             ₹{pendingDues.toLocaleString()}
           </div>
         </div>
       </div>
 
       {/* Filter and Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#121214] rounded-xl w-max">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
           {['ALL', 'PENDING', 'ESCROW_LOCKED', 'RELEASED', 'COMPLETED', 'FAILED'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-all border ${
                 statusFilter === st
-                  ? 'bg-[#C6F432] text-[#0B0B0C] font-bold'
-                  : 'text-[#A1A1AA] hover:text-white'
+                  ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
+                  : 'bg-[#191D19] text-[#A2AAA0] hover:text-[#F4F6F1] border-[#202620]'
               }`}
             >
               {st}
@@ -184,152 +183,150 @@ export default function AdminPaymentsPage() {
         </div>
 
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#A1A1AA]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#737C73]" />
           <input
             type="text"
             placeholder="Search by Order ID, Transaction ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 pr-4 py-2 rounded-xl bg-[#121214] text-white text-xs w-64 focus:ring-1 focus:ring-[#C6F432]"
+            className="input-field pl-9 pr-4 py-1.5 text-xs font-mono w-64"
           />
         </div>
       </div>
 
       {/* Payments Table */}
-      <div className="bg-[#121214] rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#1A1A1E] text-[#A1A1AA] uppercase font-mono">
+      <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+        <table className="w-full text-left text-xs font-sans">
+          <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
+            <tr>
+              <th className="px-5 py-3">Reference & Order ID</th>
+              <th className="px-5 py-3">Transaction Ref</th>
+              <th className="px-5 py-3">Amount</th>
+              <th className="px-5 py-3">Method & Provider</th>
+              <th className="px-5 py-3">Status</th>
+              <th className="px-5 py-3 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#202620]">
+            {loading ? (
               <tr>
-                <th className="px-5 py-4">Reference & Order ID</th>
-                <th className="px-5 py-4">Transaction Ref</th>
-                <th className="px-5 py-4">Amount</th>
-                <th className="px-5 py-4">Method & Provider</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4 text-right">Details</th>
+                <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
+                  <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#39FF14]" />
+                  Loading payment records...
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[#1A1A1E]">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-[#A1A1AA]">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#C6F432]" />
-                    Loading payment records...
+            ) : filteredPayments.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
+                  No payment records found matching criteria.
+                </td>
+              </tr>
+            ) : (
+              filteredPayments.map((p) => (
+                <tr key={p._id || p.id} className="hover:bg-[#202620]/40 transition-colors">
+                  <td className="px-5 py-3.5">
+                    <div className="font-mono text-[#F4F6F1] font-bold">
+                      {p.orderId || p.paymentReferenceId || `PAY-${(p._id || p.id).slice(-8)}`}
+                    </div>
+                    <div className="text-[10px] text-[#737C73] font-mono">
+                      {new Date(p.createdAt).toLocaleString()}
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 font-mono text-[11px] text-[#39FF14]">
+                    #{(p.transactionId || '').slice(-8).toUpperCase()}
+                  </td>
+                  <td className="px-5 py-3.5 font-mono font-bold text-[#F4F6F1] text-sm">
+                    ₹{p.amount || 0}
+                  </td>
+                  <td className="px-5 py-3.5 text-[#A2AAA0]">
+                    <div className="text-[#F4F6F1] font-mono text-xs">{p.paymentMethod || 'UPI / Bank Escrow'}</div>
+                    <div className="text-[10px] text-[#737C73] font-mono">{p.provider || 'INTERNAL_ESCROW'}</div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <span
+                      className={`inline-block px-2 py-0.5 text-[10px] font-mono uppercase border ${
+                        p.status === 'RELEASED' || p.status === 'COMPLETED'
+                          ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                          : p.status === 'ESCROW_LOCKED'
+                          ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
+                          : 'border-[#202620] text-[#737C73] bg-[#111311]'
+                      }`}
+                    >
+                      {p.status}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 text-right">
+                    <button
+                      onClick={() => setSelectedPayment(p)}
+                      className="btn-secondary px-2.5 py-1 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 ml-auto"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Inspect
+                    </button>
                   </td>
                 </tr>
-              ) : filteredPayments.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-[#A1A1AA]">
-                    No payment records found matching criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredPayments.map((p) => (
-                  <tr key={p._id || p.id} className="hover:bg-[#161619] transition-colors">
-                    <td className="px-5 py-4">
-                      <div className="font-mono text-white font-bold">
-                        {p.orderId || p.paymentReferenceId || `PAY-${(p._id || p.id).slice(-8)}`}
-                      </div>
-                      <div className="text-[10px] text-[#A1A1AA]">
-                        {new Date(p.createdAt).toLocaleString()}
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 font-mono text-[11px] text-[#C6F432]">
-                      #{(p.transactionId || '').slice(-8).toUpperCase()}
-                    </td>
-                    <td className="px-5 py-4 font-mono font-bold text-white text-sm">
-                      ₹{p.amount || 0}
-                    </td>
-                    <td className="px-5 py-4 text-[#A1A1AA]">
-                      <div className="text-white font-medium">{p.paymentMethod || 'UPI / Bank Escrow'}</div>
-                      <div className="text-[10px] font-mono">{p.provider || 'INTERNAL_ESCROW'}</div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                          p.status === 'RELEASED' || p.status === 'COMPLETED'
-                            ? 'bg-[#C6F432]/10 text-[#C6F432]'
-                            : p.status === 'ESCROW_LOCKED'
-                            ? 'bg-amber-500/20 text-amber-300'
-                            : 'bg-zinc-800 text-zinc-400'
-                        }`}
-                      >
-                        {p.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        onClick={() => setSelectedPayment(p)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#1A1A1E] text-white hover:bg-[#27272A] transition-colors flex items-center gap-1.5 ml-auto"
-                      >
-                        <Eye className="w-3.5 h-3.5" /> Inspect
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       {/* Payment Inspector Modal */}
       {selectedPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#121214] rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+          <div className="card w-full max-w-md bg-[#191D19] border border-[#202620] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
               <div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A1A1E] text-[#C6F432]">
+                <span className="text-[10px] font-mono px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] uppercase">
                   {selectedPayment.status}
                 </span>
-                <h3 className="text-lg font-bold text-white mt-1">Payment Settlement Details</h3>
+                <h3 className="text-base font-bold font-mono text-[#F4F6F1] mt-1">Payment Settlement Details</h3>
               </div>
-              <button onClick={() => setSelectedPayment(null)} className="text-[#A1A1AA] hover:text-white">
+              <button onClick={() => setSelectedPayment(null)} className="text-[#737C73] hover:text-[#F4F6F1]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#1A1A1E] space-y-2 text-xs font-mono">
-              <div className="flex justify-between text-[#A1A1AA]">
+            <div className="p-4 bg-[#111311] border border-[#202620] space-y-2 text-xs font-mono">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Amount:</span>
-                <span className="text-white font-bold text-sm">₹{selectedPayment.amount}</span>
+                <span className="text-[#39FF14] font-bold text-sm">₹{selectedPayment.amount}</span>
               </div>
-              <div className="flex justify-between text-[#A1A1AA]">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Order ID:</span>
-                <span className="text-white">{selectedPayment.orderId || 'N/A'}</span>
+                <span className="text-[#F4F6F1]">{selectedPayment.orderId || 'N/A'}</span>
               </div>
-              <div className="flex justify-between text-[#A1A1AA]">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Transaction ID:</span>
-                <span className="text-[#C6F432]">{selectedPayment.transactionId}</span>
+                <span className="text-[#39FF14]">{selectedPayment.transactionId}</span>
               </div>
-              <div className="flex justify-between text-[#A1A1AA]">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Payment Method:</span>
-                <span className="text-white">{selectedPayment.paymentMethod || 'UPI Escrow'}</span>
+                <span className="text-[#F4F6F1]">{selectedPayment.paymentMethod || 'UPI Escrow'}</span>
               </div>
-              <div className="flex justify-between text-[#A1A1AA]">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Provider:</span>
-                <span className="text-white">{selectedPayment.provider || 'INTERNAL_ESCROW'}</span>
+                <span className="text-[#F4F6F1]">{selectedPayment.provider || 'INTERNAL_ESCROW'}</span>
               </div>
-              <div className="flex justify-between text-[#A1A1AA]">
+              <div className="flex justify-between text-[#737C73]">
                 <span>Created At:</span>
-                <span className="text-white">
+                <span className="text-[#F4F6F1]">
                   {new Date(selectedPayment.createdAt).toLocaleString()}
                 </span>
               </div>
               {selectedPayment.verifiedAt && (
-                <div className="flex justify-between text-[#A1A1AA]">
+                <div className="flex justify-between text-[#737C73]">
                   <span>Verified At:</span>
-                  <span className="text-[#C6F432]">
+                  <span className="text-[#39FF14]">
                     {new Date(selectedPayment.verifiedAt).toLocaleString()}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="pt-2 border-t border-[#1E1E22] flex justify-end">
+            <div className="pt-2 border-t border-[#202620] flex justify-end">
               <button
                 onClick={() => setSelectedPayment(null)}
-                className="px-4 py-2 rounded-xl bg-[#1A1A1E] text-white hover:bg-[#27272A] text-xs font-medium"
+                className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider"
               >
                 Close
               </button>
