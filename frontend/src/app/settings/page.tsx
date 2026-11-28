@@ -8,7 +8,6 @@ import { authApi } from '@/lib/api';
 import {
   Settings,
   Lock,
-  Phone,
   Mail,
   ShieldAlert,
   CheckCircle2,
@@ -29,12 +28,6 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Phone OTP state
-  const [phone, setPhone] = useState(user?.phone || '');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [otpLoading, setOtpLoading] = useState(false);
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,35 +58,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleRequestOtp = async () => {
-    if (!phone) return;
-    setOtpLoading(true);
-    try {
-      const res: any = await authApi.requestPhoneOtp({ phone });
-      setOtpSent(true);
-      toast.success(`OTP verification code dispatched to registered mobile: ${res.otp || '123456'}`);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to send OTP. Check the phone number and try again.');
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    if (!otpCode) return;
-    setOtpLoading(true);
-    try {
-      await authApi.verifyPhoneOtp({ otp: otpCode });
-      toast.success('Phone number verified successfully.');
-      setOtpSent(false);
-      setOtpCode('');
-    } catch (err: any) {
-      toast.error(err.message || 'Invalid or expired OTP code.');
-    } finally {
-      setOtpLoading(false);
-    }
-  };
-
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
@@ -107,7 +71,7 @@ export default function SettingsPage() {
             SECURITY & ACCOUNT GOVERNANCE
           </h1>
           <p className="text-xs text-[#4B5563] mt-1 font-sans">
-            Manage credentials, two-factor phone verification, and session revocations.
+            Manage your password and active sessions.
           </p>
         </div>
 
@@ -196,57 +160,6 @@ export default function SettingsPage() {
             {passwordLoading ? 'Updating password...' : 'Update Password'}
           </button>
         </form>
-      </div>
-
-      {/* Phone Verification Card */}
-      <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
-        <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
-          <Phone className="w-4 h-4 text-[#2E7D32]" />
-          Phone Number Verification
-        </h2>
-
-        <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 9876543210"
-              className="input-field flex-1 px-3 py-2 text-xs font-mono"
-            />
-            <button
-              type="button"
-              onClick={handleRequestOtp}
-              disabled={otpLoading || !phone}
-              className="btn-secondary px-5 py-2 text-xs font-mono uppercase tracking-wider shrink-0 disabled:opacity-50"
-            >
-              {otpLoading && !otpSent && <Spinner />}
-              {otpLoading ? 'Sending...' : 'Request OTP'}
-            </button>
-          </div>
-
-          {otpSent && (
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <input
-                type="text"
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
-                placeholder="Enter 6-digit OTP"
-                maxLength={6}
-                className="input-field w-48 px-3 py-2 text-xs font-mono"
-              />
-              <button
-                type="button"
-                onClick={handleVerifyOtp}
-                disabled={otpLoading || !otpCode}
-                className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
-              >
-                {otpLoading && <Spinner />}
-                {otpLoading ? 'Verifying...' : 'Confirm OTP'}
-              </button>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Session Management Card */}

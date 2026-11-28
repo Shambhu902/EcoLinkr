@@ -4,7 +4,7 @@ const listingRepo = require('../repositories/listingRepository');
 class OfferService {
   async submitOffer(data, recyclerInfo = {}) {
     const listingId = data.listingId;
-    const recyclerId = recyclerInfo.id || data.recyclerId;
+    const recyclerId = recyclerInfo.id;
 
     const listing = await listingRepo.findById(listingId);
     if (!listing) {

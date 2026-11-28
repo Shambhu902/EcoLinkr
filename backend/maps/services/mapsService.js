@@ -105,7 +105,6 @@ async function fetchAsset(relPath, rawQuery = '') {
   return {
     status: res.status,
     type,
-    encoding: res.headers.get('content-encoding'),
     body: Buffer.from(await res.arrayBuffer()),
   };
 }

@@ -1,12 +1,26 @@
 const offerService = require('../services/offerService');
 const { validateOfferInput } = require('../validators/marketplaceValidators');
 
+const AUTH_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3000';
+
+/** Returns the recycler's verificationStatus, or null if the auth service can't be reached. */
+async function getRecyclerVerification(id) {
+  try {
+    const r = await fetch(`${AUTH_URL}/users/${id}`, { signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.user?.verificationStatus || null;
+  } catch {
+    return null;
+  }
+}
+
 class OfferController {
   async submitOffer(req, res) {
     try {
       const data = {
         ...req.body,
-        recyclerId: req.headers['x-user-id'] || req.body.recyclerId,
+        recyclerId: req.headers['x-user-id'],
       };
 
       const validation = validateOfferInput(data);
@@ -15,9 +29,17 @@ class OfferController {
       }
 
       const recyclerInfo = {
-        id: req.headers['x-user-id'] || req.body.recyclerId,
-        name: req.headers['x-user-name'] || req.body.recyclerName,
+        id: req.headers['x-user-id'],
+        name: req.headers['x-user-name'],
       };
+
+      const verification = await getRecyclerVerification(recyclerInfo.id);
+      if (verification && verification !== 'VERIFIED') {
+        return res.status(403).json({
+          success: false,
+          message: `Only verified recyclers can submit offers. Your verification status is ${verification}.`,
+        });
+      }
 
       const offer = await offerService.submitOffer(data, recyclerInfo);
       res.status(201).json({ success: true, message: 'Offer submitted successfully.', offer });

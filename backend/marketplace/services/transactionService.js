@@ -257,10 +257,33 @@ class TransactionService {
     return transaction;
   }
 
-  async completeTransaction(transactionId, data = {}) {
+  async completeTransaction(transactionId, data = {}, actorInfo = {}) {
     const transaction = await transactionRepo.findById(transactionId);
     if (!transaction) {
       throw new Error('Transaction not found.');
+    }
+
+    if (transaction.status === 'COMPLETED') {
+      throw new Error('This transaction is already completed.');
+    }
+    if (transaction.status === 'CANCELLED') {
+      throw new Error('A cancelled transaction cannot be completed.');
+    }
+    const completable = ['HANDOVER_VERIFIED', 'RECYCLER_CONFIRMED', 'PAYMENT_PENDING'];
+    const adminResolvingDispute = transaction.status === 'DISPUTED' && actorInfo.role === 'ADMIN';
+    if (!completable.includes(transaction.status) && !adminResolvingDispute) {
+      throw new Error('Handover must be verified (QR scan) before the transaction can be completed.');
+    }
+    if (data.actualAmountPaid !== undefined && !(Number(data.actualAmountPaid) >= 0)) {
+      throw new Error('actualAmountPaid must be a non-negative number.');
+    }
+    if (data.actualAmountPaid !== undefined) {
+      transaction.verification.actualAmountPaid = Number(data.actualAmountPaid);
+    }
+    if (data.paymentMethod) transaction.verification.paymentMethod = data.paymentMethod;
+    if (data.paymentReferenceId) transaction.verification.paymentReferenceId = data.paymentReferenceId;
+    if (data.actualWeightMeasuredKg !== undefined && Number(data.actualWeightMeasuredKg) > 0) {
+      transaction.verification.actualWeightMeasuredKg = Number(data.actualWeightMeasuredKg);
     }
 
     transaction.status = 'COMPLETED';
@@ -269,7 +292,7 @@ class TransactionService {
     transaction.timeline.push({
       status: 'COMPLETED',
       timestamp: new Date(),
-      actor: 'SYSTEM',
+      actor: actorInfo.role || 'SYSTEM',
       notes: 'Handover and settlement completed. Digital certificate generated.',
     });
 
@@ -304,6 +327,9 @@ class TransactionService {
     if (transaction.status === 'COMPLETED') {
       throw new Error('Cannot cancel an already completed transaction.');
     }
+    if (transaction.status === 'CANCELLED') {
+      throw new Error('This transaction is already cancelled.');
+    }
 
     transaction.status = 'CANCELLED';
     transaction.cancellationReason = reason || 'Cancelled by participant';
@@ -326,6 +352,13 @@ class TransactionService {
     const transaction = await transactionRepo.findById(transactionId);
     if (!transaction) {
       throw new Error('Transaction not found.');
+    }
+
+    if (['COMPLETED', 'CANCELLED'].includes(transaction.status)) {
+      throw new Error(`Cannot raise a dispute on a ${transaction.status.toLowerCase()} transaction.`);
+    }
+    if (!reason || !String(reason).trim()) {
+      throw new Error('A reason is required to raise a dispute.');
     }
 
     transaction.status = 'DISPUTED';

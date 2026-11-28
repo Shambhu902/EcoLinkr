@@ -116,6 +116,7 @@ export const Navbar: React.FC = () => {
                 <button
                   onClick={logout}
                   title="Sign Out"
+                  aria-label="Sign out"
                   className="p-2 bg-[#EFEDE6] border border-[#FFFFFF] hover:border-red-500/50 text-[#4B5563] hover:text-red-400 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />

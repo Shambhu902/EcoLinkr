@@ -194,6 +194,10 @@ export class AuthController {
         res.status(400).json({ success: false, message: 'Current password and new password are required.' });
         return;
       }
+      if (typeof newPassword !== 'string' || newPassword.length < 8) {
+        res.status(400).json({ success: false, message: 'New password must be at least 8 characters long.' });
+        return;
+      }
 
       await authService.changePassword(req.user!.id, currentPassword, newPassword, req.ip);
       res.json({ success: true, message: 'Password changed successfully.' });
@@ -216,37 +220,6 @@ export class AuthController {
     }
   }
 
-  async requestPhoneOtp(req: Request, res: Response): Promise<void> {
-    try {
-      const { phone } = req.body;
-      if (!phone) {
-        res.status(400).json({ success: false, message: 'Phone number is required.' });
-        return;
-      }
-      const result = await authService.requestPhoneOtp(req.user!.id, phone);
-      res.json({
-        success: true,
-        message: 'Verification OTP generated.',
-        otp: result.otp, // Returned for dev/testing integration
-      });
-    } catch (error: any) {
-      res.status(400).json({ success: false, message: error.message });
-    }
-  }
-
-  async verifyPhoneOtp(req: Request, res: Response): Promise<void> {
-    try {
-      const { otp } = req.body;
-      if (!otp) {
-        res.status(400).json({ success: false, message: 'OTP is required.' });
-        return;
-      }
-      await authService.verifyPhoneOtp(req.user!.id, otp);
-      res.json({ success: true, message: 'Phone number successfully verified.' });
-    } catch (error: any) {
-      res.status(400).json({ success: false, message: error.message });
-    }
-  }
 }
 
 export const authController = new AuthController();

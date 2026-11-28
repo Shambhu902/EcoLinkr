@@ -18,7 +18,6 @@ export interface User {
   preferredLanguage?: string;
   accountStatus?: string;
   isEmailVerified?: boolean;
-  isPhoneVerified?: boolean;
   address?: {
     street?: string;
     city?: string;

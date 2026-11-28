@@ -10,9 +10,9 @@ class ListingController {
       }
 
       const collectorInfo = {
-        id: req.headers['x-user-id'] || req.body.collectorId,
-        name: req.headers['x-user-name'] || req.body.collectorName,
-        email: req.headers['x-user-email'] || req.body.collectorEmail,
+        id: req.headers['x-user-id'],
+        name: req.headers['x-user-name'],
+        email: req.headers['x-user-email'],
         phone: req.body.collectorPhone,
       };
 
@@ -47,7 +47,7 @@ class ListingController {
   async updateListing(req, res) {
     try {
       const userId = req.headers['x-user-id'];
-      const listing = await listingService.updateListing(req.params.id, req.body, userId);
+      const listing = await listingService.updateListing(req.params.id, req.body, userId, req.headers['x-user-role']);
       if (!listing) {
         return res.status(404).json({ success: false, message: 'Listing not found.' });
       }
@@ -60,7 +60,7 @@ class ListingController {
   async cancelListing(req, res) {
     try {
       const userId = req.headers['x-user-id'];
-      const listing = await listingService.cancelListing(req.params.id, userId);
+      const listing = await listingService.cancelListing(req.params.id, userId, req.headers['x-user-role']);
       if (!listing) {
         return res.status(404).json({ success: false, message: 'Listing not found.' });
       }

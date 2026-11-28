@@ -48,7 +48,7 @@ router.get('/p/*path', wrap(async (req, res) => {
   qs.delete('key');
   const asset = await svc.fetchAsset(rel, qs.toString());
   res.status(asset.status).set('Content-Type', asset.type);
-  if (asset.encoding) res.set('Content-Encoding', asset.encoding);
+  // Body was already decompressed by fetch(); forwarding the upstream Content-Encoding would corrupt it.
   if (asset.status === 200) res.set('Cache-Control', 'public, max-age=86400');
   res.send(asset.body);
 }));

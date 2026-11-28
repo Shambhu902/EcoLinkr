@@ -23,6 +23,14 @@ import {
   FileText,
 } from 'lucide-react';
 
+// The API populates `transactionId` with the full transaction document; normalise to a display string.
+const txnRef = (p: any): string => {
+  const t = p?.transactionId;
+  if (!t) return '';
+  if (typeof t === 'string') return t;
+  return String(t.transactionNumber || t._id || '');
+};
+
 export default function AdminPaymentsPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
@@ -80,7 +88,7 @@ export default function AdminPaymentsPage() {
     if (!search) return true;
     const term = search.toLowerCase();
     const idStr = (p._id || p.id || '').toLowerCase();
-    const txnStr = (p.transactionId || '').toLowerCase();
+    const txnStr = txnRef(p).toLowerCase();
     const orderStr = (p.orderId || p.paymentReferenceId || '').toLowerCase();
     return idStr.includes(term) || txnStr.includes(term) || orderStr.includes(term);
   });
@@ -235,7 +243,7 @@ export default function AdminPaymentsPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3.5 font-mono text-[11px] text-[#2E7D32]">
-                    #{(p.transactionId || '').slice(-8).toUpperCase()}
+                    #{txnRef(p).slice(-8).toUpperCase()}
                   </td>
                   <td className="px-5 py-3.5 font-mono font-bold text-[#1F2933] text-sm">
                     ₹{p.amount || 0}
@@ -299,7 +307,7 @@ export default function AdminPaymentsPage() {
               </div>
               <div className="flex justify-between text-[#6B7280]">
                 <span>Transaction ID:</span>
-                <span className="text-[#2E7D32]">{selectedPayment.transactionId}</span>
+                <span className="text-[#2E7D32]">{txnRef(selectedPayment)}</span>
               </div>
               <div className="flex justify-between text-[#6B7280]">
                 <span>Payment Method:</span>

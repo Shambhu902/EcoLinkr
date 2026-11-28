@@ -14,7 +14,7 @@ class PricingController {
     try {
       const { materialId } = req.params;
       const { basePricePerUnit, reason, changedBy } = req.body;
-      if (basePricePerUnit === undefined || Number(basePricePerUnit) < 0) {
+      if (basePricePerUnit === undefined || !(Number(basePricePerUnit) >= 0)) {
         return res.status(400).json({ success: false, message: 'Valid basePricePerUnit is required.' });
       }
 
@@ -50,6 +50,9 @@ class PricingController {
   async setRecyclerPricing(req, res) {
     try {
       const { materialId, recyclerId, customPricePerUnit } = req.body;
+      if (customPricePerUnit !== undefined && !(Number(customPricePerUnit) >= 0)) {
+        return res.status(400).json({ success: false, message: 'customPricePerUnit must be a non-negative number.' });
+      }
       if (!materialId || !recyclerId || customPricePerUnit === undefined) {
         return res.status(400).json({
           success: false,
@@ -76,6 +79,10 @@ class PricingController {
 
   async setLocationPricing(req, res) {
     try {
+      const m = Number(req.body?.locationMultiplier);
+      if (!req.body?.materialId || !(m > 0 && m <= 5)) {
+        return res.status(400).json({ success: false, message: 'materialId and a locationMultiplier between 0 and 5 are required.' });
+      }
       const rule = await pricingService.createLocationPricing(req.body);
       res.status(201).json({ success: true, message: 'Location pricing rule saved.', rule });
     } catch (error) {

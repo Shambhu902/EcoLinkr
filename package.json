@@ -5,6 +5,8 @@
   "scripts": {
     "start": "node scripts/start-backend.js",
     "backend": "node scripts/start-backend.js",
+    "seed": "node scripts/seed.js",
+    "seed:clean": "node scripts/seed.js --clean",
     "frontend": "cd frontend && npm run dev",
     "frontend:build": "cd frontend && npm run build",
     "frontend:start": "cd frontend && npm start"
