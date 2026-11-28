@@ -105,6 +105,14 @@ app.get('/health', async (_req, res) => {
 // 8. Mount Service Proxy Routes
 app.use('/api', proxyRoutes);
 
+app.get('/health', (_req, res) => {
+  res.json({
+    service: 'gateway',
+    status: 'running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // 9. Centralized Error Handler
 app.use((err, _req, res, _next) => {
   console.error('[API Gateway Error]:', err);
