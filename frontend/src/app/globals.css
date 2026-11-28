@@ -26,9 +26,88 @@
   --muted: #A2AAA0;
 }
 
-/* Enforce 100% sharp 90-degree corners across all elements */
-*, *::before, *::after {
+/* Enforce 100% sharp 90-degree corners across main platform, excluding auth pages */
+body:not(:has(.auth-root)) *,
+body:not(:has(.auth-root)) *::before,
+body:not(:has(.auth-root)) *::after {
   border-radius: 0 !important;
+}
+
+/* Auth Pages Theme Tokens & Isolated Styling */
+.auth-root {
+  --auth-bg: #F7F5F0;
+  --auth-card-bg: #FFFFFF;
+  --auth-text-primary: #1F2933;
+  --auth-text-secondary: #4B5563;
+  --auth-text-muted: #6B7280;
+  --auth-border: #E5E7EB;
+  --auth-accent: #2E7D32;
+  --auth-accent-hover: #1B5E20;
+  --auth-accent-light: #E8F5E9;
+  --auth-error-bg: #FEF2F2;
+  --auth-error-border: #FCA5A5;
+  --auth-error-text: #DC2626;
+
+  background-color: var(--auth-bg) !important;
+  color: var(--auth-text-primary) !important;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.auth-card {
+  background-color: var(--auth-card-bg) !important;
+  border: 1px solid var(--auth-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+  max-width: 420px;
+  width: 100%;
+}
+
+.auth-input {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--auth-border) !important;
+  border-radius: 8px !important;
+  color: var(--auth-text-primary) !important;
+  font-size: 16px !important;
+  height: 48px !important;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.auth-input:focus,
+.auth-input:focus-visible {
+  outline: none !important;
+  border-color: var(--auth-accent) !important;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2) !important;
+}
+
+.auth-btn-primary {
+  background-color: var(--auth-accent) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 8px !important;
+  height: 48px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.auth-btn-primary:hover:not(:disabled) {
+  background-color: var(--auth-accent-hover) !important;
+}
+
+.auth-btn-primary:focus-visible {
+  outline: 2px solid var(--auth-accent) !important;
+  outline-offset: 2px !important;
+}
+
+.auth-btn-primary:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+.auth-root .border {
+  border-color: var(--auth-border) !important;
 }
 
 html, body {

@@ -1,0 +1,216 @@
+{
+  "source": "EcoLinkr Localization & Content Management System",
+  "verified_on": "2026-11-28",
+  "locales": ["en", "hi", "mr"],
+  "onboarding": {
+    "headline": {
+      "en": "Connecting Grassroots E-Waste Collectors to Certified Recyclers",
+      "hi": "कबाड़ संग्राहकों को अधिकृत ई-कचरा रिसाइकलर्स से जोड़ना",
+      "mr": "स्थानिक ई-कचरा गोळा करणाऱ्यांना अधिकृत रिसायकलर्सशी जोडणे"
+    },
+    "subheadline": {
+      "en": "Get guaranteed fair market rates, verified digital weighment, and instant UPI payouts for your collected e-scrap.",
+      "hi": "अपने ई-कचरे का सही बाजार भाव, सटीक डिजिटल तौल और तुरंत यूपीआई भुगतान प्राप्त करें।",
+      "mr": "तुमच्या गोळा केलेल्या ई-कचऱ्यासाठी हमीभाव, डिजिटल वजन आणि त्वरित युपीआय पेमेंट मिळवा."
+    },
+    "steps": [
+      {
+        "step": 1,
+        "title": {
+          "en": "List or Scan E-Scrap",
+          "hi": "ई-कचरे की सूची बनाएं या फोटो लें",
+          "mr": "ई-कचऱ्याची नोंद करा किंवा फोटो काढा"
+        },
+        "description": {
+          "en": "Take photos of circuit boards, copper wire, appliances, or batteries and see live market rates instantly.",
+          "hi": "सर्किट बोर्ड, तांबे का तार, उपकरण या बैटरी की फोटो खींचें और तुरंत बाजार का भाव देखें।",
+          "mr": "सर्किट बोर्ड, तांब्याची वायर किंवा बॅटरीचे फोटो काढून थेट चालू बाजारभाव पहा."
+        }
+      },
+      {
+        "step": 2,
+        "title": {
+          "en": "Receive Direct Buyer Bids",
+          "hi": "अधिकृत खरीदारों से सीधी बोलियां पाएं",
+          "mr": "अधिकृत खरेदीदारांकडून थेट दर मिळवा"
+        },
+        "description": {
+          "en": "CPCB and SPCB registered recycling facilities compete to buy your materials at transparent rates.",
+          "hi": "सरकारी पंजीकृत रिसाइक्लिंग प्लांट आपके माल को सर्वोत्तम दरों पर खरीदने की पेशकश करते हैं।",
+          "mr": "सरकारी नोंदणीकृत रिसायकलर्सकडून तुमच्या मालाला सर्वोत्तम दर मिळवा."
+        }
+      },
+      {
+        "step": 3,
+        "title": {
+          "en": "Instant Handover & Direct UPI Payment",
+          "hi": "सुरक्षित हैंडओवर और तुरंत यूपीआई भुगतान",
+          "mr": "सुरक्षित देवाणघेवाण आणि त्वरित युपीआय पेमेंट"
+        },
+        "description": {
+          "en": "Verify handover with QR code & GPS. Funds release directly to your bank account or UPI ID with zero delay.",
+          "hi": "क्यूआर कोड और जीपीएस से पुष्टि करें। पैसा बिना किसी देरी के सीधा आपके खाते या यूपीआई में जमा होगा।",
+          "mr": "क्यूआर कोड आणि जीपीएस द्वारे पडताळणी करा. पैसे थेट बँक खात्यात किंवा युपीआयवर जमा होतात."
+        }
+      }
+    ]
+  },
+  "auth": {
+    "login_heading": {
+      "en": "Welcome back",
+      "hi": "वापसी पर स्वागत है",
+      "mr": "पुन्हा स्वागत आहे"
+    },
+    "login_subtitle": {
+      "en": "Sign in to manage listings, track handovers, and view payments",
+      "hi": "लिस्टिंग देखने, हैंडओवर ट्रैक करने और भुगतान जांचने के लिए साइन इन करें",
+      "mr": "नोंदी व्यवस्थापित करण्यासाठी, देवाणघेवाण तपासण्यासाठी आणि पेमेंट पाहण्यासाठी साइन इन करा"
+    },
+    "register_heading": {
+      "en": "Create your account",
+      "hi": "नया खाता बनाएं",
+      "mr": "नवीन खाते तयार करा"
+    },
+    "register_subtitle": {
+      "en": "Join thousands of verified collectors and authorized recyclers across India",
+      "hi": "देश भर के हजारों सत्यापित संग्राहकों और रिसाइकलर्स से जुड़ें",
+      "mr": "देशभरातील हजारो पडताळणी केलेले संग्राहक आणि रिसायकलर्सशी जोडा"
+    },
+    "language_label": {
+      "en": "Preferred Language",
+      "hi": "पसंदीदा भाषा",
+      "mr": "पसंतीची भाषा"
+    },
+    "role_collector": {
+      "en": "Collector / Aggregator (Kabadiwala)",
+      "hi": "संग्राहक / कबाड़ी भाई",
+      "mr": "संग्राहक / भंगार व्यावसायिक"
+    },
+    "role_recycler": {
+      "en": "Authorized Recycler / Dismantler",
+      "hi": "अधिकृत रिसाइक्लर / प्लांट",
+      "mr": "अधिकृत रिसायकलर / प्रकल्प"
+    }
+  },
+  "safety_warnings": {
+    "battery_warning_title": {
+      "en": "Critical Battery Storage Alert",
+      "hi": "बैटरी भंडारण अति-महत्वपूर्ण चेतावनी",
+      "mr": "बॅटरी साठवणूक महत्त्वाची सूचना"
+    },
+    "battery_warning_body": {
+      "en": "Never puncture or compress lithium batteries. Insulate both terminals with non-conductive PVC electrical tape before storage or transit.",
+      "hi": "लिथियम बैटरी को कभी न दबाएं या छेदें। भंडारण या ले जाने से पहले दोनों सिरों पर बिजली का टेप अवश्य लगाएं।",
+      "mr": "लिथियम बॅटरी दाबू नका किंवा पंक्चर करू नका. नेण्यापूर्वी किंवा साठवण्यापूर्वी टोकांवर इन्सुलेशन टेप लावा."
+    },
+    "no_burning_banner": {
+      "en": "STRICT WARNING: Burning cables, plastic housings, or circuit boards is hazardous, prohibited under E-Waste Rules 2022, and subject to police prosecution.",
+      "hi": "सख्त चेतावनी: तार, प्लास्टिक या सर्किट बोर्ड जलाना गैरकानूनी है और इससे होने वाला धुआं कैंसर कारक है। केवल अधिकृत मशीन से छीलें।",
+      "mr": "सक्त ताकीद: वायर्स किंवा प्लास्टिक जाळणे बेकायदेशीर असून आरोग्यासाठी अत्यंत घातक आहे. फक्त मशिनने कट करा."
+    }
+  },
+  "handover_steps": [
+    {
+      "step_number": 1,
+      "title": {
+        "en": "Physical Inspection & Digital Weighment",
+        "hi": "भौतिक जांच और डिजिटल तौल",
+        "mr": "प्रत्यक्ष तपासणी आणि डिजिटल वजन"
+      },
+      "instruction": {
+        "en": "Place e-waste on the certified digital scale in the presence of both parties. Ensure zero tare weight before loading.",
+        "hi": "दोनों पक्षों की मौजूदगी में अधिकृत डिजिटल कांटे पर माल तौलें। तौलने से पहले कांटे का शून्य जांच लें।",
+        "mr": "दोन्ही व्यक्तींच्या उपस्थितीत डिजिटल वजन काट्यावर माल ठेवा. वजन करण्यापूर्वी काटा शून्यावर असल्याची खात्री करा."
+      }
+    },
+    {
+      "step_number": 2,
+      "title": {
+        "en": "Display & Scan Secure Handover QR Code",
+        "hi": "सुरक्षित हैंडओवर क्यूआर कोड स्कैन करें",
+        "mr": "सुरक्षित क्यूआर कोड स्कॅन करा"
+      },
+      "instruction": {
+        "en": "The collector presents the dynamic one-time QR token on screen. The recycler agent scans it with their authorized camera.",
+        "hi": "संग्राहक अपनी स्क्रीन पर क्यूआर कोड दिखाएगा। रिसाइक्लर का प्रतिनिधि अपने फोन से इसे स्कैन करेगा।",
+        "mr": "संग्राहक आपल्या फोनवर क्यूआर कोड दाखवेल आणि रिसायकलर तो स्कॅन करेल."
+      }
+    },
+    {
+      "step_number": 3,
+      "title": {
+        "en": "GPS Geo-Proximity Validation",
+        "hi": "जीपीएस स्थान सत्यापन",
+        "mr": "जीपीएस लोकेशन पडताळणी"
+      },
+      "instruction": {
+        "en": "Both devices automatically verify they are within 50 meters of the declared pickup address.",
+        "hi": "दोनों फोन स्वचालित रूप से पुष्टि करेंगे कि वे तय पते के 50 मीटर के दायरे में मौजूद हैं।",
+        "mr": "दोन्ही फोनद्वारे एकाच ठिकाणी ५० मीटरच्या आत उपस्थित असल्याची खात्री केली जाते."
+      }
+    },
+    {
+      "step_number": 4,
+      "title": {
+        "en": "Instant Escrow Release via UPI",
+        "hi": "यूपीआई के माध्यम से तुरंत भुगतान",
+        "mr": "युपीआय द्वारे त्वरित पेमेंट वितरण"
+      },
+      "instruction": {
+        "en": "Upon double-confirmation, the locked escrow funds are instantly transferred directly to the collector's verified UPI ID.",
+        "hi": "हस्ताक्षर और पुष्टि होते ही एस्क्रो से पैसा सीधे कबाड़ी भाई के यूपीआई खाते में ट्रांसफर हो जाता है।",
+        "mr": "पुष्टी मिळताच सुरक्षित ठेवलेली रक्कम त्वरित संग्राहकाच्या युपीआय खात्यात जमा होते."
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": {
+        "en": "How do I know the rates offered are fair?",
+        "hi": "मुझे कैसे पता चलेगा कि मुझे मिलने वाला भाव सही है?",
+        "mr": "मला मिळणारा दर योग्य आहे हे कसे समजेल?"
+      },
+      "answer": {
+        "en": "EcoLinkr aggregates live daily metal benchmarks (LME, Mandi Gobindgarh, Mayapuri) and allows registered recyclers to compete transparently, eliminating middleman cuts.",
+        "hi": "इकोलिंकर दैनिक मंडी और धातु बाजार (जैसे मायापुरी, मंडी गोबिंदगढ़) के भाव दिखाता है। सीधे बड़े रिसाइक्लर बोली लगाते हैं जिससे दलालों का कमीशन खत्म होता है।",
+        "mr": "इकोलिंकर थेट बाजारभावावर आधारित दर दाखवतो आणि नोंदणीकृत रिसायकलर्स थेट स्पर्धा करतात, ज्यामुळे योग्य भाव मिळतो."
+      }
+    },
+    {
+      "question": {
+        "en": "Do I need a GST number to sell as a collector?",
+        "hi": "क्या कबाड़ी भाई को बेचने के लिए जीएसटी नंबर की जरूरत है?",
+        "mr": "स्थानिक भंगार विक्रेत्याला जीएसटी नंबर आवश्यक आहे का?"
+      },
+      "answer": {
+        "en": "No. Informal collectors and scrap aggregators can register with their basic phone number and government photo ID (Aadhaar or Voter ID). The buying recycler handles the formal EPR documentation.",
+        "hi": "नहीं। कबाड़ी भाई अपने मोबाइल नंबर और आधार कार्ड से पंजीकरण कर सकते हैं। कानूनी ईपीआर और चालान की जिम्मेदारी अधिकृत खरीदार की होती है।",
+        "mr": "नाही. स्थानिक विक्रेते फक्त मोबाईल नंबर आणि आधार कार्डने नोंदणी करू शकतात. ईपीआर कराराची जबाबदारी रिसायकलरची असते."
+      }
+    },
+    {
+      "question": {
+        "en": "When do I receive payment for my scrap?",
+        "hi": "मुझे माल का पैसा कब मिलेगा?",
+        "mr": "मला मालाचे पैसे कधी मिळतील?"
+      },
+      "answer": {
+        "en": "Payments are processed instantly through UPI upon successful QR code verification at the handover point. You will receive an SMS and app notification within seconds.",
+        "hi": "माल की तौल और क्यूआर स्कैन होते ही तुरंत यूपीआई द्वारा पैसा आपके खाते में ट्रांसफर हो जाता है। कुछ ही सेकंड में एसएमएस मिल जाता है।",
+        "mr": "क्यूआर कोड स्कॅन आणि वजन पूर्ण होताच काही सेकंदात युपीआय द्वारे पैसे थेट खात्यात जमा होतात."
+      }
+    },
+    {
+      "question": {
+        "en": "What if there is a dispute regarding weight or quality?",
+        "hi": "यदि वजन या माल की गुणवत्ता पर कोई मतभेद हो तो क्या होगा?",
+        "mr": "वजन किंवा गुणवत्तेबाबत वाद झाल्यास काय करावे?"
+      },
+      "answer": {
+        "en": "The seller can reject any revised price on screen before completing the handover. Once a dispute is flagged, a neutral EcoLinkr field coordinator assists in resolution.",
+        "hi": "यदि खरीदार माल के दाम घटाता है, तो आप हैंडओवर रद्द कर सकते हैं। विवाद होने पर इकोलिंकर सहायता टीम तुरंत मदद करती है।",
+        "mr": "विक्रेत्याला दर मान्य नसल्यास देवाणघेवाण रद्द करण्याचा अधिकार आहे. तक्रार नोंदवल्यास इकोलिंकर प्रतिनिधी मदत करतो."
+      }
+    }
+  ]
+}

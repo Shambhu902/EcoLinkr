@@ -1,0 +1,252 @@
+[
+  {
+    "id": "it-telecom",
+    "name": "IT & Telecommunication Equipment (ITEW)",
+    "name_hi": "सूचना प्रौद्योगिकी और दूरसंचार उपकरण",
+    "name_mr": "माहिती तंत्रज्ञान आणि दूरसंचार उपकरणे",
+    "description": "Centralized data processing units, personal computing devices, laptops, printers, user terminals, and telecommunication transceivers as specified under Schedule I of E-Waste Rules 2022.",
+    "icon": "Laptop",
+    "displayOrder": 1,
+    "hazardLevel": "HIGH",
+    "source": "E-Waste (Management) Rules, 2022 - Schedule I (Code: ITEW1-ITEW9)",
+    "verified_on": "2026-11-28",
+    "subcategories": [
+      {
+        "id": "laptops-notebooks",
+        "name": "Laptops & Notebooks (ITEW2)",
+        "name_hi": "लैपटॉप और नोटबुक",
+        "name_mr": "लॅपटॉप आणि नोटबुक",
+        "description": "Portable battery-operated personal computers and convertibles.",
+        "defaultHazardClassification": "MODERATE",
+        "weightRangeKg": { "min": 1.2, "max": 3.5 },
+        "hazardNotes": "Contains Lithium-ion pouch cells, mercury backlight (in older CCFL screens), and brominated flame retardants.",
+        "source": "E-Waste Rules 2022 Schedule I Item ITEW2",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "desktop-servers",
+        "name": "Desktops & Enterprise Servers (ITEW1, ITEW2)",
+        "name_hi": "डेस्कटॉप और सर्वर",
+        "name_mr": "डेस्कटॉप आणि सर्व्हर",
+        "description": "Workstations, CPU towers, server blades, and rack units.",
+        "defaultHazardClassification": "HIGH",
+        "weightRangeKg": { "min": 5.0, "max": 28.0 },
+        "hazardNotes": "High density populated PCBs with lead solder, tantalum capacitors, and heavy metal heat exchangers.",
+        "source": "E-Waste Rules 2022 Schedule I Item ITEW1",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "smartphones-tablets",
+        "name": "Smartphones & Cellular Tablets (ITEW7)",
+        "name_hi": "स्मार्टफोन और टैबलेट",
+        "name_mr": "स्मार्टफोन आणि टॅब्लेट",
+        "description": "Touchscreen cellular terminals, feature phones, and handheld e-readers.",
+        "defaultHazardClassification": "MODERATE",
+        "weightRangeKg": { "min": 0.12, "max": 0.6 },
+        "hazardNotes": "Do not puncture or crush Li-ion batteries. Store in dry fire-retardant crates.",
+        "source": "E-Waste Rules 2022 Schedule I Item ITEW7",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "printers-scanners",
+        "name": "Printers, Scanners & Peripherals (ITEW3)",
+        "name_hi": "प्रिंटर और स्कैनर",
+        "name_mr": "प्रिंटर आणि स्कॅनर",
+        "description": "Laser jet, ink jet copiers, thermal POS terminals, and multi-function units.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 3.0, "max": 18.0 },
+        "hazardNotes": "Handle toner cartridges sealed; avoid inhalation of carbon black and styrene-acrylate toner dust.",
+        "source": "E-Waste Rules 2022 Schedule I Item ITEW3",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "networking-routers",
+        "name": "Routers, Switches & Modems (ITEW9)",
+        "name_hi": "राउटर, स्विच और मॉडेम",
+        "name_mr": "राउटर, स्विच आणि मोडेम",
+        "description": "Enterprise switches, Wi-Fi access points, fiber modems, and PBX transceivers.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 0.4, "max": 6.5 },
+        "hazardNotes": "Gold-plated pin headers and electrolytic capacitors present.",
+        "source": "E-Waste Rules 2022 Schedule I Item ITEW9",
+        "verified_on": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "consumer-electronics",
+    "name": "Consumer Electrical and Electronics (CEEW)",
+    "name_hi": "उपभोक्ता इलेक्ट्रॉनिक्स",
+    "name_mr": "ग्राहक इलेक्ट्रॉनिक्स",
+    "description": "Television sets, flat-panel monitors, audio systems, amplifiers, and home entertainment devices.",
+    "icon": "Tv",
+    "displayOrder": 2,
+    "hazardLevel": "HIGH",
+    "source": "E-Waste (Management) Rules, 2022 - Schedule I (Code: CEEW1-CEEW5)",
+    "verified_on": "2026-11-28",
+    "subcategories": [
+      {
+        "id": "televisions-displays",
+        "name": "Television Sets & Monitors (CEEW1)",
+        "name_hi": "टेलीविज़न और डिस्प्ले स्क्रीन",
+        "name_mr": "टेलिव्हिजन आणि डिस्प्ले स्क्रीन",
+        "description": "CRT televisions, LCD/LED flat panels, and commercial display monitors.",
+        "defaultHazardClassification": "HIGH",
+        "weightRangeKg": { "min": 4.0, "max": 35.0 },
+        "hazardNotes": "CRT glass contains 1.5-2.5 kg of lead oxide. Never smash CRT tubes. Handle LCD panels without puncturing CCFL mercury bulbs.",
+        "source": "E-Waste Rules 2022 Schedule I Item CEEW1",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "audio-speakers",
+        "name": "Audio Systems & Amplifiers (CEEW5)",
+        "name_hi": "ऑडियो सिस्टम और स्पीकर",
+        "name_mr": "ऑडिओ सिस्टीम आणि स्पीकर",
+        "description": "Hi-Fi systems, speaker boxes, public address amplifiers, and audio mixers.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 1.5, "max": 14.0 },
+        "hazardNotes": "Permanent ferrite/neodymium magnets present in speaker cones. High copper winding value.",
+        "source": "E-Waste Rules 2022 Schedule I Item CEEW5",
+        "verified_on": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "large-appliances",
+    "name": "Large Electrical Appliances (LSEEW)",
+    "name_hi": "बड़े बिजली के उपकरण",
+    "name_mr": "मोठी विद्युत उपकरणे",
+    "description": "Refrigerators, cooling appliances, washing machines, air conditioners, and large cooling compressors.",
+    "icon": "Refrigerator",
+    "displayOrder": 3,
+    "hazardLevel": "CRITICAL",
+    "source": "E-Waste (Management) Rules, 2022 - Schedule I (Code: CEEW2, CEEW3, CEEW4)",
+    "verified_on": "2026-11-28",
+    "subcategories": [
+      {
+        "id": "refrigerators-cooling",
+        "name": "Refrigerators & Freezers (CEEW2)",
+        "name_hi": "फ्रिज और कूलिंग उपकरण",
+        "name_mr": "रेफ्रिजरेटर आणि कूलिंग उपकरणे",
+        "description": "Domestic and commercial refrigeration units with hermetic compressors.",
+        "defaultHazardClassification": "CRITICAL",
+        "weightRangeKg": { "min": 25.0, "max": 90.0 },
+        "hazardNotes": "CRITICAL: Refrigerant gas (CFC/HCFC/HFC/R600a) must be evacuated by certified technicians. Do not puncture copper suction lines.",
+        "source": "E-Waste Rules 2022 Schedule I Item CEEW2",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "air-conditioners",
+        "name": "Air Conditioners (CEEW4)",
+        "name_hi": "एयर कंडीशनर",
+        "name_mr": "एअर कंडिशनर",
+        "description": "Split units, window ACs, and indoor evaporator fan coils.",
+        "defaultHazardClassification": "CRITICAL",
+        "weightRangeKg": { "min": 18.0, "max": 65.0 },
+        "hazardNotes": "Pressurized R32/R410A refrigerant gas and high-purity copper tubing. Never vent gas into atmosphere.",
+        "source": "E-Waste Rules 2022 Schedule I Item CEEW4",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "washing-machines",
+        "name": "Washing Machines & Dryers (CEEW3)",
+        "name_hi": "वाशिंग मशीन",
+        "name_mr": "वॉशिंग मशीन",
+        "description": "Top-load, front-load automatic and semi-automatic laundry washers.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 20.0, "max": 60.0 },
+        "hazardNotes": "High iron scrap casing, electric induction motor with copper windings, and concrete counterweights.",
+        "source": "E-Waste Rules 2022 Schedule I Item CEEW3",
+        "verified_on": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "small-appliances",
+    "name": "Small Electrical Appliances (SMEEW)",
+    "name_hi": "छोटे घरेलू उपकरण",
+    "name_mr": "लहान घरगुती उपकरणे",
+    "description": "Mixer grinders, electric irons, microwave ovens, toasters, water purifiers, and vacuum cleaners.",
+    "icon": "Coffee",
+    "displayOrder": 4,
+    "hazardLevel": "LOW",
+    "source": "E-Waste (Management) Rules, 2022 - Schedule I",
+    "verified_on": "2026-11-28",
+    "subcategories": [
+      {
+        "id": "mixer-grinders",
+        "name": "Mixer Grinders & Kitchen Blenders",
+        "name_hi": "मिक्सर ग्राइंडर और ब्लेंडर",
+        "name_mr": "मिक्सर ग्राइंडर आणि ब्लेंडर",
+        "description": "High-speed universal AC motors and copper armature windings.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 2.0, "max": 6.0 },
+        "hazardNotes": "Hard plastic ABS shell and copper motor scrap.",
+        "source": "E-Waste Rules 2022 Small Appliance Taxonomy",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "microwaves-heaters",
+        "name": "Microwave Ovens & Electric Heaters",
+        "name_hi": "माइक्रोवेव ओवन और हीटर",
+        "name_mr": "मायक्रोव्हेव ओव्हन आणि हिटर",
+        "description": "Magnetron-equipped microwave ovens, toasters, and room heaters.",
+        "defaultHazardClassification": "MODERATE",
+        "weightRangeKg": { "min": 8.0, "max": 20.0 },
+        "hazardNotes": "HIGH VOLTAGE CAPACITOR: Store discharged. Magnetron contains beryllium oxide ceramic insulators—do not crush or sand.",
+        "source": "E-Waste Rules 2022 Small Appliance Taxonomy",
+        "verified_on": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "batteries-cables",
+    "name": "Batteries, Accumulators and Cables",
+    "name_hi": "बैटरी और केबल",
+    "name_mr": "बॅटरी आणि केबल्स",
+    "description": "Lithium-ion packs, lead-acid storage batteries, nickel-metal hydride cells, and insulated power cables.",
+    "icon": "Battery",
+    "displayOrder": 5,
+    "hazardLevel": "CRITICAL",
+    "source": "Battery Waste Management Rules 2022 & E-Waste Schedule I",
+    "verified_on": "2026-11-28",
+    "subcategories": [
+      {
+        "id": "lithium-ion-batteries",
+        "name": "Lithium-Ion & Polymer Packs",
+        "name_hi": "लिथियम-आयन बैटरी",
+        "name_mr": "लिथियम-आयन बॅटरी",
+        "description": "Rechargeable batteries from e-bikes, smartphones, power banks, and UPS.",
+        "defaultHazardClassification": "CRITICAL",
+        "weightRangeKg": { "min": 0.05, "max": 15.0 },
+        "hazardNotes": "EXTREME THERMAL RUNAWAY HAZARD: Insulate all exposed terminals with PVC electrical tape. Store in vermiculite or dry sand. Never incinerate.",
+        "source": "Battery Waste Management Rules 2022 Schedule II",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "lead-acid-batteries",
+        "name": "Lead-Acid Automotive & Inverter Batteries",
+        "name_hi": "लेड-एसिड इन्वर्टर बैटरी",
+        "name_mr": "लेड-ऍसिड इन्व्हर्टर बॅटरी",
+        "description": "Inverter storage batteries, two-wheeler starter batteries, and solar lead packs.",
+        "defaultHazardClassification": "CRITICAL",
+        "weightRangeKg": { "min": 4.0, "max": 65.0 },
+        "hazardNotes": "CORROSIVE ACID HAZARD: Contains 37% sulfuric acid and toxic lead plates. Wear face shield and acid-resistant rubber gloves. Never dump acid in drains.",
+        "source": "Battery Waste Management Rules 2022 Schedule I",
+        "verified_on": "2026-11-28"
+      },
+      {
+        "id": "copper-cables",
+        "name": "Insulated Copper & Aluminium Wire Harnesses",
+        "name_hi": "कॉपर और एल्युमिनियम तार केबल",
+        "name_mr": "कॉपर आणि ॲल्युमिनियम वायर केबल्स",
+        "description": "Power cords, automotive wire harnesses, and networking Ethernet cables.",
+        "defaultHazardClassification": "LOW",
+        "weightRangeKg": { "min": 0.1, "max": 50.0 },
+        "hazardNotes": "STRICTLY FORBIDDEN TO BURN CABLES. Burning emits toxic dioxins and furans. Use mechanical wire strippers only.",
+        "source": "CPCB Technical Guidelines for E-Waste Handling",
+        "verified_on": "2026-11-28"
+      }
+    ]
+  }
+]

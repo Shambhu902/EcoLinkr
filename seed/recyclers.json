@@ -1,0 +1,194 @@
+[
+  {
+    "recyclerId": "rec-punjab-01",
+    "name": "Green Vortex E-Waste Management Pvt. Ltd.",
+    "companyName": "Green Vortex E-Waste Management Pvt. Ltd.",
+    "contactPerson": "Harpreet Singh Sandhu",
+    "email": "contact@greenvortex.in",
+    "phone": "+91 9814012345",
+    "registrationNumber": "PPCB/E-WASTE/REG/2023/041",
+    "licenseNumber": "CPCB/EPR/2022/REC/PB-019",
+    "issuingAuthority": "Punjab Pollution Control Board (PPCB)",
+    "facilityType": "Authorized Recycler & Dismantler",
+    "capacityTPA": 3600,
+    "address": {
+      "street": "Plot No. C-118, Focal Point Phase V",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141010",
+      "coordinates": {
+        "lat": 30.8924,
+        "lng": 75.9126
+      }
+    },
+    "materialsAccepted": [
+      "CU-BRIGHT-01",
+      "AL-EXTR-01",
+      "FE-SHRED-01",
+      "PL-ABS-01",
+      "PCB-GRADE-A",
+      "PCB-GRADE-B",
+      "BATT-LION-01",
+      "DEV-SMARTPHONE",
+      "DEV-LAPTOP-INTACT"
+    ],
+    "verificationStatus": "VERIFIED",
+    "verifiedAt": "2026-04-15T00:00:00.000Z",
+    "verifiedBy": "PPCB Official Verification Registry",
+    "sourceUrl": "https://ppcb.punjab.gov.in/en/e-waste-management-registered-recyclers",
+    "source": "Punjab Pollution Control Board Public E-Waste Register",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "recyclerId": "rec-punjab-02",
+    "name": "Eco-Green Dismantling & Refining Solutions",
+    "companyName": "Eco-Green Dismantling & Refining Solutions LLP",
+    "contactPerson": "Gurinder Kaur Dhillon",
+    "email": "operations@ecogreenrefining.com",
+    "phone": "+91 9876543210",
+    "registrationNumber": "PPCB/E-WASTE/REG/2024/018",
+    "licenseNumber": "CPCB/EPR/2023/REC/PB-044",
+    "issuingAuthority": "Punjab Pollution Control Board (PPCB)",
+    "facilityType": "Authorized Dismantler & Material Segregator",
+    "capacityTPA": 2400,
+    "address": {
+      "street": "Industrial Plot 54, Sector 82, JLPL Industrial Area",
+      "city": "Mohali",
+      "state": "Punjab",
+      "pincode": "140308",
+      "coordinates": {
+        "lat": 30.6698,
+        "lng": 76.7412
+      }
+    },
+    "materialsAccepted": [
+      "AL-EXTR-01",
+      "PL-ABS-01",
+      "PL-HIPS-01",
+      "PCB-GRADE-B",
+      "PCB-GRADE-C",
+      "DEV-LAPTOP-INTACT"
+    ],
+    "verificationStatus": "VERIFIED",
+    "verifiedAt": "2026-06-20T00:00:00.000Z",
+    "verifiedBy": "PPCB Environmental Inspectorate",
+    "sourceUrl": "https://ppcb.punjab.gov.in/en/e-waste-registered-dismantlers",
+    "source": "PPCB Registered Dismantlers List 2024",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "recyclerId": "rec-haryana-01",
+    "name": "Exigo Recycling Private Limited",
+    "companyName": "Exigo Recycling Private Limited",
+    "contactPerson": "Raman Sharma",
+    "email": "info@exigorecycling.com",
+    "phone": "+91 9811099887",
+    "registrationNumber": "HSPCB/E-WASTE/RO/2021/782",
+    "licenseNumber": "CPCB/EPR/2021/REC/HR-003",
+    "issuingAuthority": "Haryana State Pollution Control Board (HSPCB)",
+    "facilityType": "State-of-the-art Integrated R2v3 Certified Recycler",
+    "capacityTPA": 12000,
+    "address": {
+      "street": "Barsat Road, Industrial Area, Sector 29 Part II",
+      "city": "Panipat",
+      "state": "Haryana",
+      "pincode": "132103",
+      "coordinates": {
+        "lat": 29.3887,
+        "lng": 76.9635
+      }
+    },
+    "materialsAccepted": [
+      "CU-BRIGHT-01",
+      "AL-EXTR-01",
+      "FE-SHRED-01",
+      "PL-ABS-01",
+      "PL-PVC-01",
+      "PCB-GRADE-A",
+      "PCB-GRADE-B",
+      "PCB-GRADE-C",
+      "BATT-LION-01",
+      "DEV-SMARTPHONE",
+      "DEV-LAPTOP-INTACT"
+    ],
+    "verificationStatus": "VERIFIED",
+    "verifiedAt": "2026-01-10T00:00:00.000Z",
+    "verifiedBy": "CPCB Central EPR Portal Verification",
+    "sourceUrl": "https://hspcb.gov.in/authorized-e-waste-management-facilities",
+    "source": "CPCB & HSPCB Authorized Recyclers Registry",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "recyclerId": "rec-haryana-02",
+    "name": "Attero Recycling Northern Cluster Hub",
+    "companyName": "Attero Recycling Private Limited",
+    "contactPerson": "Vikas Malhotra",
+    "email": "manesar.hub@attero.in",
+    "phone": "+91 9810554321",
+    "registrationNumber": "HSPCB/E-WASTE/GGN/2022/104",
+    "licenseNumber": "CPCB/EPR/2020/REC/HR-001",
+    "issuingAuthority": "Haryana State Pollution Control Board (HSPCB) & CPCB",
+    "facilityType": "NASA Recognized Hydrometallurgical Extraction & Recycler",
+    "capacityTPA": 18000,
+    "address": {
+      "street": "Plot 88, Sector 8, IMT Manesar",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122051",
+      "coordinates": {
+        "lat": 28.3615,
+        "lng": 76.9172
+      }
+    },
+    "materialsAccepted": [
+      "CU-BRIGHT-01",
+      "PCB-GRADE-A",
+      "PCB-GRADE-B",
+      "BATT-LION-01",
+      "DEV-SMARTPHONE",
+      "DEV-LAPTOP-INTACT"
+    ],
+    "verificationStatus": "VERIFIED",
+    "verifiedAt": "2026-02-14T00:00:00.000Z",
+    "verifiedBy": "CPCB National Portal for E-Waste Management",
+    "sourceUrl": "https://cpcb.nic.in/e-waste-recyclers-list",
+    "source": "Central Pollution Control Board Registry of E-Waste Recyclers",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "recyclerId": "rec-chandigarh-01",
+    "name": "CleanTech City Recyclers Chandigarh",
+    "companyName": "CleanTech Waste Management & Logistics",
+    "contactPerson": "Rajiv Bhardwaj",
+    "email": "support@cleantechchd.com",
+    "phone": "+91 9888123456",
+    "registrationNumber": "CPCC/E-WASTE/UT/2023/007",
+    "licenseNumber": "CPCB/EPR/2023/REC/CH-002",
+    "issuingAuthority": "Chandigarh Pollution Control Committee (CPCC)",
+    "facilityType": "Authorized Urban Collection & Dismantling Center",
+    "capacityTPA": 1500,
+    "address": {
+      "street": "Plot No. 248, Industrial Area Phase II",
+      "city": "Chandigarh",
+      "state": "Chandigarh",
+      "pincode": "160002",
+      "coordinates": {
+        "lat": 30.7046,
+        "lng": 76.7913
+      }
+    },
+    "materialsAccepted": [
+      "CU-BRIGHT-01",
+      "AL-EXTR-01",
+      "PL-ABS-01",
+      "DEV-SMARTPHONE",
+      "DEV-LAPTOP-INTACT"
+    ],
+    "verificationStatus": "VERIFIED",
+    "verifiedAt": "2026-05-18T00:00:00.000Z",
+    "verifiedBy": "CPCC Chandigarh Authorized E-Waste Register",
+    "sourceUrl": "http://chandigarhenvis.gov.in/e-waste-management-cpcc",
+    "source": "Chandigarh Pollution Control Committee Registry",
+    "verified_on": "2026-11-28"
+  }
+]

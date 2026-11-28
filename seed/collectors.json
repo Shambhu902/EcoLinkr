@@ -1,0 +1,350 @@
+[
+  {
+    "collectorId": "col-01",
+    "name": "Gurpreet Singh",
+    "email": "gurpreet.singh@synthetic.ecolinkr.in",
+    "phone": "+91 9999000101",
+    "city": "Ludhiana",
+    "state": "Punjab",
+    "address": {
+      "street": "Giaspura Industrial Belt, Near Dhandari Kalan",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141014",
+      "coordinates": { "lat": 30.8712, "lng": 75.8924 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.9,
+    "completedHandovers": 48,
+    "badges": ["Master Segregator", "Safe Battery Handler", "Verified Collector"],
+    "materialsCollected": ["CU-BRIGHT-01", "FE-SHRED-01", "BATT-LION-01"],
+    "joinedDate": "2025-01-15T00:00:00.000Z",
+    "totalEarnings": 84250,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "gurpreet.singh@oksbi",
+      "bankName": "State Bank of India"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-02",
+    "name": "Sunita Devi",
+    "email": "sunita.devi@synthetic.ecolinkr.in",
+    "phone": "+91 9999000102",
+    "city": "Faridabad",
+    "state": "Haryana",
+    "address": {
+      "street": "Old Faridabad Scrap Market Yard, Sector 18",
+      "city": "Faridabad",
+      "state": "Haryana",
+      "pincode": "121002",
+      "coordinates": { "lat": 28.4089, "lng": 77.3178 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.8,
+    "completedHandovers": 35,
+    "badges": ["Zero Contamination", "Verified Collector", "Plastic Segregation Star"],
+    "materialsCollected": ["PL-ABS-01", "PL-PVC-01", "DEV-SMARTPHONE"],
+    "joinedDate": "2025-02-10T00:00:00.000Z",
+    "totalEarnings": 51200,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "sunita.devi@paytm",
+      "bankName": "Punjab National Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-03",
+    "name": "Manjit Singh Cheema",
+    "email": "manjit.cheema@synthetic.ecolinkr.in",
+    "phone": "+91 9999000103",
+    "city": "Mohali",
+    "state": "Punjab",
+    "address": {
+      "street": "Kumbra Colony, Sector 68",
+      "city": "Mohali",
+      "state": "Punjab",
+      "pincode": "140308",
+      "coordinates": { "lat": 30.6942, "lng": 76.7214 }
+    },
+    "preferredLanguage": "en",
+    "rating": 4.95,
+    "completedHandovers": 62,
+    "badges": ["Gold Circuit Specialist", "Top Rated 2026", "Verified Collector"],
+    "materialsCollected": ["PCB-GRADE-A", "PCB-GRADE-B", "DEV-LAPTOP-INTACT"],
+    "joinedDate": "2024-11-05T00:00:00.000Z",
+    "totalEarnings": 142800,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "manjit.cheema@icici",
+      "bankName": "ICICI Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-04",
+    "name": "Rameshwar Rao",
+    "email": "rameshwar.rao@synthetic.ecolinkr.in",
+    "phone": "+91 9999000104",
+    "city": "Chandigarh",
+    "state": "Chandigarh",
+    "address": {
+      "street": "Daria Village, Near Railway Station",
+      "city": "Chandigarh",
+      "state": "Chandigarh",
+      "pincode": "160102",
+      "coordinates": { "lat": 30.7011, "lng": 76.8194 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.75,
+    "completedHandovers": 29,
+    "badges": ["Urban E-Scrap Pioneer", "Verified Collector"],
+    "materialsCollected": ["CU-BRIGHT-01", "DEV-SMARTPHONE", "DEV-LAPTOP-INTACT"],
+    "joinedDate": "2025-03-01T00:00:00.000Z",
+    "totalEarnings": 46700,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "rameshwar.rao@ybl",
+      "bankName": "Bank of Baroda"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-05",
+    "name": "Amit Kumar",
+    "email": "amit.kumar@synthetic.ecolinkr.in",
+    "phone": "+91 9999000105",
+    "city": "Panipat",
+    "state": "Haryana",
+    "address": {
+      "street": "Sukhdev Nagar, Assandh Road",
+      "city": "Panipat",
+      "state": "Haryana",
+      "pincode": "132103",
+      "coordinates": { "lat": 29.3951, "lng": 76.9742 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.85,
+    "completedHandovers": 41,
+    "badges": ["Industrial Aggregator", "Verified Collector", "Speedy Delivery"],
+    "materialsCollected": ["AL-EXTR-01", "FE-SHRED-01", "PCB-GRADE-B"],
+    "joinedDate": "2025-01-20T00:00:00.000Z",
+    "totalEarnings": 69400,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "amit.panipat@axl",
+      "bankName": "Axis Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-06",
+    "name": "Baljit Kaur",
+    "email": "baljit.kaur@synthetic.ecolinkr.in",
+    "phone": "+91 9999000106",
+    "city": "Jalandhar",
+    "state": "Punjab",
+    "address": {
+      "street": "Industrial Area, Near Rama Mandi",
+      "city": "Jalandhar",
+      "state": "Punjab",
+      "pincode": "144005",
+      "coordinates": { "lat": 31.3182, "lng": 75.6025 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.9,
+    "completedHandovers": 38,
+    "badges": ["Women In Circularity", "Verified Collector", "Safe Handling Certified"],
+    "materialsCollected": ["PL-ABS-01", "CU-BRIGHT-01", "DEV-SMARTPHONE"],
+    "joinedDate": "2025-02-18T00:00:00.000Z",
+    "totalEarnings": 57900,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "baljit.kaur@sbi",
+      "bankName": "State Bank of India"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-07",
+    "name": "Deepak Verma",
+    "email": "deepak.verma@synthetic.ecolinkr.in",
+    "phone": "+91 9999000107",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "address": {
+      "street": "Saraswati Enclave, Sector 10A",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122001",
+      "coordinates": { "lat": 28.4526, "lng": 77.0125 }
+    },
+    "preferredLanguage": "en",
+    "rating": 4.88,
+    "completedHandovers": 53,
+    "badges": ["Cyber Hub Collector", "Verified Collector", "Li-Ion Safety Star"],
+    "materialsCollected": ["BATT-LION-01", "PCB-GRADE-A", "DEV-LAPTOP-INTACT"],
+    "joinedDate": "2024-12-01T00:00:00.000Z",
+    "totalEarnings": 118400,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "deepak.v@okhdfcbank",
+      "bankName": "HDFC Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-08",
+    "name": "Rajesh Tukaram Patil",
+    "email": "rajesh.patil@synthetic.ecolinkr.in",
+    "phone": "+91 9999000108",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "address": {
+      "street": "Bhosari MIDC Industrial Zone, Sector 7",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "pincode": "411026",
+      "coordinates": { "lat": 18.6298, "lng": 73.8431 }
+    },
+    "preferredLanguage": "mr",
+    "rating": 4.92,
+    "completedHandovers": 66,
+    "badges": ["Maharashtra Green Champion", "Verified Collector", "Heavy E-Scrap Expert"],
+    "materialsCollected": ["AL-EXTR-01", "FE-SHRED-01", "PCB-GRADE-B"],
+    "joinedDate": "2024-10-15T00:00:00.000Z",
+    "totalEarnings": 165000,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "rajesh.patil@barodampay",
+      "bankName": "Bank of Maharashtra"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-09",
+    "name": "Meena Kumari",
+    "email": "meena.kumari@synthetic.ecolinkr.in",
+    "phone": "+91 9999000109",
+    "city": "Amritsar",
+    "state": "Punjab",
+    "address": {
+      "street": "Chheharta Industrial Area, GT Road",
+      "city": "Amritsar",
+      "state": "Punjab",
+      "pincode": "143105",
+      "coordinates": { "lat": 31.634, "lng": 74.7973 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.7,
+    "completedHandovers": 24,
+    "badges": ["Prompt Delivery", "Verified Collector"],
+    "materialsCollected": ["CU-BRIGHT-01", "PL-ABS-01"],
+    "joinedDate": "2025-04-02T00:00:00.000Z",
+    "totalEarnings": 38400,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "meena.amritsar@sbi",
+      "bankName": "State Bank of India"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-10",
+    "name": "Manoj Shantaram Shinde",
+    "email": "manoj.shinde@synthetic.ecolinkr.in",
+    "phone": "+91 9999000110",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "address": {
+      "street": "Dharavi 90 Feet Road, E-Scrap Lane",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400017",
+      "coordinates": { "lat": 19.0435, "lng": 72.8567 }
+    },
+    "preferredLanguage": "mr",
+    "rating": 4.87,
+    "completedHandovers": 57,
+    "badges": ["Urban Mining Master", "Verified Collector", "Lead Safe Worker"],
+    "materialsCollected": ["PCB-GRADE-A", "CU-BRIGHT-01", "BATT-LION-01"],
+    "joinedDate": "2024-11-20T00:00:00.000Z",
+    "totalEarnings": 139500,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "manoj.shinde@icici",
+      "bankName": "Union Bank of India"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-11",
+    "name": "Satnam Singh Saini",
+    "email": "satnam.saini@synthetic.ecolinkr.in",
+    "phone": "+91 9999000111",
+    "city": "Mohali",
+    "state": "Punjab",
+    "address": {
+      "street": "Phase 9 Industrial Area, SAS Nagar",
+      "city": "Mohali",
+      "state": "Punjab",
+      "pincode": "140308",
+      "coordinates": { "lat": 30.6811, "lng": 76.7329 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.82,
+    "completedHandovers": 33,
+    "badges": ["Verified Collector", "Clean Wire Segregator"],
+    "materialsCollected": ["CU-BRIGHT-01", "PL-PVC-01", "FE-SHRED-01"],
+    "joinedDate": "2025-02-28T00:00:00.000Z",
+    "totalEarnings": 54600,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "satnam.saini@pnb",
+      "bankName": "Punjab National Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  },
+  {
+    "collectorId": "col-12",
+    "name": "Pooja Rani",
+    "email": "pooja.rani@synthetic.ecolinkr.in",
+    "phone": "+91 9999000112",
+    "city": "Ludhiana",
+    "state": "Punjab",
+    "address": {
+      "street": "Shimlapuri, Street No. 4",
+      "city": "Ludhiana",
+      "state": "Punjab",
+      "pincode": "141003",
+      "coordinates": { "lat": 30.8841, "lng": 75.8612 }
+    },
+    "preferredLanguage": "hi",
+    "rating": 4.93,
+    "completedHandovers": 44,
+    "badges": ["Top Collector Punjab", "Verified Collector", "Safe Storage Specialist"],
+    "materialsCollected": ["PCB-GRADE-B", "DEV-SMARTPHONE", "DEV-LAPTOP-INTACT"],
+    "joinedDate": "2025-01-10T00:00:00.000Z",
+    "totalEarnings": 92300,
+    "preferredPaymentMethod": "UPI",
+    "paymentDetails": {
+      "upiId": "pooja.rani@hdfcbank",
+      "bankName": "HDFC Bank"
+    },
+    "source": "EcoLinkr Synthetic Community Dataset",
+    "verified_on": "2026-11-28"
+  }
+]
