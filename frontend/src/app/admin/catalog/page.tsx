@@ -6,6 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { catalogApi } from '@/lib/api';
 import AdminNav from '@/components/AdminNav';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 import {
   Package,
   Plus,
@@ -61,7 +64,7 @@ export default function AdminCatalogPage() {
   });
 
   const [submitting, setSubmitting] = useState(false);
-  const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || user?.role !== 'ADMIN')) {
@@ -84,6 +87,7 @@ export default function AdminCatalogPage() {
       setMaterials(matsRes.materials || []);
     } catch (err: any) {
       console.error('Failed to load catalog:', err);
+      toast.error(err.message || 'Failed to load the catalog. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -95,12 +99,12 @@ export default function AdminCatalogPage() {
     setSubmitting(true);
     try {
       await catalogApi.createCategory(categoryForm);
-      setActionMessage({ type: 'success', text: `Category "${categoryForm.name}" created successfully.` });
+      toast.success(`Category "${categoryForm.name}" created successfully.`);
       setShowAddCategoryModal(false);
       setCategoryForm({ id: '', name: '', description: '', icon: '' });
       await loadCatalog();
     } catch (err: any) {
-      setActionMessage({ type: 'error', text: err.message || 'Failed to create category.' });
+      toast.error(err.message || 'Failed to create category.');
     } finally {
       setSubmitting(false);
     }
@@ -112,12 +116,12 @@ export default function AdminCatalogPage() {
     setSubmitting(true);
     try {
       await catalogApi.addSubcategory(showAddSubcategoryModal, subcategoryForm);
-      setActionMessage({ type: 'success', text: `Subcategory "${subcategoryForm.name}" added.` });
+      toast.success(`Subcategory "${subcategoryForm.name}" added.`);
       setShowAddSubcategoryModal(null);
       setSubcategoryForm({ id: '', name: '', description: '' });
       await loadCatalog();
     } catch (err: any) {
-      setActionMessage({ type: 'error', text: err.message || 'Failed to add subcategory.' });
+      toast.error(err.message || 'Failed to add subcategory.');
     } finally {
       setSubmitting(false);
     }
@@ -129,16 +133,16 @@ export default function AdminCatalogPage() {
     try {
       if (editingMaterial) {
         await catalogApi.updateMaterial(editingMaterial._id || editingMaterial.id, materialForm);
-        setActionMessage({ type: 'success', text: `Material "${materialForm.name}" updated successfully.` });
+        toast.success(`Material "${materialForm.name}" updated successfully.`);
       } else {
         await catalogApi.createMaterial(materialForm);
-        setActionMessage({ type: 'success', text: `Material "${materialForm.name}" registered successfully.` });
+        toast.success(`Material "${materialForm.name}" registered successfully.`);
       }
       setShowMaterialModal(false);
       setEditingMaterial(null);
       await loadCatalog();
     } catch (err: any) {
-      setActionMessage({ type: 'error', text: err.message || 'Failed to save material.' });
+      toast.error(err.message || 'Failed to save material.');
     } finally {
       setSubmitting(false);
     }
@@ -146,12 +150,15 @@ export default function AdminCatalogPage() {
 
   const handleDeleteMaterial = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to deactivate material "${name}"?`)) return;
+    setDeletingId(id);
     try {
       await catalogApi.deleteMaterial(id);
-      setActionMessage({ type: 'success', text: `Material "${name}" deactivated.` });
+      toast.success(`Material "${name}" deactivated.`);
       await loadCatalog();
     } catch (err: any) {
-      setActionMessage({ type: 'error', text: err.message || 'Failed to deactivate material.' });
+      toast.error(err.message || 'Failed to deactivate material.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -188,16 +195,16 @@ export default function AdminCatalogPage() {
       <AdminNav />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ADMIN CONSOLE</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             CATALOG TAXONOMY MANAGEMENT
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Administer e-waste categories, subcategory definitions, material classifications, and benchmark specs.
           </p>
         </div>
@@ -206,7 +213,7 @@ export default function AdminCatalogPage() {
             onClick={() => setShowAddCategoryModal(true)}
             className="btn-secondary px-3.5 py-2 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5"
           >
-            <FolderTree className="w-3.5 h-3.5 text-[#39FF14]" />
+            <FolderTree className="w-3.5 h-3.5 text-[#2E7D32]" />
             New Category
           </button>
           <button
@@ -236,34 +243,11 @@ export default function AdminCatalogPage() {
         </div>
       </div>
 
-      {/* Notification Toast */}
-      {actionMessage && (
-        <div
-          className={`flex items-center justify-between p-3.5 text-xs font-mono uppercase tracking-wider border ${
-            actionMessage.type === 'success'
-              ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
-              : 'bg-red-950/20 border-red-500/50 text-red-400'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {actionMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <AlertTriangle className="w-4 h-4" />
-            )}
-            <span>{actionMessage.text}</span>
-          </div>
-          <button onClick={() => setActionMessage(null)}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* Categories Summary Cards */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#39FF14]" />
+          <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#2E7D32]" />
             Material Streams ({categories.length})
           </h2>
         </div>
@@ -272,19 +256,19 @@ export default function AdminCatalogPage() {
           {categories.map((cat) => (
             <div
               key={cat.id || cat._id}
-              className="p-4 bg-[#191D19] border border-[#202620] flex flex-col justify-between"
+              className="p-4 bg-[#EFEDE6] border border-[#FFFFFF] flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] uppercase">
+                  <span className="text-[10px] font-mono px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[#2E7D32] uppercase">
                     {cat.id}
                   </span>
-                  <span className="text-[10px] font-mono text-[#737C73]">
+                  <span className="text-[10px] font-mono text-[#6B7280]">
                     {cat.subcategories?.length || 0} Subcategories
                   </span>
                 </div>
-                <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">{cat.name}</h3>
-                <p className="text-xs text-[#A2AAA0] mt-1 line-clamp-2">
+                <h3 className="text-sm font-bold font-mono text-[#1F2933]">{cat.name}</h3>
+                <p className="text-xs text-[#4B5563] mt-1 line-clamp-2">
                   {cat.description || 'E-waste categorization stream'}
                 </p>
 
@@ -293,13 +277,13 @@ export default function AdminCatalogPage() {
                     {cat.subcategories.slice(0, 4).map((sub: any) => (
                       <span
                         key={sub.id || sub.name}
-                        className="text-[10px] font-mono px-2 py-0.5 bg-[#111311] text-[#A2AAA0] border border-[#202620]"
+                        className="text-[10px] font-mono px-2 py-0.5 bg-[#F7F5F0] text-[#4B5563] border border-[#FFFFFF]"
                       >
                         {sub.name}
                       </span>
                     ))}
                     {cat.subcategories.length > 4 && (
-                      <span className="text-[10px] font-mono text-[#737C73] self-center">
+                      <span className="text-[10px] font-mono text-[#6B7280] self-center">
                         +{cat.subcategories.length - 4} more
                       </span>
                     )}
@@ -307,13 +291,13 @@ export default function AdminCatalogPage() {
                 )}
               </div>
 
-              <div className="pt-3 mt-3 border-t border-[#202620] flex items-center justify-between">
+              <div className="pt-3 mt-3 border-t border-[#FFFFFF] flex items-center justify-between">
                 <button
                   onClick={() => {
                     setShowAddSubcategoryModal(cat.id);
                     setSubcategoryForm({ id: '', name: '', description: '' });
                   }}
-                  className="text-xs font-mono uppercase text-[#39FF14] hover:underline flex items-center gap-1"
+                  className="text-xs font-mono uppercase text-[#2E7D32] hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" /> Add Subcategory
                 </button>
@@ -321,8 +305,8 @@ export default function AdminCatalogPage() {
                   onClick={() => setSelectedCategory(selectedCategory === cat.id ? '' : cat.id)}
                   className={`text-xs px-2.5 py-1 font-mono uppercase tracking-wider border transition-all ${
                     selectedCategory === cat.id
-                      ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
-                      : 'bg-[#111311] text-[#A2AAA0] hover:text-[#F4F6F1] border-[#202620]'
+                      ? 'bg-[#2E7D32] text-white font-bold border-[#2E7D32]'
+                      : 'bg-[#F7F5F0] text-[#4B5563] hover:text-[#1F2933] border-[#FFFFFF]'
                   }`}
                 >
                   {selectedCategory === cat.id ? 'Filtered' : 'Filter'}
@@ -335,16 +319,16 @@ export default function AdminCatalogPage() {
 
       {/* Materials Table Section */}
       <div className="space-y-4 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#202620] pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFFFFF] pb-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <Package className="w-4 h-4 text-[#39FF14]" />
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <Package className="w-4 h-4 text-[#2E7D32]" />
               Material Registry ({filteredMaterials.length})
             </h2>
             {selectedCategory && (
               <button
                 onClick={() => setSelectedCategory('')}
-                className="text-xs font-mono text-[#39FF14] hover:underline"
+                className="text-xs font-mono text-[#2E7D32] hover:underline"
               >
                 Clear filter [{selectedCategory}]
               </button>
@@ -353,7 +337,7 @@ export default function AdminCatalogPage() {
 
           <div className="flex items-center gap-3">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#737C73]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
               <input
                 type="text"
                 placeholder="Search material or code..."
@@ -366,9 +350,9 @@ export default function AdminCatalogPage() {
         </div>
 
         {/* Table */}
-        <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+        <div className="card overflow-x-auto bg-[#EFEDE6] border border-[#FFFFFF]">
           <table className="w-full text-left text-xs font-sans">
-            <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
+            <thead className="bg-[#F7F5F0] text-[#6B7280] uppercase font-mono text-[10px] border-b border-[#FFFFFF]">
               <tr>
                 <th className="px-5 py-3">Material</th>
                 <th className="px-5 py-3">Code / Category</th>
@@ -378,38 +362,38 @@ export default function AdminCatalogPage() {
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202620]">
+            <tbody className="divide-y divide-[#FFFFFF]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
-                    <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#39FF14]" />
+                  <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#6B7280]">
+                    <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#2E7D32]" />
                     Loading materials catalog...
                   </td>
                 </tr>
               ) : filteredMaterials.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
+                  <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#6B7280]">
                     No materials found matching criteria.
                   </td>
                 </tr>
               ) : (
                 filteredMaterials.map((mat) => (
-                  <tr key={mat._id || mat.id} className="hover:bg-[#202620]/40 transition-colors">
+                  <tr key={mat._id || mat.id} className="hover:bg-[#FFFFFF]/40 transition-colors">
                     <td className="px-5 py-3.5">
-                      <div className="font-bold text-[#F4F6F1] font-mono text-xs">{mat.name}</div>
-                      <div className="text-[11px] text-[#A2AAA0] line-clamp-1">{mat.description}</div>
+                      <div className="font-bold text-[#1F2933] font-mono text-xs">{mat.name}</div>
+                      <div className="text-[11px] text-[#4B5563] line-clamp-1">{mat.description}</div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="font-mono text-[11px] text-[#39FF14]">{mat.code}</div>
-                      <div className="text-[11px] text-[#737C73] font-mono">
+                      <div className="font-mono text-[11px] text-[#2E7D32]">{mat.code}</div>
+                      <div className="text-[11px] text-[#6B7280] font-mono">
                         {mat.categoryId} {mat.subcategory ? `• ${mat.subcategory}` : ''}
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="font-mono font-bold text-[#F4F6F1]">
+                      <div className="font-mono font-bold text-[#1F2933]">
                         ₹{mat.basePricePerUnit || 0} / {mat.unit || 'kg'}
                       </div>
-                      <div className="text-[10px] text-[#737C73] font-mono">
+                      <div className="text-[10px] text-[#6B7280] font-mono">
                         Condition: {mat.acceptedCondition || 'ANY'}
                       </div>
                     </td>
@@ -420,7 +404,7 @@ export default function AdminCatalogPage() {
                             ? 'border-red-500/40 text-red-400 bg-red-950/20'
                             : mat.hazardClassification === 'Medium' || mat.hazardClassification === 'HIGH'
                             ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
-                            : 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                            : 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                         }`}
                       >
                         {mat.hazardClassification || 'Low'}
@@ -430,7 +414,7 @@ export default function AdminCatalogPage() {
                       <span
                         className={`inline-block px-2 py-0.5 text-[10px] font-mono uppercase border ${
                           mat.active !== false
-                            ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                            ? 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                             : 'border-red-500/40 text-red-400 bg-red-950/20'
                         }`}
                       >
@@ -448,10 +432,11 @@ export default function AdminCatalogPage() {
                         </button>
                         <button
                           onClick={() => handleDeleteMaterial(mat._id || mat.id, mat.name)}
-                          className="p-1.5 border border-red-500/40 text-red-400 hover:bg-red-950/30 text-xs transition-colors"
+                          disabled={deletingId === (mat._id || mat.id)}
+                          className="p-1.5 border border-red-500/40 text-red-400 hover:bg-red-950/30 text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                           title="Deactivate Material"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {deletingId === (mat._id || mat.id) ? <Spinner className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </td>
@@ -465,20 +450,20 @@ export default function AdminCatalogPage() {
 
       {/* Modal: Add Category */}
       {showAddCategoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card w-full max-w-md bg-[#191D19] border border-[#202620] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">Create New Category</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card w-full max-w-md bg-[#EFEDE6] border border-[#FFFFFF] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933]">Create New Category</h3>
               <button
                 onClick={() => setShowAddCategoryModal(false)}
-                className="text-[#737C73] hover:text-[#F4F6F1]"
+                className="text-[#6B7280] hover:text-[#1F2933]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateCategory} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Category ID (Slug)</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Category ID (Slug)</label>
                 <input
                   type="text"
                   required
@@ -489,7 +474,7 @@ export default function AdminCatalogPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Display Name</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Display Name</label>
                 <input
                   type="text"
                   required
@@ -500,7 +485,7 @@ export default function AdminCatalogPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Description</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Description</label>
                 <textarea
                   placeholder="Brief description of the stream"
                   value={categoryForm.description}
@@ -508,7 +493,7 @@ export default function AdminCatalogPage() {
                   className="input-field w-full px-3 py-2 text-xs font-sans h-20 resize-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#202620]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setShowAddCategoryModal(false)}
@@ -516,13 +501,14 @@ export default function AdminCatalogPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <LoadingButton
                   type="submit"
-                  disabled={submitting}
+                  loading={submitting}
+                  loadingText="Creating..."
                   className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
-                  {submitting ? 'Creating...' : 'Create Category'}
-                </button>
+                  Create Category
+                </LoadingButton>
               </div>
             </form>
           </div>
@@ -531,22 +517,22 @@ export default function AdminCatalogPage() {
 
       {/* Modal: Add Subcategory */}
       {showAddSubcategoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card w-full max-w-md bg-[#191D19] border border-[#202620] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card w-full max-w-md bg-[#EFEDE6] border border-[#FFFFFF] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933]">
                 Add Subcategory to {showAddSubcategoryModal}
               </h3>
               <button
                 onClick={() => setShowAddSubcategoryModal(null)}
-                className="text-[#737C73] hover:text-[#F4F6F1]"
+                className="text-[#6B7280] hover:text-[#1F2933]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleAddSubcategory} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Subcategory ID</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Subcategory ID</label>
                 <input
                   type="text"
                   required
@@ -557,7 +543,7 @@ export default function AdminCatalogPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Subcategory Name</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Subcategory Name</label>
                 <input
                   type="text"
                   required
@@ -568,7 +554,7 @@ export default function AdminCatalogPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Description</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Description</label>
                 <textarea
                   placeholder="Optional details..."
                   value={subcategoryForm.description}
@@ -578,7 +564,7 @@ export default function AdminCatalogPage() {
                   className="input-field w-full px-3 py-2 text-xs font-sans h-20 resize-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#202620]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setShowAddSubcategoryModal(null)}
@@ -586,13 +572,14 @@ export default function AdminCatalogPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <LoadingButton
                   type="submit"
-                  disabled={submitting}
+                  loading={submitting}
+                  loadingText="Adding..."
                   className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
-                  {submitting ? 'Adding...' : 'Add Subcategory'}
-                </button>
+                  Add Subcategory
+                </LoadingButton>
               </div>
             </form>
           </div>
@@ -601,10 +588,10 @@ export default function AdminCatalogPage() {
 
       {/* Modal: Add/Edit Material */}
       {showMaterialModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 overflow-y-auto">
-          <div className="card w-full max-w-2xl bg-[#191D19] border border-[#202620] p-6 space-y-4 my-8">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 overflow-y-auto">
+          <div className="card w-full max-w-2xl bg-[#EFEDE6] border border-[#FFFFFF] p-6 space-y-4 my-8">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933]">
                 {editingMaterial ? 'Edit Material Specification' : 'Register New Material'}
               </h3>
               <button
@@ -612,7 +599,7 @@ export default function AdminCatalogPage() {
                   setShowMaterialModal(false);
                   setEditingMaterial(null);
                 }}
-                className="text-[#737C73] hover:text-[#F4F6F1]"
+                className="text-[#6B7280] hover:text-[#1F2933]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -620,7 +607,7 @@ export default function AdminCatalogPage() {
             <form onSubmit={handleSaveMaterial} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Material Name *</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Material Name *</label>
                   <input
                     type="text"
                     required
@@ -631,7 +618,7 @@ export default function AdminCatalogPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Material Code</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Material Code</label>
                   <input
                     type="text"
                     placeholder="e.g. PCB-SRV-01"
@@ -644,7 +631,7 @@ export default function AdminCatalogPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Category *</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Category *</label>
                   <select
                     required
                     value={materialForm.categoryId}
@@ -660,7 +647,7 @@ export default function AdminCatalogPage() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Subcategory</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Subcategory</label>
                   <input
                     type="text"
                     placeholder="e.g. Server Motherboards"
@@ -673,7 +660,7 @@ export default function AdminCatalogPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Base Benchmark (₹) *</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Base Benchmark (₹) *</label>
                   <input
                     type="number"
                     min="0"
@@ -687,7 +674,7 @@ export default function AdminCatalogPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Measurement Unit</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Measurement Unit</label>
                   <select
                     value={materialForm.unit}
                     onChange={(e) => setMaterialForm({ ...materialForm, unit: e.target.value })}
@@ -699,7 +686,7 @@ export default function AdminCatalogPage() {
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Hazard Level</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Hazard Level</label>
                   <select
                     value={materialForm.hazardClassification}
                     onChange={(e) =>
@@ -715,7 +702,7 @@ export default function AdminCatalogPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Description</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Description</label>
                 <textarea
                   placeholder="Material specs, components, precious metal content..."
                   value={materialForm.description}
@@ -726,7 +713,7 @@ export default function AdminCatalogPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Recycling Method</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Recycling Method</label>
                   <input
                     type="text"
                     placeholder="e.g. Hydrometallurgical extraction, Pyrolysis"
@@ -738,7 +725,7 @@ export default function AdminCatalogPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Safety Protocols</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Safety Protocols</label>
                   <input
                     type="text"
                     placeholder="e.g. Wear anti-static ESD gloves, fireproof bin"
@@ -757,14 +744,14 @@ export default function AdminCatalogPage() {
                   id="activeCheck"
                   checked={materialForm.active}
                   onChange={(e) => setMaterialForm({ ...materialForm, active: e.target.checked })}
-                  className="w-4 h-4 bg-[#111311] border border-[#202620] text-[#39FF14] focus:ring-0"
+                  className="w-4 h-4 bg-[#F7F5F0] border border-[#FFFFFF] text-[#2E7D32] focus:ring-0"
                 />
-                <label htmlFor="activeCheck" className="text-[#F4F6F1] font-mono text-xs cursor-pointer select-none">
+                <label htmlFor="activeCheck" className="text-[#1F2933] font-mono text-xs cursor-pointer select-none">
                   Active in Marketplace & Valuation Engine
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#202620]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => {
@@ -775,13 +762,14 @@ export default function AdminCatalogPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <LoadingButton
                   type="submit"
-                  disabled={submitting}
+                  loading={submitting}
+                  loadingText="Saving..."
                   className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider"
                 >
-                  {submitting ? 'Saving...' : editingMaterial ? 'Save Changes' : 'Create Material'}
-                </button>
+                  {editingMaterial ? 'Save Changes' : 'Create Material'}
+                </LoadingButton>
               </div>
             </form>
           </div>

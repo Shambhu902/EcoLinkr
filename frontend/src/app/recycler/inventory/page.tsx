@@ -15,6 +15,8 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
 
 export default function RecyclerInventoryPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -46,6 +48,7 @@ export default function RecyclerInventoryPage() {
       setCategories(catRes.categories || []);
     } catch (err) {
       console.error('Failed to load inventory data:', err);
+      toast.error((err as any)?.message || 'Failed to load facility inventory.');
     } finally {
       setLoading(false);
     }
@@ -70,16 +73,16 @@ export default function RecyclerInventoryPage() {
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">RECYCLER OPERATIONS</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">RECYCLER OPERATIONS</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             FACILITY FEEDSTOCK INVENTORY
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Real-time breakdown of received materials, stockpiled feedstock, and downstream extraction batches.
           </p>
         </div>
@@ -94,50 +97,51 @@ export default function RecyclerInventoryPage() {
 
       {/* Aggregate Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#737C73]">
+        <div className="card p-4 bg-[#EFEDE6] border border-[#FFFFFF] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#6B7280]">
             <span>Total Stockpiled Mass</span>
-            <Boxes className="w-4 h-4 text-[#39FF14]" />
+            <Boxes className="w-4 h-4 text-[#2E7D32]" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#39FF14]">
+          <div className="text-2xl font-bold font-mono text-[#2E7D32]">
             {Math.round(totalFacilityMassKg * 10) / 10} kg
           </div>
-          <p className="text-[10px] text-[#737C73] font-mono">Across {transactions.length} verified handover deliveries</p>
+          <p className="text-[10px] text-[#6B7280] font-mono">Across {transactions.length} verified handover deliveries</p>
         </div>
 
-        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#737C73]">
+        <div className="card p-4 bg-[#EFEDE6] border border-[#FFFFFF] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#6B7280]">
             <span>Active Streams</span>
-            <Layers className="w-4 h-4 text-[#A3FF12]" />
+            <Layers className="w-4 h-4 text-[#1B5E20]" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#F4F6F1]">
+          <div className="text-2xl font-bold font-mono text-[#1F2933]">
             {Object.keys(inventoryByCategory).length} Streams
           </div>
-          <p className="text-[10px] text-[#737C73] font-mono">Sorted into metallurgical recovery lines</p>
+          <p className="text-[10px] text-[#6B7280] font-mono">Sorted into metallurgical recovery lines</p>
         </div>
 
-        <div className="card p-4 bg-[#191D19] border border-[#202620] space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#737C73]">
+        <div className="card p-4 bg-[#EFEDE6] border border-[#FFFFFF] space-y-1">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#6B7280]">
             <span>Est. Precious Metal Yield</span>
-            <Sparkles className="w-4 h-4 text-[#39FF14]" />
+            <Sparkles className="w-4 h-4 text-[#2E7D32]" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#A3FF12]">
+          <div className="text-2xl font-bold font-mono text-[#1B5E20]">
             ~{Math.round(totalFacilityMassKg * 0.18 * 10) / 10} g
           </div>
-          <p className="text-[10px] text-[#737C73] font-mono">Estimated gold & palladium recoverable content</p>
+          <p className="text-[10px] text-[#6B7280] font-mono">Estimated gold & palladium recoverable content</p>
         </div>
       </div>
 
       {/* Categories Breakdown */}
       {loading ? (
-        <div className="card p-12 text-center text-[#737C73] text-xs font-mono uppercase tracking-wider bg-[#191D19] border border-[#202620]">
+        <div className="card p-12 text-center text-[#6B7280] text-xs font-mono uppercase tracking-wider bg-[#EFEDE6] border border-[#FFFFFF]">
+          <Spinner className="w-5 h-5 mx-auto mb-2 text-[#2E7D32]" />
           Loading facility inventory...
         </div>
       ) : Object.keys(inventoryByCategory).length === 0 ? (
-        <div className="card p-12 text-center space-y-3 bg-[#191D19] border border-[#202620]">
-          <Boxes className="w-8 h-8 text-[#737C73] mx-auto opacity-50" />
-          <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">Facility inventory empty</h3>
-          <p className="text-xs text-[#737C73] max-w-sm mx-auto font-sans">
+        <div className="card p-12 text-center space-y-3 bg-[#EFEDE6] border border-[#FFFFFF]">
+          <Boxes className="w-8 h-8 text-[#6B7280] mx-auto opacity-50" />
+          <h3 className="text-sm font-bold font-mono text-[#1F2933]">Facility inventory empty</h3>
+          <p className="text-xs text-[#6B7280] max-w-sm mx-auto font-sans">
             Once transactions reach &ldquo;COMPLETED&rdquo; status through QR handover verification, intake lots are cataloged into your active facility stock.
           </p>
           <NextLink
@@ -150,37 +154,37 @@ export default function RecyclerInventoryPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Object.entries(inventoryByCategory).map(([catName, data]) => (
-            <div key={catName} className="card p-5 space-y-3 bg-[#191D19] border border-[#202620]">
-              <div className="flex items-center justify-between border-b border-[#202620] pb-2">
-                <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">{catName}</h3>
-                <span className="text-xs font-mono px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14]">
+            <div key={catName} className="card p-5 space-y-3 bg-[#EFEDE6] border border-[#FFFFFF]">
+              <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-2">
+                <h3 className="text-sm font-bold font-mono text-[#1F2933]">{catName}</h3>
+                <span className="text-xs font-mono px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[#2E7D32]">
                   {Math.round(data.totalWeightKg * 10) / 10} kg
                 </span>
               </div>
 
-              <div className="space-y-1.5 text-xs font-mono text-[#A2AAA0]">
+              <div className="space-y-1.5 text-xs font-mono text-[#4B5563]">
                 <div className="flex justify-between">
-                  <span className="text-[#737C73]">Intake Lots Count:</span>
-                  <span className="text-[#F4F6F1] font-bold">{data.count} Handover batches</span>
+                  <span className="text-[#6B7280]">Intake Lots Count:</span>
+                  <span className="text-[#1F2933] font-bold">{data.count} Handover batches</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#737C73]">Storage Protocol:</span>
-                  <span className="text-[#F4F6F1]">Dry ventilated bunded zone</span>
+                  <span className="text-[#6B7280]">Storage Protocol:</span>
+                  <span className="text-[#1F2933]">Dry ventilated bunded zone</span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#202620]">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#737C73] mb-2">
+              <div className="pt-2 border-t border-[#FFFFFF]">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] mb-2">
                   Recent Received Batches:
                 </div>
                 <div className="space-y-1">
                   {data.items.slice(0, 3).map((item) => (
                     <div
                       key={item._id}
-                      className="p-2 bg-[#111311] border border-[#202620] flex items-center justify-between text-xs font-mono"
+                      className="p-2 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-between text-xs font-mono"
                     >
-                      <span className="text-[#F4F6F1] truncate max-w-[220px]">{item.materialName}</span>
-                      <span className="text-[#39FF14]">
+                      <span className="text-[#1F2933] truncate max-w-[220px]">{item.materialName}</span>
+                      <span className="text-[#2E7D32]">
                         {item.verification?.actualWeightMeasuredKg || item.agreedWeightOrUnits} kg
                       </span>
                     </div>

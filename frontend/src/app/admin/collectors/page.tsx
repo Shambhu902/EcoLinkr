@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { authApi } from '@/lib/api';
 import AdminNav from '@/components/AdminNav';
+import { toast } from '@/lib/toast';
+import { PageLoader } from '@/components/ui/Spinner';
 import {
   Users,
   Search,
@@ -38,8 +40,9 @@ export default function AdminCollectorsPage() {
     try {
       const res: any = await authApi.getUsers({ role: 'COLLECTOR', search: search || undefined });
       setCollectors(res.users || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load collectors:', err);
+      toast.error(err.message || 'Failed to load collectors. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -50,16 +53,16 @@ export default function AdminCollectorsPage() {
       <AdminNav />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ADMIN CONSOLE</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             COLLECTOR MANAGEMENT
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Review collector profiles, location distribution, and payout preferences.
           </p>
         </div>
@@ -73,7 +76,7 @@ export default function AdminCollectorsPage() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737C73]" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
         <input
           type="text"
           value={search}
@@ -84,18 +87,16 @@ export default function AdminCollectorsPage() {
         />
       </div>
 
-      <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+      <div className="card overflow-x-auto bg-[#EFEDE6] border border-[#FFFFFF]">
         {loading ? (
-          <div className="text-center py-12 text-xs font-mono text-[#737C73] uppercase tracking-wider">
-            Loading collectors...
-          </div>
+          <PageLoader label="Loading collectors..." />
         ) : collectors.length === 0 ? (
-          <div className="text-center py-12 text-xs font-mono text-[#737C73]">
+          <div className="text-center py-12 text-xs font-mono text-[#6B7280]">
             No collectors registered yet.
           </div>
         ) : (
           <table className="w-full text-left text-xs font-sans">
-            <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
+            <thead className="bg-[#F7F5F0] text-[#6B7280] uppercase font-mono text-[10px] border-b border-[#FFFFFF]">
               <tr>
                 <th className="px-5 py-3">Collector</th>
                 <th className="px-5 py-3">Contact</th>
@@ -105,29 +106,29 @@ export default function AdminCollectorsPage() {
                 <th className="px-5 py-3">Registered</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202620]">
+            <tbody className="divide-y divide-[#FFFFFF]">
               {collectors.map((c) => (
-                <tr key={c._id} className="hover:bg-[#202620]/40 transition-colors">
-                  <td className="px-5 py-3.5 text-[#F4F6F1] font-bold font-mono text-xs">{c.name}</td>
-                  <td className="px-5 py-3.5 text-[#A2AAA0]">
+                <tr key={c._id} className="hover:bg-[#FFFFFF]/40 transition-colors">
+                  <td className="px-5 py-3.5 text-[#1F2933] font-bold font-mono text-xs">{c.name}</td>
+                  <td className="px-5 py-3.5 text-[#4B5563]">
                     <div className="font-mono">{c.email}</div>
-                    {c.phone && <div className="text-[10px] text-[#737C73] font-mono">{c.phone}</div>}
+                    {c.phone && <div className="text-[10px] text-[#6B7280] font-mono">{c.phone}</div>}
                   </td>
-                  <td className="px-5 py-3.5 text-[#A2AAA0]">
+                  <td className="px-5 py-3.5 text-[#4B5563]">
                     {c.address?.city || 'Delhi'}, {c.address?.state || 'Delhi'}
                   </td>
-                  <td className="px-5 py-3.5 text-[#F4F6F1] font-mono text-xs">
+                  <td className="px-5 py-3.5 text-[#1F2933] font-mono text-xs">
                     {c.preferredPaymentMethod || 'UPI'}{' '}
-                    <span className="text-[10px] text-[#737C73]">
+                    <span className="text-[10px] text-[#6B7280]">
                       ({c.paymentDetails?.upiId || c.paymentDetails?.accountNumber || 'Configured'})
                     </span>
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className="inline-block px-2 py-0.5 text-[10px] font-mono uppercase border border-[#39FF14]/40 text-[#39FF14] bg-[#202620]">
+                    <span className="inline-block px-2 py-0.5 text-[10px] font-mono uppercase border border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]">
                       {c.accountStatus || 'ACTIVE'}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-[#737C73] font-mono text-[11px]">{new Date(c.createdAt).toLocaleDateString()}</td>
+                  <td className="px-5 py-3.5 text-[#6B7280] font-mono text-[11px]">{new Date(c.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Recycle, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { toast } from '@/lib/toast';
 
 function RegisterForm() {
   const router = useRouter();
@@ -82,13 +83,19 @@ function RegisterForm() {
       }
 
       const user = await register(payload);
+      toast.success('Account created! Welcome to EcoLinkr.');
       if (user.role === 'RECYCLER') {
         router.push('/dashboard/recycler');
       } else {
         router.push('/dashboard/collector');
       }
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Please check your information and try again.');
+      const raw: string = err?.message || '';
+      const msg = /exist|already|duplicate|registered/i.test(raw)
+        ? 'An account with this email or phone already exists. Try signing in instead.'
+        : raw || 'Registration failed. Please check your information and try again.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

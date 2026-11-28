@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import NextLink from 'next/link';
 import { Recycle, ArrowRight, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { toast } from '@/lib/toast';
 import { authApi } from '@/lib/api';
 
 export default function ForgotPasswordPage() {
@@ -29,11 +30,13 @@ export default function ForgotPasswordPage() {
     try {
       const res: any = await authApi.forgotPassword({ email: email.trim() });
       setSuccessMsg(res.message || 'If an account exists, recovery instructions have been sent.');
+      toast.success('Recovery instructions requested. Check your email.');
       if (res.resetToken) {
         setResetToken(res.resetToken);
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to request password reset. Please try again.');
+      toast.error(err.message || 'Failed to request password reset. Please try again.');
     } finally {
       setIsLoading(false);
     }

@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   DollarSign,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { PageLoader, Spinner } from '@/components/ui/Spinner';
 
 export default function CollectorDashboardPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -43,6 +45,7 @@ export default function CollectorDashboardPage() {
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
   const [isEstimating, setIsEstimating] = useState(false);
   const [isSubmittingListing, setIsSubmittingListing] = useState(false);
+  const [isAiSuggesting, setIsAiSuggesting] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -57,13 +60,19 @@ export default function CollectorDashboardPage() {
 
   const loadDashboardData = async () => {
     setLoadingData(true);
+    let failedParts = 0;
+    const safe = (p: Promise<any>, fallback: any) =>
+      p.catch(() => {
+        failedParts++;
+        return fallback;
+      });
     try {
       const [listRes, txnRes, catRes, matRes, recRes]: any = await Promise.all([
-        marketplaceApi.getListings({ collectorId: user?._id }).catch(() => ({ listings: [] })),
-        marketplaceApi.getTransactions({ collectorId: user?._id }).catch(() => ({ transactions: [] })),
-        catalogApi.getCategories().catch(() => ({ categories: [] })),
-        catalogApi.getMaterials().catch(() => ({ materials: [] })),
-        authApi.getNearbyRecyclers().catch(() => ({ recyclers: [] })),
+        safe(marketplaceApi.getListings({ collectorId: user?._id }), { listings: [] }),
+        safe(marketplaceApi.getTransactions({ collectorId: user?._id }), { transactions: [] }),
+        safe(catalogApi.getCategories(), { categories: [] }),
+        safe(catalogApi.getMaterials(), { materials: [] }),
+        safe(authApi.getNearbyRecyclers(), { recyclers: [] }),
       ]);
 
       setListings(listRes.listings || []);
@@ -75,8 +84,12 @@ export default function CollectorDashboardPage() {
       if (matRes.materials && matRes.materials.length > 0) {
         setSelectedMatId(matRes.materials[0]._id);
       }
+      if (failedParts > 0) {
+        toast.warning('Some dashboard sections failed to load. Try refreshing the page.');
+      }
     } catch (err) {
       console.error('Error loading collector dashboard:', err);
+      toast.error((err as any)?.message || 'Failed to load your dashboard. Please try again.');
     } finally {
       setLoadingData(false);
     }
@@ -99,6 +112,7 @@ export default function CollectorDashboardPage() {
         }
       } catch (err) {
         console.error('Valuation error:', err);
+        toast.error((err as any)?.message || 'Could not estimate value. Please check your inputs.');
       } finally {
         setIsEstimating(false);
       }
@@ -108,11 +122,16 @@ export default function CollectorDashboardPage() {
 
   // AI Classification Trigger
   const handleAiClassify = async (hintText: string) => {
-    if (!hintText) return;
+    if (!hintText) {
+      toast.warning('Enter a listing title first so AI can suggest a category.');
+      return;
+    }
+    setIsAiSuggesting(true);
     try {
       const aiRes: any = await aiApi.classifyImage({ hints: hintText });
       if (aiRes.prediction) {
         setAiSuggestions(aiRes.prediction);
+        toast.success('AI category suggestion applied.');
         if (aiRes.prediction.category) {
           setSelectedCat(aiRes.prediction.category);
           const match = materials.find((m) => m.categoryId === aiRes.prediction.category);
@@ -122,8 +141,11 @@ export default function CollectorDashboardPage() {
           setNewCondition(aiRes.prediction.suggestedCondition);
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      toast.error(e?.message || 'AI suggestion is temporarily unavailable.');
+    } finally {
+      setIsAiSuggesting(false);
     }
   };
 
@@ -156,9 +178,10 @@ export default function CollectorDashboardPage() {
       setIsModalOpen(false);
       setNewTitle('');
       setNewDesc('');
+      toast.success('Listing published to the marketplace.');
       await loadDashboardData();
     } catch (err: any) {
-      alert(err.message || 'Failed to create listing');
+      toast.error(err.message || 'Failed to create listing. Please try again.');
     } finally {
       setIsSubmittingListing(false);
     }
@@ -177,23 +200,20 @@ export default function CollectorDashboardPage() {
 
   if (isLoading || loadingData) {
     return (
-      <div className="w-full py-20 text-center border border-[#202620] bg-[#191D19]">
-        <div className="inline-block w-6 h-6 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
-        <p className="text-xs text-[#737C73] font-mono mt-2">Loading Collector Workspace...</p>
-      </div>
+      <PageLoader label="Loading Collector Workspace..." />
     );
   }
 
   return (
     <div className="w-full space-y-6 py-4 font-mono">
       {/* Top Banner */}
-      <div className="border border-[#202620] bg-[#191D19] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs uppercase text-[#39FF14] font-bold">Collector Operations Node</span>
-          <h1 className="text-2xl sm:text-3xl font-black uppercase text-[#F4F6F1] mt-1">
-            Collector Hub <span className="text-[#39FF14]">·</span> {user?.name}
+          <span className="text-xs uppercase text-[#2E7D32] font-bold">Collector Operations Node</span>
+          <h1 className="text-2xl sm:text-3xl font-black uppercase text-[#1F2933] mt-1">
+            Collector Hub <span className="text-[#2E7D32]">·</span> {user?.name}
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1">
+          <p className="text-xs text-[#4B5563] mt-1">
             Manage your electronic waste inventory, monitor recycler bids, and verify custody handovers.
           </p>
         </div>
@@ -209,36 +229,36 @@ export default function CollectorDashboardPage() {
 
       {/* METRICS ROW */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Total Batches</div>
-          <div className="text-2xl font-bold text-[#F4F6F1]">{listings.length}</div>
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Total Batches</div>
+          <div className="text-2xl font-bold text-[#1F2933]">{listings.length}</div>
         </div>
 
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Active Lots</div>
-          <div className="text-2xl font-bold text-[#39FF14]">{activeListings.length}</div>
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Active Lots</div>
+          <div className="text-2xl font-bold text-[#2E7D32]">{activeListings.length}</div>
         </div>
 
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Bids Received</div>
-          <div className="text-2xl font-bold text-[#A3FF12]">
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Bids Received</div>
+          <div className="text-2xl font-bold text-[#1B5E20]">
             {listings.reduce((sum, l) => sum + (l.offersCount || 0), 0)}
           </div>
         </div>
 
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Completed Txns</div>
-          <div className="text-2xl font-bold text-[#F4F6F1]">{completedTxns.length}</div>
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Completed Txns</div>
+          <div className="text-2xl font-bold text-[#1F2933]">{completedTxns.length}</div>
         </div>
 
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Settled Earnings</div>
-          <div className="text-2xl font-bold text-[#39FF14]">₹{totalEarnings.toLocaleString('en-IN')}</div>
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Settled Earnings</div>
+          <div className="text-2xl font-bold text-[#2E7D32]">₹{totalEarnings.toLocaleString('en-IN')}</div>
         </div>
 
-        <div className="border border-[#202620] bg-[#191D19] p-4 space-y-1">
-          <div className="text-[10px] uppercase text-[#737C73]">Pending Payouts</div>
-          <div className="text-2xl font-bold text-[#A2AAA0]">₹{pendingPayments.toLocaleString('en-IN')}</div>
+        <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-4 space-y-1">
+          <div className="text-[10px] uppercase text-[#6B7280]">Pending Payouts</div>
+          <div className="text-2xl font-bold text-[#4B5563]">₹{pendingPayments.toLocaleString('en-IN')}</div>
         </div>
       </div>
 
@@ -247,21 +267,21 @@ export default function CollectorDashboardPage() {
         {/* Left 8 Cols: My Listings & Handover Transactions */}
         <div className="lg:col-span-8 space-y-6">
           {/* MY LISTINGS */}
-          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h2 className="text-xs uppercase font-bold text-[#F4F6F1] flex items-center gap-2">
-                <Package className="w-4 h-4 text-[#39FF14]" />
+          <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h2 className="text-xs uppercase font-bold text-[#1F2933] flex items-center gap-2">
+                <Package className="w-4 h-4 text-[#2E7D32]" />
                 My Listed Lots ({listings.length})
               </h2>
-              <NextLink href="/collector/listings" className="text-xs text-[#39FF14] hover:underline">
+              <NextLink href="/collector/listings" className="text-xs text-[#2E7D32] hover:underline">
                 View All →
               </NextLink>
             </div>
 
             {listings.length === 0 ? (
-              <div className="p-8 text-center space-y-3 bg-[#111311] border border-[#202620]">
-                <Package className="w-8 h-8 text-[#657D45] mx-auto" />
-                <p className="text-xs text-[#A2AAA0]">No material listings yet.</p>
+              <div className="p-8 text-center space-y-3 bg-[#F7F5F0] border border-[#FFFFFF]">
+                <Package className="w-8 h-8 text-[#5B7F3A] mx-auto" />
+                <p className="text-xs text-[#4B5563]">No material listings yet.</p>
                 <button
                   onClick={() => setIsModalOpen(true)}
                   className="btn-primary text-xs"
@@ -274,7 +294,7 @@ export default function CollectorDashboardPage() {
                 {listings.slice(0, 5).map((item) => (
                   <div
                     key={item._id}
-                    className="p-4 bg-[#111311] border border-[#202620] hover:border-[#39FF14] transition-colors space-y-2"
+                    className="p-4 bg-[#F7F5F0] border border-[#FFFFFF] hover:border-[#2E7D32] transition-colors space-y-2"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -286,22 +306,22 @@ export default function CollectorDashboardPage() {
                             {item.status}
                           </span>
                         </div>
-                        <h3 className="text-sm font-bold text-[#F4F6F1] mt-1">{item.title}</h3>
-                        <p className="text-xs text-[#A2AAA0] line-clamp-1">{item.description}</p>
+                        <h3 className="text-sm font-bold text-[#1F2933] mt-1">{item.title}</h3>
+                        <p className="text-xs text-[#4B5563] line-clamp-1">{item.description}</p>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="text-[10px] text-[#737C73] uppercase">Benchmark</div>
-                        <div className="text-base font-bold text-[#39FF14]">
+                        <div className="text-[10px] text-[#6B7280] uppercase">Benchmark</div>
+                        <div className="text-base font-bold text-[#2E7D32]">
                           ₹{item.estimatedValue?.toLocaleString('en-IN') || 0}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-[#A2AAA0] pt-2 border-t border-[#202620]">
+                    <div className="flex items-center justify-between text-xs text-[#4B5563] pt-2 border-t border-[#FFFFFF]">
                       <div className="flex items-center gap-4">
-                        <span>Quantity: <strong className="text-[#F4F6F1]">{item.unit === 'UNIT' ? `${item.quantity} Units` : `${item.weight} kg`}</strong></span>
-                        <span>Condition: <strong className="text-[#F4F6F1] capitalize">{item.condition}</strong></span>
+                        <span>Quantity: <strong className="text-[#1F2933]">{item.unit === 'UNIT' ? `${item.quantity} Units` : `${item.weight} kg`}</strong></span>
+                        <span>Condition: <strong className="text-[#1F2933] capitalize">{item.condition}</strong></span>
                       </div>
 
                       <NextLink
@@ -319,19 +339,19 @@ export default function CollectorDashboardPage() {
           </div>
 
           {/* TRANSACTION HISTORY */}
-          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h2 className="text-xs uppercase font-bold text-[#F4F6F1] flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-[#39FF14]" />
+          <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h2 className="text-xs uppercase font-bold text-[#1F2933] flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-[#2E7D32]" />
                 Custody Transfer & Handover History ({transactions.length})
               </h2>
-              <NextLink href="/collector/transactions" className="text-xs text-[#39FF14] hover:underline">
+              <NextLink href="/collector/transactions" className="text-xs text-[#2E7D32] hover:underline">
                 View All →
               </NextLink>
             </div>
 
             {transactions.length === 0 ? (
-              <div className="p-6 text-center text-xs text-[#A2AAA0] bg-[#111311] border border-[#202620]">
+              <div className="p-6 text-center text-xs text-[#4B5563] bg-[#F7F5F0] border border-[#FFFFFF]">
                 No transactions available. Accepted offers will appear here for QR verification.
               </div>
             ) : (
@@ -340,30 +360,30 @@ export default function CollectorDashboardPage() {
                   <NextLink
                     key={txn._id}
                     href={`/transactions/${txn._id}`}
-                    className="p-4 bg-[#111311] border border-[#202620] hover:border-[#39FF14] transition-colors flex items-center justify-between block"
+                    className="p-4 bg-[#F7F5F0] border border-[#FFFFFF] hover:border-[#2E7D32] transition-colors flex items-center justify-between block"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#F4F6F1]">
+                        <span className="text-xs font-bold text-[#1F2933]">
                           {txn.transactionNumber}
                         </span>
                         <span className="badge-muted text-[9px]">
                           {txn.status}
                         </span>
                       </div>
-                      <div className="text-xs text-[#A2AAA0]">
-                        Recycler: <strong className="text-[#F4F6F1]">{txn.recyclerCompany || txn.recyclerName}</strong> · Material: {txn.materialName}
+                      <div className="text-xs text-[#4B5563]">
+                        Recycler: <strong className="text-[#1F2933]">{txn.recyclerCompany || txn.recyclerName}</strong> · Material: {txn.materialName}
                       </div>
                     </div>
 
                     <div className="text-right flex items-center gap-4">
                       <div>
-                        <div className="text-[10px] text-[#737C73] uppercase">Agreed Payout</div>
-                        <div className="text-sm font-bold text-[#39FF14]">
+                        <div className="text-[10px] text-[#6B7280] uppercase">Agreed Payout</div>
+                        <div className="text-sm font-bold text-[#2E7D32]">
                           ₹{txn.agreedAmount?.toLocaleString('en-IN')}
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#737C73]" />
+                      <ChevronRight className="w-4 h-4 text-[#6B7280]" />
                     </div>
                   </NextLink>
                 ))}
@@ -375,29 +395,29 @@ export default function CollectorDashboardPage() {
         {/* Right 4 Cols: Nearby Recyclers & Spot Valuation Widget */}
         <div className="lg:col-span-4 space-y-6">
           {/* NEARBY RECYCLERS */}
-          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
-            <h3 className="text-xs uppercase tracking-wider text-[#39FF14] font-bold flex items-center gap-1.5 pb-2 border-b border-[#202620]">
+          <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-6 space-y-4">
+            <h3 className="text-xs uppercase tracking-wider text-[#2E7D32] font-bold flex items-center gap-1.5 pb-2 border-b border-[#FFFFFF]">
               <MapPin className="w-3.5 h-3.5" /> Nearby Certified Recyclers
             </h3>
 
             {nearbyRecyclers.length === 0 ? (
-              <div className="p-4 text-center text-xs text-[#737C73] bg-[#111311] border border-[#202620]">
+              <div className="p-4 text-center text-xs text-[#6B7280] bg-[#F7F5F0] border border-[#FFFFFF]">
                 No verified recyclers in immediate radius.
               </div>
             ) : (
               <div className="space-y-3">
                 {nearbyRecyclers.slice(0, 4).map((rec) => (
-                  <div key={rec._id} className="p-3 bg-[#111311] border border-[#202620] space-y-1">
+                  <div key={rec._id} className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] space-y-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#F4F6F1]">{rec.companyName || rec.name}</h4>
-                      <span className="text-[10px] text-[#39FF14] bg-[#202620] border border-[#292F29] px-2 py-0.5">
+                      <h4 className="text-xs font-bold text-[#1F2933]">{rec.companyName || rec.name}</h4>
+                      <span className="text-[10px] text-[#2E7D32] bg-[#FFFFFF] border border-[#E8E5DD] px-2 py-0.5">
                         ~{rec.distanceKm} km
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#A2AAA0] line-clamp-1">{rec.facilityAddress || 'Authorized Processing Facility'}</p>
+                    <p className="text-[11px] text-[#4B5563] line-clamp-1">{rec.facilityAddress || 'Authorized Processing Facility'}</p>
                     <div className="flex flex-wrap gap-1 pt-1">
                       {rec.acceptedCategories?.slice(0, 3).map((c: string) => (
-                        <span key={c} className="text-[9px] px-1.5 py-0.5 bg-[#202620] text-[#737C73]">
+                        <span key={c} className="text-[9px] px-1.5 py-0.5 bg-[#FFFFFF] text-[#6B7280]">
                           {c}
                         </span>
                       ))}
@@ -409,18 +429,18 @@ export default function CollectorDashboardPage() {
           </div>
 
           {/* VALUATION CALCULATOR WIDGET */}
-          <div className="border border-[#202620] bg-[#191D19] p-6 space-y-4">
-            <div className="flex items-center gap-2 text-xs uppercase text-[#39FF14] font-bold pb-2 border-b border-[#202620]">
+          <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-6 space-y-4">
+            <div className="flex items-center gap-2 text-xs uppercase text-[#2E7D32] font-bold pb-2 border-b border-[#FFFFFF]">
               <Sparkles className="w-3.5 h-3.5" /> Instant E-Waste Estimator
             </div>
 
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="text-[#A2AAA0]">Material Taxonomy</label>
+                <label className="text-[#4B5563]">Material Taxonomy</label>
                 <select
                   value={selectedMatId}
                   onChange={(e) => setSelectedMatId(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-xs text-[#F4F6F1] focus:border-[#39FF14] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-xs text-[#1F2933] focus:border-[#2E7D32] focus:outline-none"
                 >
                   {materials.map((m) => (
                     <option key={m._id} value={m._id}>
@@ -432,22 +452,22 @@ export default function CollectorDashboardPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <label className="text-[#A2AAA0]">Weight (kg)</label>
+                  <label className="text-[#4B5563]">Weight (kg)</label>
                   <input
                     type="number"
                     min="0.1"
                     step="0.5"
                     value={newWeight}
                     onChange={(e) => setNewWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-xs text-[#F4F6F1] focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-xs text-[#1F2933] focus:border-[#2E7D32] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[#A2AAA0]">Condition</label>
+                  <label className="text-[#4B5563]">Condition</label>
                   <select
                     value={newCondition}
                     onChange={(e) => setNewCondition(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-xs text-[#F4F6F1] capitalize focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-xs text-[#1F2933] capitalize focus:border-[#2E7D32] focus:outline-none"
                   >
                     <option value="brandNew">Brand New (1.25x)</option>
                     <option value="working">Working (1.0x)</option>
@@ -458,13 +478,13 @@ export default function CollectorDashboardPage() {
                 </div>
               </div>
 
-              <div className="p-3 bg-[#111311] border border-[#202620] flex items-center justify-between">
+              <div className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase text-[#737C73]">Calculated Benchmark</div>
-                  <div className="text-lg font-bold text-[#39FF14]">₹{estimatedVal?.toLocaleString('en-IN')}</div>
+                  <div className="text-[10px] uppercase text-[#6B7280]">Calculated Benchmark</div>
+                  <div className="text-lg font-bold text-[#2E7D32]">₹{estimatedVal?.toLocaleString('en-IN')}</div>
                 </div>
                 {isEstimating && (
-                  <span className="w-3.5 h-3.5 border-2 border-[#39FF14] border-t-transparent animate-spin" />
+                  <span className="w-3.5 h-3.5 border-2 border-[#2E7D32] border-t-transparent animate-spin" />
                 )}
               </div>
             </div>
@@ -474,21 +494,21 @@ export default function CollectorDashboardPage() {
 
       {/* CREATE LISTING MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="border border-[#39FF14]/40 bg-[#191D19] p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#202620]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="border border-[#2E7D32]/40 bg-[#EFEDE6] p-6 sm:p-8 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#FFFFFF]">
               <div>
-                <h3 className="text-base font-bold font-mono uppercase text-[#F4F6F1]">Add E-Waste Batch</h3>
-                <p className="text-xs text-[#A2AAA0]">List material for certified recycler bids</p>
+                <h3 className="text-base font-bold font-mono uppercase text-[#1F2933]">Add E-Waste Batch</h3>
+                <p className="text-xs text-[#4B5563]">List material for certified recycler bids</p>
               </div>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 text-[#A2AAA0] hover:text-[#F4F6F1]">
+              <button onClick={() => setIsModalOpen(false)} className="p-1 text-[#4B5563] hover:text-[#1F2933]">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateListing} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs text-[#A2AAA0] uppercase">Listing Title</label>
+                <label className="text-xs text-[#4B5563] uppercase">Listing Title</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -496,25 +516,26 @@ export default function CollectorDashboardPage() {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g. 15 Used Motherboards with Gold Edge Connectors"
-                    className="flex-1 px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                    className="flex-1 px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleAiClassify(newTitle)}
+                    disabled={isAiSuggesting}
                     className="btn-secondary text-[11px] py-1 px-3 shrink-0"
                     title="AI Auto-Detect Category"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#39FF14]" /> AI Suggest
+                    {isAiSuggesting ? <Spinner className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5 text-[#2E7D32]" />} AI Suggest
                   </button>
                 </div>
               </div>
 
               {aiSuggestions && (
-                <div className="p-3 bg-[#111311] border border-[#202620] text-xs space-y-1">
-                  <div className="font-semibold text-[#39FF14] flex items-center gap-1">
+                <div className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] text-xs space-y-1">
+                  <div className="font-semibold text-[#2E7D32] flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5" /> AI Detected: {aiSuggestions.categoryName} ({Math.round(aiSuggestions.confidence * 100)}% match)
                   </div>
-                  <div className="text-[10px] text-[#A2AAA0]">
+                  <div className="text-[10px] text-[#4B5563]">
                     Hazard advisory: {aiSuggestions.safetyAdvisory}
                   </div>
                 </div>
@@ -522,7 +543,7 @@ export default function CollectorDashboardPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs text-[#A2AAA0] uppercase">Category</label>
+                  <label className="text-xs text-[#4B5563] uppercase">Category</label>
                   <select
                     value={selectedCat}
                     onChange={(e) => {
@@ -530,7 +551,7 @@ export default function CollectorDashboardPage() {
                       const match = materials.find((m) => m.categoryId === e.target.value);
                       if (match) setSelectedMatId(match._id);
                     }}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -541,11 +562,11 @@ export default function CollectorDashboardPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs text-[#A2AAA0] uppercase">Material Specification</label>
+                  <label className="text-xs text-[#4B5563] uppercase">Material Specification</label>
                   <select
                     value={selectedMatId}
                     onChange={(e) => setSelectedMatId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                   >
                     {materials
                       .filter((m) => m.categoryId === selectedCat)
@@ -560,7 +581,7 @@ export default function CollectorDashboardPage() {
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="space-y-1">
-                  <label className="text-xs text-[#A2AAA0] uppercase">Weight (kg)</label>
+                  <label className="text-xs text-[#4B5563] uppercase">Weight (kg)</label>
                   <input
                     type="number"
                     min="0.1"
@@ -568,26 +589,26 @@ export default function CollectorDashboardPage() {
                     required
                     value={newWeight}
                     onChange={(e) => setNewWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-[#A2AAA0] uppercase">Quantity</label>
+                  <label className="text-xs text-[#4B5563] uppercase">Quantity</label>
                   <input
                     type="number"
                     min="1"
                     required
                     value={newQuantity}
                     onChange={(e) => setNewQuantity(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-[#A2AAA0] uppercase">Condition</label>
+                  <label className="text-xs text-[#4B5563] uppercase">Condition</label>
                   <select
                     value={newCondition}
                     onChange={(e) => setNewCondition(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs capitalize focus:border-[#39FF14] focus:outline-none"
+                    className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs capitalize focus:border-[#2E7D32] focus:outline-none"
                   >
                     <option value="brandNew">Brand New</option>
                     <option value="working">Working</option>
@@ -599,23 +620,23 @@ export default function CollectorDashboardPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-[#A2AAA0] uppercase">Description & Condition Notes</label>
+                <label className="text-xs text-[#4B5563] uppercase">Description & Condition Notes</label>
                 <textarea
                   rows={2}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Detail condition, serial numbers, and storage condition..."
-                  className="w-full px-3 py-2 bg-[#111311] border border-[#202620] text-[#F4F6F1] text-xs focus:border-[#39FF14] focus:outline-none"
+                  className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#FFFFFF] text-[#1F2933] text-xs focus:border-[#2E7D32] focus:outline-none"
                 />
               </div>
 
               {/* Instant Valuation Preview */}
-              <div className="p-3 bg-[#111311] border border-[#202620] flex items-center justify-between">
+              <div className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase text-[#737C73]">Benchmark Spot Value</div>
-                  <div className="text-lg font-bold text-[#39FF14]">₹{estimatedVal?.toLocaleString('en-IN')}</div>
+                  <div className="text-[10px] uppercase text-[#6B7280]">Benchmark Spot Value</div>
+                  <div className="text-lg font-bold text-[#2E7D32]">₹{estimatedVal?.toLocaleString('en-IN')}</div>
                 </div>
-                <span className="text-[10px] text-[#737C73]">Formula: Units × Benchmark × Modifiers</span>
+                <span className="text-[10px] text-[#6B7280]">Formula: Units × Benchmark × Modifiers</span>
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -631,6 +652,7 @@ export default function CollectorDashboardPage() {
                   disabled={isSubmittingListing}
                   className="btn-primary text-xs"
                 >
+                  {isSubmittingListing && <Spinner />}
                   {isSubmittingListing ? 'Publishing...' : 'Publish Listing'}
                 </button>
               </div>

@@ -4,7 +4,7 @@ const http = require('http');
 
 // Ensure ports are clear before starting
 try {
-  execSync('fuser -k 3000/tcp 4000/tcp 5000/tcp 6000/tcp 7000/tcp 2>/dev/null || true');
+  execSync('fuser -k 3000/tcp 4000/tcp 5000/tcp 6000/tcp 7000/tcp 8000/tcp 2>/dev/null || true');
 } catch (e) {}
 
 const rootDir = path.resolve(__dirname, '..');
@@ -41,6 +41,14 @@ const services = [
     command: 'node',
     args: ['server.js'],
     color: '\x1b[35m', // Magenta
+  },
+  {
+    name: 'MAPS',
+    port: 8000,
+    cwd: path.join(rootDir, 'backend/maps'),
+    command: 'node',
+    args: ['server.js'],
+    color: '\x1b[31m', // Red
   },
   {
     name: 'GATEWAY',
@@ -116,6 +124,7 @@ function verifyReadiness() {
         console.log(`  ${bold}Auth Service:${resetColor}      http://localhost:3000`);
         console.log(`  ${bold}Catalog Service:${resetColor}   http://localhost:6000`);
         console.log(`  ${bold}Marketplace:${resetColor}       http://localhost:7000`);
+        console.log(`  ${bold}Maps Service:${resetColor}      http://localhost:8000`);
         console.log(`  ${bold}AI Service:${resetColor}        http://localhost:5000\n`);
       } catch (e) {}
     });

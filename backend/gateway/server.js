@@ -6,6 +6,7 @@ const server = app.listen(config.PORT, () => {
   console.log(`- Auth Service Target: ${config.AUTH_SERVICE_URL}`);
   console.log(`- Catalog Service Target: ${config.CATALOG_SERVICE_URL}`);
   console.log(`- Marketplace Service Target: ${config.MARKETPLACE_SERVICE_URL}`);
+  console.log(`- Maps Service Target: ${config.MAPS_SERVICE_URL}`);
   console.log(`- AI Service Target: ${config.AI_SERVICE_URL}`);
 });
 

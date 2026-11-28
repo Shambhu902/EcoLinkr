@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+const LocationMap = dynamic(() => import('@/components/LocationMap'), { ssr: false });
 import { useAuth } from '@/context/AuthContext';
 import { authApi } from '@/lib/api';
 import {
@@ -9,10 +11,10 @@ import {
   Building2,
   ShieldCheck,
   Clock,
-  AlertTriangle,
   Save,
-  CheckCircle2,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { PageLoader, Spinner } from '@/components/ui/Spinner';
 
 export default function ProfilePage() {
   const { user, isAuthenticated, isLoading, refreshUser } = useAuth();
@@ -24,6 +26,7 @@ export default function ProfilePage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [pincode, setPincode] = useState('');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [upiId, setUpiId] = useState('');
   const [preferredPaymentMethod, setPreferredPaymentMethod] = useState('UPI');
 
@@ -34,9 +37,6 @@ export default function ProfilePage() {
   const [serviceRadiusKm, setServiceRadiusKm] = useState(25);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
-    null
-  );
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -51,6 +51,8 @@ export default function ProfilePage() {
       setCity(user.address?.city || '');
       setState(user.address?.state || '');
       setPincode(user.address?.pincode || '');
+      const c = user.address?.coordinates;
+      setCoords(c && typeof c.lat === 'number' && typeof c.lng === 'number' ? { lat: c.lat, lng: c.lng } : null);
       setUpiId(user.paymentDetails?.upiId || '');
       setPreferredPaymentMethod(user.preferredPaymentMethod || 'UPI');
 
@@ -64,13 +66,12 @@ export default function ProfilePage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setFeedback(null);
 
     try {
       const updates: any = {
         name,
         phone,
-        address: { street, city, state, pincode },
+        address: { street, city, state, pincode, ...(coords ? { coordinates: coords } : {}) },
         preferredPaymentMethod,
         paymentDetails: { upiId },
       };
@@ -84,9 +85,9 @@ export default function ProfilePage() {
 
       await authApi.updateProfile(updates);
       await refreshUser();
-      setFeedback({ type: 'success', message: 'Profile updated successfully.' });
+      toast.success('Profile updated successfully.');
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to update profile.' });
+      toast.error(err.message || 'Failed to update profile. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -94,26 +95,23 @@ export default function ProfilePage() {
 
   if (isLoading || !user) {
     return (
-      <div className="w-full py-20 flex flex-col items-center justify-center space-y-3">
-        <div className="w-8 h-8 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
-        <p className="text-xs text-[#737C73] font-mono uppercase tracking-wider">Loading profile...</p>
-      </div>
+      <PageLoader label="Loading profile..." />
     );
   }
 
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Profile Header */}
-      <div className="card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]">
+      <div className="card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 bg-[#EFEDE6] border border-[#FFFFFF]">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-[#111311] border border-[#202620] flex items-center justify-center text-[#39FF14] font-bold font-mono text-xl">
+          <div className="w-14 h-14 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-center text-[#2E7D32] font-bold font-mono text-xl">
             {user.name?.charAt(0).toUpperCase()}
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl font-bold font-mono text-[#F4F6F1]">{user.name}</h1>
-            <p className="text-xs text-[#A2AAA0] font-mono">{user.email}</p>
+            <h1 className="text-xl font-bold font-mono text-[#1F2933]">{user.name}</h1>
+            <p className="text-xs text-[#4B5563] font-mono">{user.email}</p>
             <div className="flex items-center gap-2 pt-1">
-              <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] text-[10px] font-mono uppercase">
+              <span className="px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[#2E7D32] text-[10px] font-mono uppercase">
                 {user.role}
               </span>
 
@@ -121,7 +119,7 @@ export default function ProfilePage() {
                 <span
                   className={`px-2 py-0.5 text-[10px] font-mono uppercase border flex items-center gap-1 ${
                     user.verificationStatus === 'VERIFIED'
-                      ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                      ? 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                       : user.verificationStatus === 'PENDING'
                       ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
                       : 'border-red-500/40 text-red-400 bg-red-950/20'
@@ -140,37 +138,20 @@ export default function ProfilePage() {
         </div>
 
         <div className="text-right">
-          <div className="text-[10px] text-[#737C73] font-mono uppercase">Account ID</div>
-          <div className="text-xs font-mono text-[#F4F6F1] mt-0.5">{user._id}</div>
+          <div className="text-[10px] text-[#6B7280] font-mono uppercase">Account ID</div>
+          <div className="text-xs font-mono text-[#1F2933] mt-0.5">{user._id}</div>
         </div>
       </div>
 
-      {feedback && (
-        <div
-          className={`p-3.5 text-xs font-mono uppercase tracking-wider border flex items-center gap-2 ${
-            feedback.type === 'success'
-              ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
-              : 'bg-red-950/20 border-red-500/50 text-red-400'
-          }`}
-        >
-          {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-          )}
-          <span>{feedback.message}</span>
-        </div>
-      )}
-
       {/* Profile Form */}
-      <form onSubmit={handleSave} className="card p-6 sm:p-8 space-y-6 bg-[#191D19] border border-[#202620]">
+      <form onSubmit={handleSave} className="card p-6 sm:p-8 space-y-6 bg-[#EFEDE6] border border-[#FFFFFF]">
         <div className="space-y-4">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#2E7D32] font-bold">
             General Information
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Full Name</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">Full Name</label>
               <input
                 type="text"
                 required
@@ -180,7 +161,7 @@ export default function ProfilePage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Phone Number</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">Phone Number</label>
               <input
                 type="text"
                 value={phone}
@@ -192,13 +173,24 @@ export default function ProfilePage() {
         </div>
 
         {/* Location Information */}
-        <div className="space-y-4 pt-4 border-t border-[#202620]">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
+        <div className="space-y-4 pt-4 border-t border-[#FFFFFF]">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#2E7D32] font-bold">
             Operational Address
           </h2>
+          <LocationMap
+            editable
+            value={coords}
+            onChange={(pl) => {
+              setCoords({ lat: pl.lat, lng: pl.lng });
+              if (pl.address) setStreet(pl.address);
+              if (pl.city) setCity(pl.city);
+              if (pl.state) setState(pl.state);
+              if (pl.pincode) setPincode(pl.pincode);
+            }}
+          />
           <div className="space-y-3">
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Street Address</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">Street Address</label>
               <input
                 type="text"
                 value={street}
@@ -209,7 +201,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">City</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">City</label>
                 <input
                   type="text"
                   value={city}
@@ -218,7 +210,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">State</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">State</label>
                 <input
                   type="text"
                   value={state}
@@ -227,7 +219,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Pincode</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Pincode</label>
                 <input
                   type="text"
                   value={pincode}
@@ -240,13 +232,13 @@ export default function ProfilePage() {
         </div>
 
         {/* Payout Information */}
-        <div className="space-y-4 pt-4 border-t border-[#202620]">
-          <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
+        <div className="space-y-4 pt-4 border-t border-[#FFFFFF]">
+          <h2 className="text-xs uppercase font-mono tracking-wider text-[#2E7D32] font-bold">
             Financial Settlement
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Preferred Settlement Channel</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">Preferred Settlement Channel</label>
               <select
                 value={preferredPaymentMethod}
                 onChange={(e) => setPreferredPaymentMethod(e.target.value)}
@@ -258,7 +250,7 @@ export default function ProfilePage() {
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">VPA / UPI ID</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">VPA / UPI ID</label>
               <input
                 type="text"
                 value={upiId}
@@ -272,13 +264,13 @@ export default function ProfilePage() {
 
         {/* Recycler Accreditation */}
         {user.role === 'RECYCLER' && (
-          <div className="space-y-4 pt-4 border-t border-[#202620]">
-            <h2 className="text-xs uppercase font-mono tracking-wider text-[#39FF14] font-bold">
+          <div className="space-y-4 pt-4 border-t border-[#FFFFFF]">
+            <h2 className="text-xs uppercase font-mono tracking-wider text-[#2E7D32] font-bold">
               Recycling Enterprise Parameters
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Enterprise Entity Name</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Enterprise Entity Name</label>
                 <input
                   type="text"
                   value={companyName}
@@ -287,7 +279,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">CPCB Authorization #</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">CPCB Authorization #</label>
                 <input
                   type="text"
                   value={licenseNumber}
@@ -298,7 +290,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Processing Facility Address</label>
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">Processing Facility Address</label>
               <input
                 type="text"
                 value={facilityAddress}
@@ -309,14 +301,17 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <div className="pt-4 border-t border-[#202620] flex justify-end">
+        <div className="pt-4 border-t border-[#FFFFFF] flex justify-end">
           <button
             type="submit"
             disabled={isSaving}
             className="btn-primary px-6 py-2.5 text-xs font-mono uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
           >
             {isSaving ? (
-              <span className="w-4 h-4 border-2 border-[#111311] border-t-transparent animate-spin" />
+              <>
+                <Spinner />
+                Saving...
+              </>
             ) : (
               <>
                 <Save className="w-4 h-4" />

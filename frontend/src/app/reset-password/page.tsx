@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import NextLink from 'next/link';
 import { Recycle, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { toast } from '@/lib/toast';
 import { authApi } from '@/lib/api';
 
 function ResetPasswordForm() {
@@ -59,11 +60,13 @@ function ResetPasswordForm() {
     try {
       const res: any = await authApi.resetPassword({ token: token.trim(), newPassword });
       setSuccessMsg(res.message || 'Password successfully reset! Redirecting to sign in...');
+      toast.success('Password reset successfully. Please sign in.');
       setTimeout(() => {
         router.push('/login');
       }, 2000);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to reset password. The token may be expired.');
+      toast.error(err.message || 'Failed to reset password. The token may be expired.');
     } finally {
       setIsLoading(false);
     }

@@ -16,6 +16,9 @@ import {
   AlertCircle,
   Clock,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { PageLoader } from '@/components/ui/Spinner';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 
 export default function AdminVerificationsPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -45,8 +48,9 @@ export default function AdminVerificationsPage() {
     try {
       const res: any = await authApi.getPendingRecyclers();
       setPendingRecyclers(res.recyclers || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load pending verifications:', err);
+      toast.error(err.message || 'Failed to load verification requests. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -70,9 +74,9 @@ export default function AdminVerificationsPage() {
       });
       setActionRecycler(null);
       await loadPending();
-      alert(`Recycler status updated to ${actionType}!`);
+      toast.success(`Recycler marked as ${actionType}.`);
     } catch (err: any) {
-      alert(err.message || 'Verification update failed.');
+      toast.error(err.message || 'Failed to update recycler verification status.');
     } finally {
       setIsProcessing(false);
     }
@@ -83,16 +87,16 @@ export default function AdminVerificationsPage() {
       <AdminNav />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ADMIN CONSOLE</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             RECYCLER VERIFICATION QUEUE
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Audit business credentials, CPCB registration documents, and grant marketplace trading access.
           </p>
         </div>
@@ -106,14 +110,14 @@ export default function AdminVerificationsPage() {
       </div>
 
       {loading ? (
-        <div className="card p-12 text-center text-[#A2AAA0] text-xs font-mono uppercase tracking-wider bg-[#191D19] border border-[#202620]">
-          Loading verification requests...
+        <div className="card bg-[#EFEDE6] border border-[#FFFFFF]">
+          <PageLoader label="Loading verification requests..." />
         </div>
       ) : pendingRecyclers.length === 0 ? (
-        <div className="card p-12 text-center space-y-3 bg-[#191D19] border border-[#202620]">
-          <CheckCircle2 className="w-8 h-8 text-[#39FF14] mx-auto" />
-          <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">All caught up</h3>
-          <p className="text-xs text-[#737C73] max-w-sm mx-auto font-sans">
+        <div className="card p-12 text-center space-y-3 bg-[#EFEDE6] border border-[#FFFFFF]">
+          <CheckCircle2 className="w-8 h-8 text-[#2E7D32] mx-auto" />
+          <h3 className="text-sm font-bold font-mono text-[#1F2933]">All caught up</h3>
+          <p className="text-xs text-[#6B7280] max-w-sm mx-auto font-sans">
             There are currently no recycling facilities waiting for administrative verification.
           </p>
         </div>
@@ -122,31 +126,31 @@ export default function AdminVerificationsPage() {
           {pendingRecyclers.map((rec) => (
             <div
               key={rec._id}
-              className="card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]"
+              className="card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#EFEDE6] border border-[#FFFFFF]"
             >
               <div className="space-y-2 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 text-[10px] font-mono uppercase border border-yellow-500/40 text-yellow-400 bg-yellow-950/20">
                     PENDING VERIFICATION
                   </span>
-                  <span className="text-xs text-[#737C73] font-mono">
+                  <span className="text-xs text-[#6B7280] font-mono">
                     Submitted: {new Date(rec.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold font-mono text-[#F4F6F1]">{rec.companyName || rec.name}</h3>
+                <h3 className="text-base font-bold font-mono text-[#1F2933]">{rec.companyName || rec.name}</h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#A2AAA0] font-mono pt-1">
-                  <div>Contact: <span className="text-[#F4F6F1]">{rec.contactPerson || rec.name}</span> ({rec.email})</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#4B5563] font-mono pt-1">
+                  <div>Contact: <span className="text-[#1F2933]">{rec.contactPerson || rec.name}</span> ({rec.email})</div>
                   <div>Phone: {rec.phone || 'Not provided'}</div>
-                  <div>License: <span className="text-[#39FF14]">{rec.licenseNumber || rec.registrationNumber || 'Pending Document'}</span></div>
+                  <div>License: <span className="text-[#2E7D32]">{rec.licenseNumber || rec.registrationNumber || 'Pending Document'}</span></div>
                   <div>Facility: {rec.facilityAddress || rec.address?.street || 'Not provided'}</div>
                 </div>
 
                 {rec.acceptedCategories && rec.acceptedCategories.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2">
                     {rec.acceptedCategories.map((c: string) => (
-                      <span key={c} className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[10px] font-mono text-[#A2AAA0]">
+                      <span key={c} className="px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[10px] font-mono text-[#4B5563]">
                         {c}
                       </span>
                     ))}
@@ -177,24 +181,24 @@ export default function AdminVerificationsPage() {
 
       {/* Verification Modal */}
       {actionRecycler && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card p-6 w-full max-w-md space-y-4 bg-[#191D19] border border-[#202620]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card p-6 w-full max-w-md space-y-4 bg-[#EFEDE6] border border-[#FFFFFF]">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14] mb-1">AUDIT ACTION</div>
-              <h3 className="text-base font-bold font-mono text-[#F4F6F1] flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#39FF14]" />
+              <div className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32] mb-1">AUDIT ACTION</div>
+              <h3 className="text-base font-bold font-mono text-[#1F2933] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
                 {actionType === 'VERIFIED' ? 'Approve Recycler' : 'Reject Recycler'}
               </h3>
             </div>
 
-            <div className="p-3 bg-[#111311] border border-[#202620] text-xs font-mono space-y-1">
-              <div className="text-[#F4F6F1] font-bold">{actionRecycler.companyName || actionRecycler.name}</div>
-              <div className="text-[#A2AAA0]">{actionRecycler.email}</div>
+            <div className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] text-xs font-mono space-y-1">
+              <div className="text-[#1F2933] font-bold">{actionRecycler.companyName || actionRecycler.name}</div>
+              <div className="text-[#4B5563]">{actionRecycler.email}</div>
             </div>
 
             <form onSubmit={handleConfirmAction} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#4B5563]">
                   Audit Log Reason / Notes
                 </label>
                 <textarea
@@ -207,7 +211,7 @@ export default function AdminVerificationsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#202620]">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setActionRecycler(null)}
@@ -215,17 +219,18 @@ export default function AdminVerificationsPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <LoadingButton
                   type="submit"
-                  disabled={isProcessing}
-                  className={`px-4 py-2 text-xs font-mono uppercase tracking-wider border ${
+                  loading={isProcessing}
+                  loadingText="Recording..."
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-wider border disabled:opacity-60 ${
                     actionType === 'VERIFIED'
                       ? 'btn-primary'
                       : 'border-red-500 bg-red-600 text-white hover:bg-red-700'
                   }`}
                 >
-                  {isProcessing ? 'Recording...' : `Confirm ${actionType}`}
-                </button>
+                  {`Confirm ${actionType}`}
+                </LoadingButton>
               </div>
             </form>
           </div>

@@ -26,16 +26,38 @@ api.interceptors.request.use(
   }
 );
 
+const STATUS_MESSAGES: Record<number, string> = {
+  400: 'The request was invalid. Please check your input and try again.',
+  401: 'Your session has expired. Please sign in again.',
+  403: "You don't have permission to do that.",
+  404: "We couldn't find what you were looking for.",
+  409: 'This conflicts with existing data. Please refresh and try again.',
+  413: 'The data you sent is too large.',
+  422: 'Some of the information provided is invalid.',
+  429: 'Too many requests. Please wait a moment and try again.',
+  500: 'Something went wrong on our side. Please try again shortly.',
+  502: 'The service is temporarily unavailable. Please try again shortly.',
+  503: 'The service is temporarily unavailable. Please try again shortly.',
+  504: 'The server took too long to respond. Please try again.',
+};
+
+function getErrorMessage(error: AxiosError<any>): string {
+  const data = error.response?.data;
+  const serverMsg =
+    (typeof data === 'string' ? undefined : data?.message || data?.error) ||
+    (Array.isArray(data?.errors) ? data.errors.map((e: any) => e.message || e.msg || e).join(', ') : undefined);
+  if (serverMsg && typeof serverMsg === 'string') return serverMsg;
+  if (error.code === 'ECONNABORTED') return 'The request timed out. Please try again.';
+  if (!error.response) return 'Unable to reach the server. Check your connection and try again.';
+  return STATUS_MESSAGES[error.response.status] || 'An unexpected error occurred. Please try again.';
+}
+
 // Response Interceptor: Format error messages & handle 401 refresh
 api.interceptors.response.use(
   (response) => response.data,
   async (error: AxiosError<{ message?: string; error?: string }>) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-    const message =
-      error.response?.data?.message ||
-      error.response?.data?.error ||
-      error.message ||
-      'An unexpected error occurred';
+    const message = getErrorMessage(error);
 
     // If 401 unauthorized and refresh token exists, attempt rotation once
     if (error.response?.status === 401 && !originalRequest._retry && typeof window !== 'undefined') {
@@ -226,4 +248,13 @@ export const aiApi = {
   }) => api.post('/ai/risk-score', data),
   getInsights: (data?: { timeframe?: string }) =>
     api.post('/ai/insights', data || {}),
+};
+
+// ==========================================
+// 5. MAPS SERVICE API (geocoding; map tiles are served via /maps/style.json)
+// ==========================================
+export const mapsApi = {
+  geocode: (q: string, near?: { lat: number; lng: number }) =>
+    api.get('/maps/geocode', { params: { q, limit: 5, ...(near ? { lat: near.lat, lng: near.lng } : {}) } }),
+  reverse: (lat: number, lng: number) => api.get('/maps/reverse', { params: { lat, lng } }),
 };

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { AppLayout } from '@/components/AppLayout';
+import { Toaster } from '@/components/ui/Toaster';
 
 export const metadata: Metadata = {
   title: 'EcoLinkr — Industrial Circular E-Waste Platform',
@@ -16,9 +17,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#111311] text-[#F4F6F1] flex flex-col antialiased selection:bg-[#39FF14] selection:text-[#111311] w-full m-0 p-0">
+      <body className="min-h-screen bg-transparent text-[#1F2933] flex flex-col antialiased selection:bg-[#2E7D32] selection:text-white w-full m-0 p-0">
         <AuthProvider>
           <AppLayout>{children}</AppLayout>
+          <Toaster />
         </AuthProvider>
       </body>
     </html>

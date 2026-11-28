@@ -15,6 +15,8 @@ import {
   Layers,
   Save,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
 
 export default function RecyclerPricingPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -59,6 +61,7 @@ export default function RecyclerPricingPage() {
       }
     } catch (err) {
       console.error('Failed to load pricing data:', err);
+      toast.error((err as any)?.message || 'Failed to load pricing data.');
     } finally {
       setLoading(false);
     }
@@ -94,9 +97,11 @@ export default function RecyclerPricingPage() {
       });
 
       setStatusMsg({ type: 'success', text: 'Custom pricing override saved successfully!' });
+      toast.success('Custom pricing override saved successfully!');
       await loadPricingData();
     } catch (err: any) {
       setStatusMsg({ type: 'error', text: err.message || 'Failed to save pricing rule.' });
+      toast.error(err.message || 'Failed to save pricing rule.');
     } finally {
       setIsSubmitting(false);
     }
@@ -105,16 +110,16 @@ export default function RecyclerPricingPage() {
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">RECYCLER OPERATIONS</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">RECYCLER OPERATIONS</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             CUSTOM PURCHASE PRICING RULES
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Define custom rates your facility is willing to pay above baseline catalog values.
           </p>
         </div>
@@ -130,9 +135,9 @@ export default function RecyclerPricingPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Set Custom Price Form */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#39FF14]" />
+          <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-[#2E7D32]" />
               Set Custom Material Rate
             </h3>
 
@@ -140,7 +145,7 @@ export default function RecyclerPricingPage() {
               <div
                 className={`p-3 text-xs font-mono border flex items-center gap-2 ${
                   statusMsg.type === 'success'
-                    ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
+                    ? 'bg-[#EFEDE6] border-[#2E7D32]/50 text-[#2E7D32]'
                     : 'bg-red-950/20 border-red-500/50 text-red-400'
                 }`}
               >
@@ -155,7 +160,7 @@ export default function RecyclerPricingPage() {
 
             <form onSubmit={handleSaveRule} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Target Material
                 </label>
                 <select
@@ -172,7 +177,7 @@ export default function RecyclerPricingPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Your Facility Rate (₹ per unit/kg)
                 </label>
                 <input
@@ -186,7 +191,7 @@ export default function RecyclerPricingPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Rate Criteria Notes
                 </label>
                 <input
@@ -203,7 +208,7 @@ export default function RecyclerPricingPage() {
                 disabled={isSubmitting}
                 className="btn-primary w-full py-2.5 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <Save className="w-4 h-4" />
+                {isSubmitting ? <Spinner className="w-4 h-4" /> : <Save className="w-4 h-4" />}
                 {isSubmitting ? 'Saving rate...' : 'Save Custom Rate'}
               </button>
             </form>
@@ -212,16 +217,16 @@ export default function RecyclerPricingPage() {
 
         {/* Existing Custom Rates List */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#39FF14]" />
+          <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#2E7D32]" />
               Active Pricing Overrides ({activeRules.length})
             </h3>
 
             {loading ? (
-              <div className="text-center py-8 text-xs font-mono text-[#737C73] uppercase tracking-wider">Loading rates...</div>
+              <div className="text-center py-8 text-xs font-mono text-[#6B7280] uppercase tracking-wider"><Spinner className="w-5 h-5 mx-auto mb-2 text-[#2E7D32]" />Loading rates...</div>
             ) : activeRules.length === 0 ? (
-              <div className="text-center py-8 text-xs font-mono text-[#737C73]">
+              <div className="text-center py-8 text-xs font-mono text-[#6B7280]">
                 No custom pricing overrides configured yet. Standard platform catalog rates are active.
               </div>
             ) : (
@@ -231,24 +236,24 @@ export default function RecyclerPricingPage() {
                   return (
                     <div
                       key={rule._id}
-                      className="p-3.5 bg-[#111311] border border-[#202620] flex items-center justify-between gap-4 font-mono text-xs"
+                      className="p-3.5 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-between gap-4 font-mono text-xs"
                     >
                       <div className="space-y-1">
-                        <div className="text-sm font-bold text-[#F4F6F1]">
+                        <div className="text-sm font-bold text-[#1F2933]">
                           {mat?.name || rule.materialId?.name || 'Material Item'}
                         </div>
-                        <div className="text-xs text-[#737C73]">
+                        <div className="text-xs text-[#6B7280]">
                           Catalog Base: ₹{mat?.basePricePerUnit || '—'} →{' '}
-                          <span className="text-[#39FF14] font-bold">
+                          <span className="text-[#2E7D32] font-bold">
                             Your Rate: ₹{rule.customPricePerUnit}
                           </span>
                         </div>
                         {rule.notes && (
-                          <div className="text-[11px] text-[#A2AAA0] font-sans">{rule.notes}</div>
+                          <div className="text-[11px] text-[#4B5563] font-sans">{rule.notes}</div>
                         )}
                       </div>
 
-                      <span className="px-2 py-0.5 border border-[#39FF14]/40 text-[#39FF14] bg-[#202620] text-[10px] uppercase">
+                      <span className="px-2 py-0.5 border border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF] text-[10px] uppercase">
                         ACTIVE
                       </span>
                     </div>

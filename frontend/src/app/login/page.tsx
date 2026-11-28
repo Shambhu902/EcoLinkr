@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Recycle, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
 
 function LoginForm() {
   const router = useRouter();
@@ -42,6 +44,7 @@ function LoginForm() {
     try {
       // Pass identifier as email for backend compatibility
       const user = await login({ email: identifier.trim(), password });
+      toast.success(`Welcome back${user?.name ? ', ' + String(user.name).split(' ')[0] : ''}!`);
       if (redirect) {
         router.push(redirect);
       } else if (user.role === 'ADMIN') {
@@ -52,7 +55,14 @@ function LoginForm() {
         router.push('/dashboard/collector');
       }
     } catch (err: any) {
-      setError(err.message || 'Invalid email or password. Please try again.');
+      const raw: string = err?.message || '';
+      const lower = raw.toLowerCase();
+      let msg = raw || 'Invalid email or password. Please try again.';
+      if (/invalid|incorrect|credentials|wrong/.test(lower)) msg = 'Incorrect email/phone or password. Please try again.';
+      else if (/suspend|blocked|deactivat/.test(lower)) msg = 'Your account has been suspended. Please contact support.';
+      else if (/verify|verified|not active|pending/.test(lower)) msg = raw;
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -188,7 +198,7 @@ function LoginForm() {
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner className="w-4 h-4" />
                 <span>Signing in...</span>
               </>
             ) : (

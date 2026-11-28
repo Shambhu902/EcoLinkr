@@ -78,11 +78,12 @@ app.get('/health', async (_req, res) => {
     });
   };
 
-  const [authHealth, catalogHealth, marketHealth, aiHealth] = await Promise.all([
+  const [authHealth, catalogHealth, marketHealth, aiHealth, mapsHealth] = await Promise.all([
     checkService('auth', config.AUTH_SERVICE_URL),
     checkService('catalog', config.CATALOG_SERVICE_URL),
     checkService('marketplace', config.MARKETPLACE_SERVICE_URL),
     checkService('ai', config.AI_SERVICE_URL),
+    checkService('maps', config.MAPS_SERVICE_URL),
   ]);
 
   res.json({
@@ -95,6 +96,7 @@ app.get('/health', async (_req, res) => {
       catalog: catalogHealth,
       marketplace: marketHealth,
       ai: aiHealth,
+      maps: mapsHealth,
     },
   });
 });

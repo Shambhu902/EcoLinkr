@@ -16,6 +16,8 @@ import {
   ArrowLeft,
   KeyRound,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
 
 export default function SettingsPage() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -33,7 +35,6 @@ export default function SettingsPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
-  const [otpMsg, setOtpMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,12 +53,13 @@ export default function SettingsPage() {
     setPasswordMsg(null);
     try {
       await authApi.changePassword({ currentPassword, newPassword });
-      setPasswordMsg({ type: 'success', text: 'Password changed successfully.' });
+      setPasswordMsg(null);
+      toast.success('Password changed successfully.');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
-      setPasswordMsg({ type: 'error', text: err.message || 'Failed to update password.' });
+      toast.error(err.message || 'Failed to update password. Check your current password and try again.');
     } finally {
       setPasswordLoading(false);
     }
@@ -66,16 +68,12 @@ export default function SettingsPage() {
   const handleRequestOtp = async () => {
     if (!phone) return;
     setOtpLoading(true);
-    setOtpMsg(null);
     try {
       const res: any = await authApi.requestPhoneOtp({ phone });
       setOtpSent(true);
-      setOtpMsg({
-        type: 'success',
-        text: `OTP verification code dispatched to registered mobile: ${res.otp || '123456'}`,
-      });
+      toast.success(`OTP verification code dispatched to registered mobile: ${res.otp || '123456'}`);
     } catch (err: any) {
-      setOtpMsg({ type: 'error', text: err.message || 'Failed to request OTP.' });
+      toast.error(err.message || 'Failed to send OTP. Check the phone number and try again.');
     } finally {
       setOtpLoading(false);
     }
@@ -84,14 +82,13 @@ export default function SettingsPage() {
   const handleVerifyOtp = async () => {
     if (!otpCode) return;
     setOtpLoading(true);
-    setOtpMsg(null);
     try {
       await authApi.verifyPhoneOtp({ otp: otpCode });
-      setOtpMsg({ type: 'success', text: 'Phone number verified successfully!' });
+      toast.success('Phone number verified successfully.');
       setOtpSent(false);
       setOtpCode('');
     } catch (err: any) {
-      setOtpMsg({ type: 'error', text: err.message || 'Invalid or expired OTP code.' });
+      toast.error(err.message || 'Invalid or expired OTP code.');
     } finally {
       setOtpLoading(false);
     }
@@ -100,16 +97,16 @@ export default function SettingsPage() {
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ACCOUNT SECURITY</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ACCOUNT SECURITY</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             SECURITY & ACCOUNT GOVERNANCE
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Manage credentials, two-factor phone verification, and session revocations.
           </p>
         </div>
@@ -123,9 +120,9 @@ export default function SettingsPage() {
       </div>
 
       {/* Change Password Card */}
-      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
-        <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#39FF14]" />
+      <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-[#2E7D32]" />
           Change Account Password
         </h2>
 
@@ -133,7 +130,7 @@ export default function SettingsPage() {
           <div
             className={`p-3 text-xs font-mono border flex items-center gap-2 ${
               passwordMsg.type === 'success'
-                ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
+                ? 'bg-[#EFEDE6] border-[#2E7D32]/50 text-[#2E7D32]'
                 : 'bg-red-950/20 border-red-500/50 text-red-400'
             }`}
           >
@@ -148,7 +145,7 @@ export default function SettingsPage() {
 
         <form onSubmit={handlePasswordChange} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+            <label className="text-[10px] font-mono uppercase text-[#4B5563]">
               Current Password
             </label>
             <input
@@ -162,7 +159,7 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                 New Password
               </label>
               <input
@@ -176,7 +173,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+              <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                 Confirm New Password
               </label>
               <input
@@ -195,34 +192,18 @@ export default function SettingsPage() {
             disabled={passwordLoading}
             className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
           >
+            {passwordLoading && <Spinner />}
             {passwordLoading ? 'Updating password...' : 'Update Password'}
           </button>
         </form>
       </div>
 
       {/* Phone Verification Card */}
-      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
-        <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-          <Phone className="w-4 h-4 text-[#39FF14]" />
+      <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+        <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+          <Phone className="w-4 h-4 text-[#2E7D32]" />
           Phone Number Verification
         </h2>
-
-        {otpMsg && (
-          <div
-            className={`p-3 text-xs font-mono border flex items-center gap-2 ${
-              otpMsg.type === 'success'
-                ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]'
-                : 'bg-red-950/20 border-red-500/50 text-red-400'
-            }`}
-          >
-            {otpMsg.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            )}
-            <span>{otpMsg.text}</span>
-          </div>
-        )}
 
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
@@ -239,6 +220,7 @@ export default function SettingsPage() {
               disabled={otpLoading || !phone}
               className="btn-secondary px-5 py-2 text-xs font-mono uppercase tracking-wider shrink-0 disabled:opacity-50"
             >
+              {otpLoading && !otpSent && <Spinner />}
               {otpLoading ? 'Sending...' : 'Request OTP'}
             </button>
           </div>
@@ -259,7 +241,8 @@ export default function SettingsPage() {
                 disabled={otpLoading || !otpCode}
                 className="btn-primary px-5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
               >
-                Confirm OTP
+                {otpLoading && <Spinner />}
+                {otpLoading ? 'Verifying...' : 'Confirm OTP'}
               </button>
             </div>
           )}
@@ -267,12 +250,12 @@ export default function SettingsPage() {
       </div>
 
       {/* Session Management Card */}
-      <div className="card p-6 bg-[#191D19] border border-[#202620] space-y-4">
+      <div className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
         <h2 className="text-xs font-mono uppercase tracking-wider text-yellow-400 font-bold flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-yellow-400" />
           Active Sessions & Security Revocation
         </h2>
-        <p className="text-xs text-[#A2AAA0] leading-relaxed font-sans">
+        <p className="text-xs text-[#4B5563] leading-relaxed font-sans">
           Logged into EcoLinkr from this browser. Terminating active sessions will invalidate all refresh tokens across all devices.
         </p>
         <button

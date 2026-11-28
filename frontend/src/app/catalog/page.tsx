@@ -15,6 +15,8 @@ import {
   Battery,
   Box,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { PageLoader } from '@/components/ui/Spinner';
 
 export default function CatalogPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -38,6 +40,7 @@ export default function CatalogPage() {
         setMaterials(matRes.materials || []);
       } catch (err) {
         console.error('Failed to load catalog:', err);
+        toast.error((err as any)?.message || 'Failed to load the material catalog. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -59,23 +62,23 @@ export default function CatalogPage() {
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="border-b border-[#202620] pb-6">
+      <div className="border-b border-[#FFFFFF] pb-6">
         <div className="flex items-center gap-2 mb-1">
-          <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">TAXONOMY REPOSITORY</span>
+          <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">TAXONOMY REPOSITORY</span>
         </div>
-        <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+        <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
           E-WASTE CATALOG & HAZARDOUS MATERIAL DIRECTORY
         </h1>
-        <p className="text-xs text-[#A2AAA0] mt-1 font-sans max-w-3xl">
+        <p className="text-xs text-[#4B5563] mt-1 font-sans max-w-3xl">
           Comprehensive scientific classification, precious metal yields, safe handling protocols, and transparent base benchmark rates across e-waste streams.
         </p>
       </div>
 
       {/* Filter Row */}
-      <div className="card p-4 bg-[#191D19] border border-[#202620] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+      <div className="card p-4 bg-[#EFEDE6] border border-[#FFFFFF] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
         <div className="sm:col-span-6 relative">
-          <Search className="w-3.5 h-3.5 text-[#737C73] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search material, copper, lithium, gold..."
@@ -118,12 +121,9 @@ export default function CatalogPage() {
 
       {/* Materials Grid */}
       {loading ? (
-        <div className="w-full py-16 flex flex-col items-center justify-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#39FF14] border-t-transparent animate-spin"></div>
-          <p className="text-xs text-[#737C73] font-mono uppercase tracking-wider">Loading catalog taxonomy...</p>
-        </div>
+        <PageLoader label="Loading catalog taxonomy..." />
       ) : filteredMaterials.length === 0 ? (
-        <div className="card p-12 text-center text-xs font-mono text-[#737C73] bg-[#191D19] border border-[#202620]">
+        <div className="card p-12 text-center text-xs font-mono text-[#6B7280] bg-[#EFEDE6] border border-[#FFFFFF]">
           No catalog items match your search filters.
         </div>
       ) : (
@@ -132,11 +132,11 @@ export default function CatalogPage() {
             <NextLink
               key={item._id}
               href={`/catalog/${item._id}`}
-              className="card bg-[#191D19] border border-[#202620] hover:border-[#39FF14]/50 transition-colors flex flex-col justify-between group"
+              className="card bg-[#EFEDE6] border border-[#FFFFFF] hover:border-[#2E7D32]/50 transition-colors flex flex-col justify-between group"
             >
               <div className="p-5 space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[#39FF14] font-mono text-[10px] uppercase">
+                  <span className="px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[#2E7D32] font-mono text-[10px] uppercase">
                     {item.categoryName}
                   </span>
                   <span
@@ -145,7 +145,7 @@ export default function CatalogPage() {
                         ? 'border-red-500/40 text-red-400 bg-red-950/20'
                         : item.hazardClassification === 'HIGH'
                         ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
-                        : 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                        : 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                     }`}
                   >
                     {item.hazardClassification} HAZARD
@@ -153,10 +153,10 @@ export default function CatalogPage() {
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-bold font-mono text-[#F4F6F1] group-hover:text-[#39FF14] transition-colors line-clamp-1">
+                  <h3 className="text-sm font-bold font-mono text-[#1F2933] group-hover:text-[#2E7D32] transition-colors line-clamp-1">
                     {item.name}
                   </h3>
-                  <p className="text-xs text-[#A2AAA0] line-clamp-2 mt-1 leading-relaxed font-sans">
+                  <p className="text-xs text-[#4B5563] line-clamp-2 mt-1 leading-relaxed font-sans">
                     {item.description}
                   </p>
                 </div>
@@ -167,7 +167,7 @@ export default function CatalogPage() {
                     {item.hazardousSubstances.slice(0, 3).map((sub: string) => (
                       <span
                         key={sub}
-                        className="text-[10px] px-2 py-0.5 bg-[#111311] text-[#737C73] border border-[#202620] font-mono"
+                        className="text-[10px] px-2 py-0.5 bg-[#F7F5F0] text-[#6B7280] border border-[#FFFFFF] font-mono"
                       >
                         {sub}
                       </span>
@@ -176,14 +176,14 @@ export default function CatalogPage() {
                 )}
               </div>
 
-              <div className="px-5 py-3.5 bg-[#111311] border-t border-[#202620] flex items-center justify-between">
+              <div className="px-5 py-3.5 bg-[#F7F5F0] border-t border-[#FFFFFF] flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase font-mono text-[#737C73]">Benchmark Rate</div>
-                  <div className="text-base font-bold font-mono text-[#39FF14]">
+                  <div className="text-[10px] uppercase font-mono text-[#6B7280]">Benchmark Rate</div>
+                  <div className="text-base font-bold font-mono text-[#2E7D32]">
                     ₹{item.basePricePerUnit} / {item.unit}
                   </div>
                 </div>
-                <span className="btn-secondary px-3 py-1 text-xs font-mono uppercase tracking-wider flex items-center gap-1 group-hover:bg-[#39FF14] group-hover:text-[#111311] group-hover:font-bold transition-all">
+                <span className="btn-secondary px-3 py-1 text-xs font-mono uppercase tracking-wider flex items-center gap-1 group-hover:bg-[#2E7D32] group-hover:text-[#1F2933] group-hover:font-bold transition-all">
                   Specs
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>

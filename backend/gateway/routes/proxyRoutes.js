@@ -82,4 +82,12 @@ router.use(
   })
 );
 
+// 5. Maps Service Routes (geocoding + map style/tile proxy)
+router.use(
+  '/maps',
+  createServiceProxy(config.MAPS_SERVICE_URL, {
+    '^/api/maps': '',
+  })
+);
+
 module.exports = router;
