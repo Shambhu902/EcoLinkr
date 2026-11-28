@@ -1,10 +1,9 @@
 import express from 'express';
-import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
-app.use(cors());
+// No CORS here: this service is internal and only reachable through the API gateway.
 app.use(express.json());
 // Express 5 leaves req.body undefined when no body is sent; normalise so handlers can destructure safely
 app.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {

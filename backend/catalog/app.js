@@ -1,10 +1,9 @@
 const express = require('express');
-const cors = require('cors');
 const catalogRoutes = require('./routes/catalogRoutes');
 
 const app = express();
 
-app.use(cors());
+// No CORS here: this service is internal and only reachable through the API gateway.
 app.use(express.json());
 // Express 5 leaves req.body undefined when no body is sent; normalise so handlers can destructure safely
 app.use((req, _res, next) => {

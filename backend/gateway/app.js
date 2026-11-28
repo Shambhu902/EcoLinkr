@@ -3,6 +3,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const http = require('http');
 const config = require('./config/env');
+const corsOptions = require('./config/cors');
 const requestIdMiddleware = require('./middleware/requestId');
 const gatewayAuthMiddleware = require('./middleware/authMiddleware');
 const rateLimiter = require('./middleware/rateLimiter');
@@ -10,19 +11,19 @@ const proxyRoutes = require('./routes/proxyRoutes');
 
 const app = express();
 
-// 1. CORS
-app.use(
-  cors({
-    origin: config.CORS_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-    allowedHeaders: [
-      'Content-Type',
-      'Authorization',
-      'x-request-id',
-    ],
-    credentials: true,
-  })
-);
+// 1. CORS (allowlist driven by CORS_ORIGIN; see config/cors.js)
+if (config.TRUST_PROXY) {
+  app.set('trust proxy', /^\d+$/.test(config.TRUST_PROXY) ? Number(config.TRUST_PROXY) : config.TRUST_PROXY);
+}
+app.use(cors(corsOptions));
+// Allowed preflights are answered (204) by cors() above. Any preflight that reaches this point came from a
+// disallowed origin: reject it here instead of forwarding OPTIONS to an upstream service.
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS' && req.headers.origin && req.headers['access-control-request-method']) {
+    return res.status(403).json({ success: false, message: 'Origin not allowed by CORS policy.' });
+  }
+  next();
+});
 
 // 2. Request Identification & Tracing
 app.use(requestIdMiddleware);

@@ -102,6 +102,22 @@ Open **[http://localhost:3001](http://localhost:3001)** in your browser.
 
 ---
 
+## Production Configuration (CORS & secrets)
+
+Only the **API Gateway** is meant to be reachable from browsers; the other services must stay on a private network
+(they send no CORS headers). Configure the gateway (`backend/gateway/.env`):
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV=production` | Enables fail-fast config checks |
+| `CORS_ORIGIN` | Comma-separated browser origin allowlist, e.g. `https://app.ecolinkr.in,https://*.preview.ecolinkr.in`. Required in production; `*` is rejected |
+| `JWT_SECRET` | Strong unique value (>= 32 chars), identical in the gateway and auth service. Required in production |
+| `TRUST_PROXY` | Number of reverse-proxy hops (e.g. `1`) so rate limiting uses real client IPs |
+
+In development, leave `CORS_ORIGIN` empty to allow any `http://localhost` / `http://127.0.0.1` port.
+Set the frontend's `NEXT_PUBLIC_API_URL` to the public gateway URL (`https://api.example.com/api`) at build time.
+Disallowed origins receive no `Access-Control-Allow-Origin` header (preflights get `403`) and are logged once as `[Gateway CORS] Blocked origin`.
+
 ## Key Backend APIs
 
 ### Auth Service (`/api/auth`)

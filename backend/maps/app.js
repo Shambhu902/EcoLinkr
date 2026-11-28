@@ -1,10 +1,9 @@
 const express = require('express');
-const cors = require('cors');
 const config = require('./config/env');
 const mapsRoutes = require('./routes/mapsRoutes');
 
 const app = express();
-app.use(cors());
+// No CORS here: this service is internal and only reachable through the API gateway.
 
 app.get('/health', (_req, res) => {
   res.json({
