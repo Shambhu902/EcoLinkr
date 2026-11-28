@@ -79,6 +79,7 @@ class CatalogService {
     if (query.hazard) filter.hazardClassification = query.hazard.toUpperCase();
     if (query.unit) filter.unit = query.unit.toUpperCase();
     if (query.search) {
+      query = { ...query, search: String(query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') };
       filter.$or = [
         { name: { $regex: query.search, $options: 'i' } },
         { description: { $regex: query.search, $options: 'i' } },

@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from '@/lib/toast';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
@@ -17,7 +18,6 @@ export interface User {
   preferredLanguage?: string;
   accountStatus?: string;
   isEmailVerified?: boolean;
-  isPhoneVerified?: boolean;
   address?: {
     street?: string;
     city?: string;
@@ -86,8 +86,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               localStorage.setItem('ecolinkr_user', JSON.stringify(res.user));
             }
           })
-          .catch(() => {
-            // Token expired or invalid
+          .catch((err: any) => {
+            const msg = String(err?.message || '').toLowerCase();
+            if (/unable to reach|timed out/.test(msg)) {
+              toast.warning('Could not refresh your profile. Check your connection.');
+            } else if (/expired|invalid|unauthor|token|session/.test(msg)) {
+              localStorage.removeItem('ecolinkr_token');
+              localStorage.removeItem('ecolinkr_refresh_token');
+              localStorage.removeItem('ecolinkr_user');
+              setToken(null);
+              setUser(null);
+              toast.info('Your session has expired. Please sign in again.');
+            }
           })
           .finally(() => {
             setIsLoading(false);
@@ -150,6 +160,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       authApi.logout({ refreshToken: refreshToken || undefined }).catch(() => {});
     } catch (e) {}
+    toast.info('You have been signed out.');
     router.push('/login');
   };
 

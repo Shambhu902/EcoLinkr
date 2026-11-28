@@ -19,11 +19,11 @@ class MaterialRepository {
   }
 
   async updateById(id, updates) {
-    return Material.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
+    return Material.findByIdAndUpdate(id, { $set: updates }, { returnDocument: 'after', runValidators: true });
   }
 
   async deactivate(id) {
-    return Material.findByIdAndUpdate(id, { $set: { isActive: false } }, { new: true });
+    return Material.findByIdAndUpdate(id, { $set: { isActive: false } }, { returnDocument: 'after' });
   }
 
   async count(filter = {}) {

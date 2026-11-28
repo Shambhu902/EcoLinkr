@@ -8,10 +8,6 @@ export function generateRandomToken(bytes = 20): string {
   return crypto.randomBytes(bytes).toString('hex');
 }
 
-export function generateSixDigitOtp(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
-
 export function validatePasswordStrength(password: string): { isValid: boolean; message?: string } {
   if (!password || password.length < 8) {
     return { isValid: false, message: 'Password must be at least 8 characters long.' };

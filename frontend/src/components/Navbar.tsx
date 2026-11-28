@@ -38,19 +38,19 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#111311]/95 border-b border-[#202620] backdrop-blur-md w-full">
+    <nav className="sticky top-0 z-50 bg-[#F7F5F0]/95 border-b border-[#FFFFFF] backdrop-blur-md w-full">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo - Sharp Rectangular Industrial Styling */}
           <NextLink href="/" className="flex items-center space-x-3 group">
-            <div className="w-9 h-9 bg-[#39FF14] flex items-center justify-center transition-transform group-hover:scale-105 border border-[#39FF14]">
-              <Recycle className="w-5 h-5 text-[#111311]" />
+            <div className="w-9 h-9 bg-[#2E7D32] flex items-center justify-center transition-transform group-hover:scale-105 border border-[#2E7D32]">
+              <Recycle className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight text-[#F4F6F1] flex items-center gap-1 font-mono">
-                ECO<span className="text-[#39FF14]">LINKR</span>
+              <span className="text-lg font-black tracking-tight text-[#1F2933] flex items-center gap-1 font-mono">
+                ECO<span className="text-[#2E7D32]">LINKR</span>
               </span>
-              <span className="text-[9px] tracking-widest text-[#737C73] uppercase font-mono">
+              <span className="text-[9px] tracking-widest text-[#6B7280] uppercase font-mono">
                 CIRCULAR RECOVERY
               </span>
             </div>
@@ -67,8 +67,8 @@ export const Navbar: React.FC = () => {
                   href={link.href}
                   className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-colors border ${
                     isActive
-                      ? 'bg-[#202620] text-[#39FF14] border-[#39FF14]/40'
-                      : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-transparent'
+                      ? 'bg-[#FFFFFF] text-[#2E7D32] border-[#2E7D32]/40'
+                      : 'text-[#4B5563] hover:text-[#1F2933] hover:bg-[#EFEDE6] border-transparent'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -82,8 +82,8 @@ export const Navbar: React.FC = () => {
                 href={getDashboardLink()}
                 className={`flex items-center space-x-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-colors border ${
                   pathname?.startsWith('/dashboard')
-                    ? 'bg-[#202620] text-[#39FF14] border-[#39FF14]'
-                    : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#191D19] border-transparent'
+                    ? 'bg-[#FFFFFF] text-[#2E7D32] border-[#2E7D32]'
+                    : 'text-[#4B5563] hover:text-[#1F2933] hover:bg-[#EFEDE6] border-transparent'
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -98,16 +98,16 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <NextLink
                   href="/profile"
-                  className="flex items-center space-x-3 bg-[#191D19] border border-[#202620] hover:border-[#39FF14]/50 px-3 py-1.5 transition-all"
+                  className="flex items-center space-x-3 bg-[#EFEDE6] border border-[#FFFFFF] hover:border-[#2E7D32]/50 px-3 py-1.5 transition-all"
                 >
-                  <div className="w-7 h-7 bg-[#202620] border border-[#292F29] flex items-center justify-center text-[#39FF14] font-mono font-bold text-xs">
+                  <div className="w-7 h-7 bg-[#FFFFFF] border border-[#E8E5DD] flex items-center justify-center text-[#2E7D32] font-mono font-bold text-xs">
                     {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-xs font-medium text-[#F4F6F1] max-w-[120px] truncate">
+                    <span className="text-xs font-medium text-[#1F2933] max-w-[120px] truncate">
                       {user.name}
                     </span>
-                    <span className="text-[9px] text-[#39FF14] font-mono uppercase tracking-wider">
+                    <span className="text-[9px] text-[#2E7D32] font-mono uppercase tracking-wider">
                       {user.role}
                     </span>
                   </div>
@@ -116,7 +116,8 @@ export const Navbar: React.FC = () => {
                 <button
                   onClick={logout}
                   title="Sign Out"
-                  className="p-2 bg-[#191D19] border border-[#202620] hover:border-red-500/50 text-[#A2AAA0] hover:text-red-400 transition-colors"
+                  aria-label="Sign out"
+                  className="p-2 bg-[#EFEDE6] border border-[#FFFFFF] hover:border-red-500/50 text-[#4B5563] hover:text-red-400 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -125,13 +126,13 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <NextLink
                   href="/login"
-                  className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#A2AAA0] hover:text-[#F4F6F1] transition-colors border border-transparent hover:border-[#292F29]"
+                  className="px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#4B5563] hover:text-[#1F2933] transition-colors border border-transparent hover:border-[#E8E5DD]"
                 >
                   Sign In
                 </NextLink>
                 <NextLink
                   href="/register"
-                  className="px-4 py-2 bg-[#39FF14] text-[#111311] text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#A3FF12] transition-colors border border-[#39FF14]"
+                  className="px-4 py-2 bg-[#2E7D32] text-white text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#1B5E20] transition-colors border border-[#2E7D32]"
                 >
                   Get Started
                 </NextLink>
@@ -143,7 +144,7 @@ export const Navbar: React.FC = () => {
           <div className="flex md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 bg-[#191D19] border border-[#202620] text-[#A2AAA0] hover:text-[#F4F6F1]"
+              className="p-2 bg-[#EFEDE6] border border-[#FFFFFF] text-[#4B5563] hover:text-[#1F2933]"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -153,13 +154,13 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#191D19] border-t border-[#202620] px-4 pt-3 pb-6 space-y-2">
+        <div className="md:hidden bg-[#EFEDE6] border-t border-[#FFFFFF] px-4 pt-3 pb-6 space-y-2">
           {navLinks.map((link) => (
             <NextLink
               key={link.name}
               href={link.href}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#202620] border-l-2 border-transparent hover:border-[#39FF14]"
+              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#4B5563] hover:text-[#1F2933] hover:bg-[#FFFFFF] border-l-2 border-transparent hover:border-[#2E7D32]"
             >
               {link.name}
             </NextLink>
@@ -169,19 +170,19 @@ export const Navbar: React.FC = () => {
             <NextLink
               href={getDashboardLink()}
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#39FF14] bg-[#202620] border-l-2 border-[#39FF14]"
+              className="block px-3 py-2.5 text-xs font-mono uppercase tracking-wider text-[#2E7D32] bg-[#FFFFFF] border-l-2 border-[#2E7D32]"
             >
               Dashboard ({user?.role})
             </NextLink>
           )}
 
-          <div className="pt-3 border-t border-[#202620] flex flex-col gap-2">
+          <div className="pt-3 border-t border-[#FFFFFF] flex flex-col gap-2">
             {isAuthenticated ? (
               <>
                 <NextLink
                   href="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 text-xs font-mono text-[#F4F6F1] bg-[#202620]"
+                  className="block px-3 py-2 text-xs font-mono text-[#1F2933] bg-[#FFFFFF]"
                 >
                   Profile ({user?.name})
                 </NextLink>
@@ -190,7 +191,7 @@ export const Navbar: React.FC = () => {
                     setMobileMenuOpen(false);
                     logout();
                   }}
-                  className="w-full text-left px-3 py-2 text-xs font-mono text-red-400 bg-[#202620]"
+                  className="w-full text-left px-3 py-2 text-xs font-mono text-red-400 bg-[#FFFFFF]"
                 >
                   Log Out
                 </button>
@@ -200,14 +201,14 @@ export const Navbar: React.FC = () => {
                 <NextLink
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#F4F6F1] bg-[#202620] border border-[#292F29]"
+                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#1F2933] bg-[#FFFFFF] border border-[#E8E5DD]"
                 >
                   Sign In
                 </NextLink>
                 <NextLink
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider text-[#111311] bg-[#39FF14] border border-[#39FF14]"
+                  className="block text-center px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider text-white bg-[#2E7D32] border border-[#2E7D32]"
                 >
                   Get Started
                 </NextLink>

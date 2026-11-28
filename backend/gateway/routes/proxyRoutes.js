@@ -28,8 +28,9 @@ function createServiceProxy(target, pathRewrite) {
           proxyReq.setHeader('x-user-name', req.headers['x-user-name']);
         }
 
-        // Restream body if parsed by express.json()
-        if (req.body && Object.keys(req.body).length > 0) {
+        // Restream body if it was consumed by express.json()/urlencoded (even when empty,
+        // otherwise the upstream request would wait forever for a body that never arrives)
+        if (req.body !== undefined) {
           const bodyData = JSON.stringify(req.body);
           proxyReq.setHeader('Content-Type', 'application/json');
           proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData));
@@ -79,6 +80,14 @@ router.use(
   '/ai',
   createServiceProxy(config.AI_SERVICE_URL, {
     '^/api/ai': '',
+  })
+);
+
+// 5. Maps Service Routes (geocoding + map style/tile proxy)
+router.use(
+  '/maps',
+  createServiceProxy(config.MAPS_SERVICE_URL, {
+    '^/api/maps': '',
   })
 );
 

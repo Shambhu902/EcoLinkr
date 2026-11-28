@@ -1,4 +1,5 @@
 const paymentService = require('../services/paymentService');
+const { scopedQuery } = require('../middleware/auth');
 
 class PaymentController {
   getProviderStatus(_req, res) {
@@ -8,7 +9,7 @@ class PaymentController {
 
   async getPayments(req, res) {
     try {
-      const payments = await paymentService.getPayments(req.query);
+      const payments = await paymentService.getPayments(scopedQuery(req));
       res.json({ success: true, count: payments.length, payments });
     } catch (error) {
       res.status(500).json({ success: false, message: error.message });

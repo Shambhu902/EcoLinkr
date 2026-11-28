@@ -3,14 +3,12 @@ dotenv.config();
 
 const app = require('./app');
 const { connectDB, disconnectDB } = require('./config/db');
-const { seedCatalog } = require('./seed');
 
 const PORT = Number(process.env.PORT || 6000);
 
 async function startServer() {
   try {
     await connectDB();
-    await seedCatalog();
 
     const server = app.listen(PORT, () => {
       console.log(`[Catalog] Service is running on port ${PORT}`);

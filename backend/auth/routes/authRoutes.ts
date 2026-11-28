@@ -5,6 +5,15 @@ import { authenticate, authorize } from '../middleware/auth.js';
 
 const router = Router();
 
+// Reject malformed ids with 400 instead of a mongoose CastError (500)
+router.param('id', (_req, res, next, value) => {
+  if (!/^[0-9a-fA-F]{24}$/.test(String(value))) {
+    res.status(400).json({ success: false, message: 'Invalid id.' });
+    return;
+  }
+  next();
+});
+
 // Authentication Endpoints
 router.post('/register', (req, res) => authController.register(req, res));
 router.post('/register-admin', (req, res) => authController.registerAdmin(req, res));
@@ -19,8 +28,6 @@ router.post('/change-password', authenticate, (req, res) => authController.chang
 
 // Email & Phone Verification
 router.post('/verify-email', (req, res) => authController.verifyEmail(req, res));
-router.post('/request-phone-otp', authenticate, (req, res) => authController.requestPhoneOtp(req, res));
-router.post('/verify-phone', authenticate, (req, res) => authController.verifyPhoneOtp(req, res));
 
 // User Profile
 router.get('/profile', authenticate, (req, res) => userController.getProfile(req, res));

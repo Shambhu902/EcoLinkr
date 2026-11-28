@@ -42,15 +42,15 @@ export default function HowItWorksPage() {
   return (
     <div className="w-full space-y-12 pb-12">
       {/* Hero Section */}
-      <section className="border-b border-[#202620] pb-8 pt-4">
+      <section className="border-b border-[#FFFFFF] pb-8 pt-4">
         <div className="flex items-center gap-2 mb-2">
-          <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">OPERATIONAL WORKFLOW</span>
+          <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">OPERATIONAL WORKFLOW</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+        <h1 className="text-3xl sm:text-5xl font-mono font-bold tracking-tight text-[#1F2933]">
           HOW ECOLINKR OPERATES
         </h1>
-        <p className="text-sm text-[#A2AAA0] mt-2 font-sans max-w-3xl leading-relaxed">
+        <p className="text-sm text-[#4B5563] mt-2 font-sans max-w-3xl leading-relaxed">
           From material identification to cryptographic handover and digital payout, experience a fully transparent, audited circular e-waste journey.
         </p>
       </section>
@@ -62,22 +62,22 @@ export default function HowItWorksPage() {
           return (
             <div
               key={step.num}
-              className="card p-6 bg-[#191D19] border border-[#202620] flex flex-col md:flex-row items-start md:items-center gap-6"
+              className="card p-6 bg-[#EFEDE6] border border-[#FFFFFF] flex flex-col md:flex-row items-start md:items-center gap-6"
             >
-              <div className="w-14 h-14 bg-[#111311] border border-[#202620] flex items-center justify-center font-mono text-xl font-bold text-[#39FF14] shrink-0">
+              <div className="w-14 h-14 bg-[#F7F5F0] border border-[#FFFFFF] flex items-center justify-center font-mono text-xl font-bold text-[#2E7D32] shrink-0">
                 {step.num}
               </div>
 
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 text-[#39FF14]" />
-                  <h3 className="text-base font-bold font-mono text-[#F4F6F1]">{step.title}</h3>
+                  <Icon className="w-4 h-4 text-[#2E7D32]" />
+                  <h3 className="text-base font-bold font-mono text-[#1F2933]">{step.title}</h3>
                 </div>
-                <p className="text-xs text-[#A2AAA0] leading-relaxed max-w-4xl font-sans">{step.desc}</p>
+                <p className="text-xs text-[#4B5563] leading-relaxed max-w-4xl font-sans">{step.desc}</p>
               </div>
 
               <div className="shrink-0 pt-2 md:pt-0">
-                <span className="px-2.5 py-1 bg-[#111311] border border-[#202620] text-[10px] font-mono text-[#737C73] uppercase">
+                <span className="px-2.5 py-1 bg-[#F7F5F0] border border-[#FFFFFF] text-[10px] font-mono text-[#6B7280] uppercase">
                   Step {idx + 1} of 5
                 </span>
               </div>
@@ -87,11 +87,11 @@ export default function HowItWorksPage() {
       </section>
 
       {/* Call to Action */}
-      <section className="card p-8 sm:p-12 bg-[#191D19] border border-[#202620] text-center space-y-5">
-        <h2 className="text-2xl font-bold font-mono text-[#F4F6F1]">
+      <section className="card p-8 sm:p-12 bg-[#EFEDE6] border border-[#FFFFFF] text-center space-y-5">
+        <h2 className="text-2xl font-bold font-mono text-[#1F2933]">
           COMMENCE TRADING WITH ZERO INFORMAL LEAKAGE
         </h2>
-        <p className="text-xs text-[#A2AAA0] max-w-xl mx-auto font-sans">
+        <p className="text-xs text-[#4B5563] max-w-xl mx-auto font-sans">
           Join authorized recycling entities and certified collectors on India&apos;s leading e-waste custody platform.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

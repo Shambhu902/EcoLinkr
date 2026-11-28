@@ -16,6 +16,8 @@ import {
   Edit2,
   DollarSign,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { Spinner } from '@/components/ui/Spinner';
 
 export default function RecyclerOffersPage() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -23,6 +25,7 @@ export default function RecyclerOffersPage() {
 
   const [offers, setOffers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
 
   // Edit Offer Modal
   const [editingOffer, setEditingOffer] = useState<any | null>(null);
@@ -48,6 +51,7 @@ export default function RecyclerOffersPage() {
       setOffers(res.offers || []);
     } catch (err) {
       console.error('Failed to load submitted bids:', err);
+      toast.error((err as any)?.message || 'Failed to load submitted offers.');
     } finally {
       setLoading(false);
     }
@@ -55,11 +59,15 @@ export default function RecyclerOffersPage() {
 
   const handleWithdrawOffer = async (offerId: string) => {
     if (!confirm('Are you sure you want to withdraw this purchase proposal?')) return;
+    setWithdrawingId(offerId);
     try {
       await marketplaceApi.withdrawOffer(offerId);
+      toast.success('Offer withdrawn successfully.');
       await loadOffers();
     } catch (err: any) {
-      alert(err.message || 'Failed to withdraw offer');
+      toast.error(err.message || 'Failed to withdraw offer');
+    } finally {
+      setWithdrawingId(null);
     }
   };
 
@@ -81,9 +89,10 @@ export default function RecyclerOffersPage() {
         message: newMessage,
       });
       setEditingOffer(null);
+      toast.success('Offer updated successfully.');
       await loadOffers();
     } catch (err: any) {
-      alert(err.message || 'Failed to update offer');
+      toast.error(err.message || 'Failed to update offer');
     } finally {
       setIsUpdating(false);
     }
@@ -92,16 +101,16 @@ export default function RecyclerOffersPage() {
   return (
     <div className="w-full space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">RECYCLER OPERATIONS</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">RECYCLER OPERATIONS</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             SUBMITTED PURCHASE OFFERS
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Track status of purchase bids submitted on collector e-waste listings.
           </p>
         </div>
@@ -123,14 +132,15 @@ export default function RecyclerOffersPage() {
       </div>
 
       {loading ? (
-        <div className="card p-12 text-center text-[#737C73] text-xs font-mono uppercase tracking-wider bg-[#191D19] border border-[#202620]">
+        <div className="card p-12 text-center text-[#6B7280] text-xs font-mono uppercase tracking-wider bg-[#EFEDE6] border border-[#FFFFFF]">
+          <Spinner className="w-5 h-5 mx-auto mb-2 text-[#2E7D32]" />
           Loading submitted offers...
         </div>
       ) : offers.length === 0 ? (
-        <div className="card p-12 text-center space-y-3 bg-[#191D19] border border-[#202620]">
-          <Send className="w-8 h-8 text-[#737C73] mx-auto opacity-50" />
-          <h3 className="text-sm font-bold font-mono text-[#F4F6F1]">No offers received</h3>
-          <p className="text-xs text-[#737C73] max-w-sm mx-auto font-sans">
+        <div className="card p-12 text-center space-y-3 bg-[#EFEDE6] border border-[#FFFFFF]">
+          <Send className="w-8 h-8 text-[#6B7280] mx-auto opacity-50" />
+          <h3 className="text-sm font-bold font-mono text-[#1F2933]">No offers received</h3>
+          <p className="text-xs text-[#6B7280] max-w-sm mx-auto font-sans">
             You haven&apos;t placed any bids on marketplace listings. Discover available e-waste lots to place competitive purchase offers.
           </p>
           <NextLink
@@ -145,32 +155,32 @@ export default function RecyclerOffersPage() {
           {offers.map((offer) => (
             <div
               key={offer._id}
-              className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#191D19] border border-[#202620]"
+              className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#EFEDE6] border border-[#FFFFFF]"
             >
               <div className="space-y-2 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
                       offer.status === 'ACCEPTED'
-                        ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                        ? 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                         : offer.status === 'ACTIVE'
-                        ? 'border-[#A3FF12]/40 text-[#A3FF12] bg-[#202620]'
+                        ? 'border-[#1B5E20]/40 text-[#1B5E20] bg-[#FFFFFF]'
                         : offer.status === 'REJECTED'
                         ? 'border-red-500/40 text-red-400 bg-red-950/20'
-                        : 'border-[#202620] text-[#737C73] bg-[#111311]'
+                        : 'border-[#FFFFFF] text-[#6B7280] bg-[#F7F5F0]'
                     }`}
                   >
                     {offer.status}
                   </span>
-                  <span className="text-xs text-[#F4F6F1] font-mono font-medium">
+                  <span className="text-xs text-[#1F2933] font-mono font-medium">
                     {offer.listingId?.title || 'E-Waste Item'}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#A2AAA0] font-mono">
+                <div className="flex flex-wrap items-center gap-6 text-xs text-[#4B5563] font-mono">
                   <div>
                     Offered Price:{' '}
-                    <span className="text-[#39FF14] font-bold">₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}</span>
+                    <span className="text-[#2E7D32] font-bold">₹{offer.totalOfferedAmount?.toLocaleString('en-IN')}</span>
                   </div>
                   <div>Unit Rate: ₹{offer.offeredPricePerUnit}</div>
                   <div>Validity: {offer.validityDays} Days</div>
@@ -180,7 +190,7 @@ export default function RecyclerOffersPage() {
                 </div>
 
                 {offer.message && (
-                  <p className="text-xs text-[#A2AAA0] italic bg-[#111311] border border-[#202620] p-2.5 font-sans">
+                  <p className="text-xs text-[#4B5563] italic bg-[#F7F5F0] border border-[#FFFFFF] p-2.5 font-sans">
                     &ldquo;{offer.message}&rdquo;
                   </p>
                 )}
@@ -200,10 +210,11 @@ export default function RecyclerOffersPage() {
                     <button
                       type="button"
                       onClick={() => handleWithdrawOffer(offer._id)}
+                      disabled={withdrawingId === offer._id}
                       className="px-3.5 py-1.5 border border-red-500/40 text-red-400 hover:bg-red-950/30 text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Withdraw
+                      {withdrawingId === offer._id ? <Spinner className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
+                      {withdrawingId === offer._id ? 'Withdrawing...' : 'Withdraw'}
                     </button>
                   </>
                 )}
@@ -224,14 +235,14 @@ export default function RecyclerOffersPage() {
 
       {/* Edit Modal */}
       {editingOffer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card p-6 w-full max-w-md space-y-4 bg-[#191D19] border border-[#202620]">
-            <div className="border-b border-[#202620] pb-3">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">Adjust Offer Pricing</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card p-6 w-full max-w-md space-y-4 bg-[#EFEDE6] border border-[#FFFFFF]">
+            <div className="border-b border-[#FFFFFF] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933]">Adjust Offer Pricing</h3>
             </div>
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Rate per Unit (₹)
                 </label>
                 <input
@@ -248,7 +259,7 @@ export default function RecyclerOffersPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Total Bid Amount (₹)
                 </label>
                 <input
@@ -261,7 +272,7 @@ export default function RecyclerOffersPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">
                   Message to Collector
                 </label>
                 <textarea
@@ -272,7 +283,7 @@ export default function RecyclerOffersPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#202620]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setEditingOffer(null)}
@@ -283,8 +294,9 @@ export default function RecyclerOffersPage() {
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50"
+                  className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-50 flex items-center gap-2"
                 >
+                  {isUpdating && <Spinner className="w-3.5 h-3.5" />}
                   {isUpdating ? 'Saving...' : 'Update Offer'}
                 </button>
               </div>

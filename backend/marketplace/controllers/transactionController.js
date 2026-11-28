@@ -1,4 +1,5 @@
 const transactionService = require('../services/transactionService');
+const { scopedQuery } = require('../middleware/auth');
 
 class TransactionController {
   async acceptOffer(req, res) {
@@ -19,7 +20,7 @@ class TransactionController {
 
   async getTransactions(req, res) {
     try {
-      const transactions = await transactionService.getTransactions(req.query);
+      const transactions = await transactionService.getTransactions(scopedQuery(req));
       res.json({ success: true, count: transactions.length, transactions });
     } catch (error) {
       res.status(500).json({ success: false, message: error.message });
@@ -91,7 +92,10 @@ class TransactionController {
 
   async completeTransaction(req, res) {
     try {
-      const transaction = await transactionService.completeTransaction(req.params.id, req.body);
+      const transaction = await transactionService.completeTransaction(req.params.id, req.body, {
+        id: req.headers['x-user-id'],
+        role: req.headers['x-user-role'],
+      });
       res.json({ success: true, message: 'Transaction successfully completed!', transaction });
     } catch (error) {
       res.status(400).json({ success: false, message: error.message });

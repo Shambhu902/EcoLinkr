@@ -4,356 +4,323 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Recycle, ArrowRight, ShieldAlert, Check, Building2, User } from 'lucide-react';
+import { Recycle, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { toast } from '@/lib/toast';
 
 function RegisterForm() {
-  const { register } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultRole = searchParams.get('role') === 'RECYCLER' ? 'RECYCLER' : 'COLLECTOR';
 
-  const [role, setRole] = useState<'COLLECTOR' | 'RECYCLER'>(defaultRole);
+  const { register } = useAuth();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('');
-  const [street, setStreet] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState('');
-  const [pincode, setPincode] = useState('');
-
-  // Collector specifics
-  const [preferredPaymentMethod, setPreferredPaymentMethod] = useState('UPI');
-  const [upiId, setUpiId] = useState('');
-
-  // Recycler specifics
-  const [companyName, setCompanyName] = useState('');
-  const [licenseNumber, setLicenseNumber] = useState('');
-  const [facilityAddress, setFacilityAddress] = useState('');
-  const [serviceRadiusKm, setServiceRadiusKm] = useState(25);
-  const [acceptedCategories, setAcceptedCategories] = useState<string[]>([
-    'Mobile Devices',
-    'Computers',
-  ]);
-
+  const [preferredLanguage, setPreferredLanguage] = useState<'en' | 'hi' | 'mr'>('en');
+  const [role, setRole] = useState<'COLLECTOR' | 'RECYCLER'>(defaultRole);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    emailOrPhone?: string;
+    password?: string;
+  }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const availableCategories = [
-    'Mobile Devices',
-    'Computers',
-    'Consumer Electronics',
-    'Batteries',
-    'Electrical Equipment',
-    'Other E-Waste',
-  ];
+  const validate = () => {
+    const errs: { name?: string; emailOrPhone?: string; password?: string } = {};
 
-  const toggleCategory = (cat: string) => {
-    if (acceptedCategories.includes(cat)) {
-      setAcceptedCategories(acceptedCategories.filter((c) => c !== cat));
-    } else {
-      setAcceptedCategories([...acceptedCategories, cat]);
+    if (!name.trim()) {
+      errs.name = 'Please enter your full name.';
     }
+
+    if (!emailOrPhone.trim()) {
+      errs.emailOrPhone = 'Please enter your email or phone number.';
+    } else {
+      const clean = emailOrPhone.trim();
+      const isEmail = clean.includes('@');
+      const isPhone = /^[0-9+ ]{10,14}$/.test(clean);
+      if (!isEmail && !isPhone) {
+        errs.emailOrPhone = 'Enter a valid email address or 10-digit phone number.';
+      }
+    }
+
+    if (!password) {
+      errs.password = 'Password is required.';
+    } else if (password.length < 8) {
+      errs.password = 'Password must be at least 8 characters long.';
+    }
+
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!validate()) return;
+
     setIsSubmitting(true);
 
     try {
+      const trimmed = emailOrPhone.trim();
+      const isEmail = trimmed.includes('@');
+      const email = isEmail ? trimmed : `${trimmed.replace(/[^0-9]/g, '')}@collector.ecolinkr.in`;
+      const phone = isEmail ? '' : trimmed;
+
       const payload: any = {
-        name,
+        name: name.trim(),
         email,
+        phone,
         password,
         role,
-        phone,
-        address: {
-          street,
-          city,
-          state,
-          pincode,
-        },
+        preferredLanguage,
       };
 
-      if (role === 'COLLECTOR') {
-        payload.preferredPaymentMethod = preferredPaymentMethod;
-        payload.paymentDetails = { upiId };
-      } else {
-        payload.companyName = companyName;
-        payload.licenseNumber = licenseNumber;
-        payload.facilityAddress = facilityAddress;
-        payload.serviceRadiusKm = Number(serviceRadiusKm);
-        payload.acceptedCategories = acceptedCategories;
+      if (role === 'RECYCLER') {
+        payload.companyName = name.trim();
       }
 
       const user = await register(payload);
+      toast.success('Account created! Welcome to EcoLinkr.');
       if (user.role === 'RECYCLER') {
         router.push('/dashboard/recycler');
       } else {
         router.push('/dashboard/collector');
       }
     } catch (err: any) {
-      setError(err.message || 'Registration failed');
+      const raw: string = err?.message || '';
+      const msg = /exist|already|duplicate|registered/i.test(raw)
+        ? 'An account with this email or phone already exists. Try signing in instead.'
+        : raw || 'Registration failed. Please check your information and try again.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="w-full py-10 px-4 flex justify-center">
-      <div className="w-full max-w-2xl space-y-6">
-        {/* Header */}
-        <div className="border border-[#202620] bg-[#191D19] p-8 text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-[#39FF14] border border-[#39FF14] mb-2">
-            <Recycle className="w-6 h-6 text-[#111311]" />
+    <div className="w-full flex-1 flex items-center justify-center p-4 sm:p-6" style={{ minHeight: '100dvh' }}>
+      <div className="auth-card p-6 sm:p-8 space-y-6">
+        {/* Wordmark & Header */}
+        <div className="text-center space-y-1.5">
+          <div className="inline-flex items-center gap-2 mb-2">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: 'var(--auth-accent)' }}>
+              <Recycle className="w-5 h-5" />
+            </div>
+            <span className="text-xl font-bold tracking-tight font-mono" style={{ color: 'var(--auth-text-primary)' }}>
+              Eco<span style={{ color: 'var(--auth-accent)' }}>Linkr</span>
+            </span>
           </div>
-          <h1 className="text-2xl font-bold font-mono uppercase tracking-tight text-[#F4F6F1]">
-            EcoLinkr Platform Registration
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--auth-text-primary)' }}>
+            Create an account
           </h1>
-          <p className="text-xs font-mono text-[#A2AAA0]">
-            Create a verified account as an E-Waste Collector or Certified Recycler.
+          <p className="text-sm" style={{ color: 'var(--auth-text-secondary)' }}>
+            Connect to India's circular e-waste network
           </p>
         </div>
 
-        {/* Role Selection Tabs */}
-        <div className="grid grid-cols-2 gap-2 p-1 bg-[#191D19] border border-[#202620]">
-          <button
-            type="button"
-            onClick={() => setRole('COLLECTOR')}
-            className={`flex items-center justify-center gap-2 py-3 text-xs font-mono uppercase tracking-wider font-bold transition-all border ${
-              role === 'COLLECTOR'
-                ? 'bg-[#39FF14] text-[#111311] border-[#39FF14]'
-                : 'text-[#A2AAA0] hover:text-[#F4F6F1] bg-[#202620] border-transparent'
-            }`}
-          >
-            <User className="w-4 h-4" />
-            <span>I am a Collector</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole('RECYCLER')}
-            className={`flex items-center justify-center gap-2 py-3 text-xs font-mono uppercase tracking-wider font-bold transition-all border ${
-              role === 'RECYCLER'
-                ? 'bg-[#39FF14] text-[#111311] border-[#39FF14]'
-                : 'text-[#A2AAA0] hover:text-[#F4F6F1] bg-[#202620] border-transparent'
-            }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Certified Recycler</span>
-          </button>
-        </div>
-
+        {/* Error Banner */}
         {error && (
-          <div className="p-4 bg-[#202620] border-l-4 border-red-500 text-red-300 text-xs font-mono flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div
+            className="p-3.5 rounded-lg text-sm flex items-start gap-2.5"
+            style={{
+              backgroundColor: 'var(--auth-error-bg)',
+              border: '1px solid var(--auth-error-border)',
+              color: 'var(--auth-error-text)',
+            }}
+            role="alert"
+          >
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <span className="leading-snug">{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="border border-[#202620] bg-[#202620] p-8 space-y-6">
-          {/* Core Credentials */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Full Name / Authorized Contact</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Full Legal Name"
-                className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Phone Number</label>
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 9876543210"
-                className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-              />
-            </div>
+        {/* Register Form */}
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {/* Full Name */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-name"
+              className="block text-sm font-medium"
+              style={{ color: 'var(--auth-text-primary)' }}
+            >
+              Full Name
+            </label>
+            <input
+              id="register-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+              }}
+              placeholder="e.g. Ramesh Kumar"
+              className="auth-input w-full px-3.5 text-base"
+              aria-invalid={!!fieldErrors.name}
+              aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+            />
+            {fieldErrors.name && (
+              <p id="name-error" className="text-xs" style={{ color: 'var(--auth-error-text)' }}>
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@organization.com"
-                className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-              />
-            </div>
+          {/* Email or Phone */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-emailOrPhone"
+              className="block text-sm font-medium"
+              style={{ color: 'var(--auth-text-primary)' }}
+            >
+              Phone or Email
+            </label>
+            <input
+              id="register-emailOrPhone"
+              name="emailOrPhone"
+              type="text"
+              autoComplete="email"
+              required
+              value={emailOrPhone}
+              onChange={(e) => {
+                setEmailOrPhone(e.target.value);
+                if (fieldErrors.emailOrPhone) setFieldErrors((prev) => ({ ...prev, emailOrPhone: undefined }));
+              }}
+              placeholder="e.g. 9876543210 or name@example.com"
+              className="auth-input w-full px-3.5 text-base"
+              aria-invalid={!!fieldErrors.emailOrPhone}
+              aria-describedby={fieldErrors.emailOrPhone ? 'email-error' : undefined}
+            />
+            {fieldErrors.emailOrPhone && (
+              <p id="email-error" className="text-xs" style={{ color: 'var(--auth-error-text)' }}>
+                {fieldErrors.emailOrPhone}
+              </p>
+            )}
+          </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Password</label>
+          {/* Password */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-password"
+              className="block text-sm font-medium"
+              style={{ color: 'var(--auth-text-primary)' }}
+            >
+              Password
+            </label>
+            <div className="relative">
               <input
-                type="password"
+                id="register-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                placeholder="At least 8 characters"
+                className="auth-input w-full pl-3.5 pr-12 text-base"
+                aria-invalid={!!fieldErrors.password}
+                aria-describedby={fieldErrors.password ? 'reg-password-error' : undefined}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-0 top-0 h-full w-12 flex items-center justify-center text-gray-500 hover:text-gray-700"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
+            {fieldErrors.password && (
+              <p id="reg-password-error" className="text-xs" style={{ color: 'var(--auth-error-text)' }}>
+                {fieldErrors.password}
+              </p>
+            )}
+          </div>
+
+          {/* Role & Language in clean side-by-side or stacked grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {/* Role Selection */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="register-role"
+                className="block text-sm font-medium"
+                style={{ color: 'var(--auth-text-primary)' }}
+              >
+                I am a
+              </label>
+              <select
+                id="register-role"
+                name="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'COLLECTOR' | 'RECYCLER')}
+                className="auth-input w-full px-3 text-base cursor-pointer"
+              >
+                <option value="COLLECTOR">Collector (कबाड़ी / स्क्रैप)</option>
+                <option value="RECYCLER">Recycler (रीसाइक्लर)</option>
+              </select>
+            </div>
+
+            {/* Preferred Language */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="register-language"
+                className="block text-sm font-medium"
+                style={{ color: 'var(--auth-text-primary)' }}
+              >
+                Preferred Language
+              </label>
+              <select
+                id="register-language"
+                name="preferredLanguage"
+                value={preferredLanguage}
+                onChange={(e) => setPreferredLanguage(e.target.value as 'en' | 'hi' | 'mr')}
+                className="auth-input w-full px-3 text-base cursor-pointer"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="mr">मराठी (Marathi)</option>
+              </select>
             </div>
           </div>
 
-          {/* Address */}
-          <div className="space-y-3 pt-3 border-t border-[#292F29]">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold">Location & Address</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-3 space-y-1">
-                <input
-                  type="text"
-                  value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  placeholder="Street Address / Facility Plot"
-                  className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <input
-                  type="text"
-                  required
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="City"
-                  className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <input
-                  type="text"
-                  required
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  placeholder="State"
-                  className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                />
-              </div>
-              <div className="space-y-1">
-                <input
-                  type="text"
-                  required
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value)}
-                  placeholder="Pincode"
-                  className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Collector Specifics */}
-          {role === 'COLLECTOR' && (
-            <div className="space-y-3 pt-3 border-t border-[#292F29]">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold">Payout Preference</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <select
-                    value={preferredPaymentMethod}
-                    onChange={(e) => setPreferredPaymentMethod(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm focus:border-[#39FF14] focus:outline-none"
-                  >
-                    <option value="UPI">Instant UPI Settlement</option>
-                    <option value="BANK_TRANSFER">Bank NEFT/IMPS</option>
-                    <option value="CASH">Cash at Handover</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <input
-                    type="text"
-                    value={upiId}
-                    onChange={(e) => setUpiId(e.target.value)}
-                    placeholder="UPI ID (e.g. user@bank)"
-                    className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Recycler Specifics */}
-          {role === 'RECYCLER' && (
-            <div className="space-y-4 pt-3 border-t border-[#292F29]">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-[#39FF14] font-bold">Recycler Authorization Data</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <input
-                    type="text"
-                    required
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Registered Company / Facility Name"
-                    className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <input
-                    type="text"
-                    required
-                    value={licenseNumber}
-                    onChange={(e) => setLicenseNumber(e.target.value)}
-                    placeholder="CPCB/SPCB Authorization / License #"
-                    className="w-full px-4 py-2.5 bg-[#191D19] border border-[#292F29] text-[#F4F6F1] text-sm placeholder-[#737C73] focus:border-[#39FF14] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#A2AAA0]">Accepted Waste Categories</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {availableCategories.map((cat) => {
-                    const isChecked = acceptedCategories.includes(cat);
-                    return (
-                      <button
-                        type="button"
-                        key={cat}
-                        onClick={() => toggleCategory(cat)}
-                        className={`px-3 py-2 text-xs font-mono text-left flex items-center justify-between border transition-colors ${
-                          isChecked
-                            ? 'bg-[#292F29] border-[#39FF14] text-[#39FF14]'
-                            : 'bg-[#191D19] border-[#292F29] text-[#A2AAA0] hover:text-[#F4F6F1]'
-                        }`}
-                      >
-                        <span className="truncate">{cat}</span>
-                        {isChecked && <Check className="w-3.5 h-3.5 text-[#39FF14]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={isSubmitting}
-            className="btn-primary w-full py-3.5 text-xs font-mono font-bold tracking-wider mt-4"
+            className="auth-btn-primary w-full flex items-center justify-center gap-2 mt-3"
           >
             {isSubmitting ? (
-              <span className="w-4 h-4 border-2 border-[#111311] border-t-transparent animate-spin" />
-            ) : (
               <>
-                Register Account
-                <ArrowRight className="w-4 h-4" />
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Creating account...</span>
               </>
+            ) : (
+              <span>Create account</span>
             )}
           </button>
         </form>
 
-        <div className="text-center text-xs font-mono text-[#A2AAA0]">
-          Already registered?{' '}
-          <NextLink href="/login" className="text-[#39FF14] hover:underline font-bold">
-            Sign In Here →
-          </NextLink>
+        {/* Switch Link: Single text link to Login */}
+        <div className="text-center pt-2">
+          <p className="text-sm" style={{ color: 'var(--auth-text-secondary)' }}>
+            Already have an account?{' '}
+            <NextLink
+              href="/login"
+              className="font-semibold hover:underline"
+              style={{ color: 'var(--auth-accent)' }}
+            >
+              Sign in
+            </NextLink>
+          </p>
         </div>
       </div>
     </div>
@@ -362,7 +329,11 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="py-20 text-center text-xs font-mono text-[#A2AAA0]">Loading registration form...</div>}>
+    <Suspense fallback={
+      <div className="flex-1 flex items-center justify-center" style={{ minHeight: '100dvh' }}>
+        <Loader2 className="w-6 h-6 animate-spin text-[#2E7D32]" />
+      </div>
+    }>
       <RegisterForm />
     </Suspense>
   );

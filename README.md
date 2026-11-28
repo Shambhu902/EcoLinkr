@@ -41,6 +41,7 @@ EcoLinkr is an enterprise circular economy platform engineered to transform elec
 | **Auth Service** | `3000` | `ecolinkr_auth` | `/api/auth/*` | Collector & Recycler registration, login/logout, JWT, role authorization, profiles, recycler accreditation |
 | **Catalog Service** | `6000` | `ecolinkr_catalog` | `/api/catalog/*` | E-waste taxonomy, hazard classes, safety protocols, condition multipliers, valuation engine, price history |
 | **Marketplace Service** | `7000` | `ecolinkr_marketplace` | `/api/marketplace/*` | Listings CRUD, recycler offers, custody transactions, cryptographic QR token generation & geofenced verification |
+| **Maps Service** | `8000` | — | `/api/maps/*` | MapTiler geocoding & reverse geocoding, distance, and a style/tile proxy so the provider API key stays server-side |
 | **AI Service** | `5000` | — | `/api/ai/*` | Image/hint classification, price estimation, offer fairness benchmark scoring, handover risk audit |
 | **Next.js Frontend** | `3001` | — | `http://localhost:3001` | Role-based Collector, Recycler, and Admin dashboards, interactive marketplace, dynamic valuation engine |
 
@@ -59,24 +60,10 @@ The application strictly implements the required palette with borderless, minima
 | **Dark Cyan** | `#006B70` | Structural accents, deep badges, avatar indicators, trust icons |
 
 - **Strict UI Requirements**:
-  - No visible borders: cards utilize subtle elevation and background contrast (`#121214` over `#0B0B0C`).
+  - No visible borders: cards utilize subtle elevation and background contrast (`#FFFFFF` over `#F7F5F0`).
   - No blue color palette.
   - Borderless inputs with subtle lime glow on focus.
   - Clean typography and spacious responsive layouts.
-
----
-
-## Demo Accounts & Personas
-
-The system automatically seeds initial accounts for instant 1-click evaluation:
-
-| Role | Email | Password | Access & Dashboard |
-|---|---|---|---|
-| **Collector** | `collector@ecolinkr.com` | `Collector@123` | `/dashboard/collector` — Inventory, incoming offers, QR handover |
-| **Recycler** | `recycler@ecolinkr.com` | `Recycler@123` | `/dashboard/recycler` — Marketplace bids, QR custody scanner, pricing rules |
-| **Admin** | `admin@ecolinkr.com` | `AdminPassword@2026` | `/dashboard/admin` — Recycler accreditation, user management, price adjustments |
-
-*Note: Public registration for the `ADMIN` role is forbidden. Admins are bootstrapped via seed or protected secret endpoints.*
 
 ---
 
@@ -95,11 +82,12 @@ npm run backend
 # OR
 ./run-backend.sh
 ```
-This single command automatically starts all 5 microservices in one process tree with live color-coded logs:
+This single command automatically starts all 6 microservices in one process tree with live color-coded logs:
 - **Auth Service** on port `3000`
 - **Catalog Service** on port `6000`
 - **Marketplace Service** on port `7000`
 - **AI Service** on port `5000`
+- **Maps Service** on port `8000` (needs `MAPTILER_API_KEY` in `backend/maps/.env`)
 - **API Gateway** on port `4000`
 
 ### 3. Start Frontend Application
@@ -113,6 +101,22 @@ npm run frontend:start
 Open **[http://localhost:3001](http://localhost:3001)** in your browser.
 
 ---
+
+## Production Configuration (CORS & secrets)
+
+Only the **API Gateway** is meant to be reachable from browsers; the other services must stay on a private network
+(they send no CORS headers). Configure the gateway (`backend/gateway/.env`):
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV=production` | Enables fail-fast config checks |
+| `CORS_ORIGIN` | Comma-separated browser origin allowlist, e.g. `https://app.ecolinkr.in,https://*.preview.ecolinkr.in`. Required in production; `*` is rejected |
+| `JWT_SECRET` | Strong unique value (>= 32 chars), identical in the gateway and auth service. Required in production |
+| `TRUST_PROXY` | Number of reverse-proxy hops (e.g. `1`) so rate limiting uses real client IPs |
+
+In development, leave `CORS_ORIGIN` empty to allow any `http://localhost` / `http://127.0.0.1` port.
+Set the frontend's `NEXT_PUBLIC_API_URL` to the public gateway URL (`https://api.example.com/api`) at build time.
+Disallowed origins receive no `Access-Control-Allow-Origin` header (preflights get `403`) and are logged once as `[Gateway CORS] Blocked origin`.
 
 ## Key Backend APIs
 
@@ -134,6 +138,12 @@ Open **[http://localhost:3001](http://localhost:3001)** in your browser.
 - `GET /pricing`: Published baseline rates across condition grades
 - `PUT /pricing/:materialId`: (Admin) Update base rate and log reason to audit history
 - `POST /pricing/recycler-override`: Set recycler-specific custom purchase rates
+
+### Maps Service (`/api/maps`)
+- `GET /geocode?q=&limit=&lat=&lng=`: Search places (optional lat/lng biases results nearby)
+- `GET /reverse?lat=&lng=`: Coordinates to address, city, state, pincode
+- `GET /distance?fromLat=&fromLng=&toLat=&toLng=`: Great-circle distance in km
+- `GET /style.json`, `GET /p/*`: Map style and tile/font/sprite proxy used by the frontend map
 
 ### Marketplace Service (`/api/marketplace`)
 - `POST /listings`: Create e-waste batch listing

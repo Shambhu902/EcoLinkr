@@ -15,6 +15,8 @@ import {
   ChevronRight,
   Filter,
 } from 'lucide-react';
+import { toast } from '@/lib/toast';
+import { PageLoader, Spinner } from '@/components/ui/Spinner';
 
 export default function AdminUsersPage() {
   const { user, isAuthenticated, isLoading, isAdmin } = useAuth();
@@ -44,8 +46,9 @@ export default function AdminUsersPage() {
         search: search || undefined,
       });
       setUsers(res.users || []);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load users:', err);
+      toast.error(err.message || 'Failed to load users. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -61,9 +64,10 @@ export default function AdminUsersPage() {
         accountStatus: newStatus,
         reason: `Administrative status update to ${newStatus}`,
       });
+      toast.success(newStatus === 'ACTIVE' ? 'Account reactivated.' : 'Account suspended.');
       await loadUsers();
     } catch (err: any) {
-      alert(err.message || 'Status update failed');
+      toast.error(err.message || 'Failed to update account status.');
     } finally {
       setActionLoading(null);
     }
@@ -74,16 +78,16 @@ export default function AdminUsersPage() {
       <AdminNav />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ADMIN CONSOLE</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             PARTICIPANT DIRECTORY
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Inspect and govern registered collectors, verified recyclers, and staff permissions.
           </p>
         </div>
@@ -99,7 +103,7 @@ export default function AdminUsersPage() {
       {/* Search & Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[260px]">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737C73]" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280]" />
           <input
             type="text"
             value={search}
@@ -117,8 +121,8 @@ export default function AdminUsersPage() {
               onClick={() => setRoleFilter(role)}
               className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-all border ${
                 roleFilter === role
-                  ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
-                  : 'bg-[#191D19] text-[#A2AAA0] hover:text-[#F4F6F1] border-[#202620]'
+                  ? 'bg-[#2E7D32] text-white font-bold border-[#2E7D32]'
+                  : 'bg-[#EFEDE6] text-[#4B5563] hover:text-[#1F2933] border-[#FFFFFF]'
               }`}
             >
               {role || 'ALL ROLES'}
@@ -128,18 +132,16 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+      <div className="card overflow-x-auto bg-[#EFEDE6] border border-[#FFFFFF]">
         {loading ? (
-          <div className="text-center py-12 text-xs font-mono text-[#A2AAA0] tracking-wider uppercase">
-            Loading directory...
-          </div>
+          <PageLoader label="Loading directory..." />
         ) : users.length === 0 ? (
-          <div className="text-center py-12 text-xs font-mono text-[#737C73]">
+          <div className="text-center py-12 text-xs font-mono text-[#6B7280]">
             No users found matching search criteria.
           </div>
         ) : (
           <table className="w-full text-left text-xs font-sans">
-            <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
+            <thead className="bg-[#F7F5F0] text-[#6B7280] uppercase font-mono text-[10px] border-b border-[#FFFFFF]">
               <tr>
                 <th className="px-5 py-3">Name / Entity</th>
                 <th className="px-5 py-3">Email</th>
@@ -150,18 +152,18 @@ export default function AdminUsersPage() {
                 <th className="px-5 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#202620]">
+            <tbody className="divide-y divide-[#FFFFFF]">
               {users.map((u) => (
-                <tr key={u._id} className="hover:bg-[#202620]/40 transition-colors">
+                <tr key={u._id} className="hover:bg-[#FFFFFF]/40 transition-colors">
                   <td className="px-5 py-3.5">
-                    <div className="font-semibold text-[#F4F6F1] font-mono">{u.name}</div>
+                    <div className="font-semibold text-[#1F2933] font-mono">{u.name}</div>
                     {u.companyName && (
-                      <div className="text-[10px] text-[#A2AAA0] font-mono">{u.companyName}</div>
+                      <div className="text-[10px] text-[#4B5563] font-mono">{u.companyName}</div>
                     )}
                   </td>
-                  <td className="px-5 py-3.5 text-[#A2AAA0] font-mono">{u.email}</td>
+                  <td className="px-5 py-3.5 text-[#4B5563] font-mono">{u.email}</td>
                   <td className="px-5 py-3.5">
-                    <span className="px-2 py-0.5 bg-[#111311] border border-[#202620] text-[10px] font-mono text-[#39FF14] uppercase">
+                    <span className="px-2 py-0.5 bg-[#F7F5F0] border border-[#FFFFFF] text-[10px] font-mono text-[#2E7D32] uppercase">
                       {u.role}
                     </span>
                   </td>
@@ -169,7 +171,7 @@ export default function AdminUsersPage() {
                     <span
                       className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
                         u.verificationStatus === 'VERIFIED'
-                          ? 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                          ? 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                           : u.verificationStatus === 'PENDING'
                           ? 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20'
                           : 'border-red-500/40 text-red-400 bg-red-950/20'
@@ -183,13 +185,13 @@ export default function AdminUsersPage() {
                       className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
                         u.accountStatus === 'SUSPENDED'
                           ? 'border-red-500/40 text-red-400 bg-red-950/20'
-                          : 'border-[#39FF14]/40 text-[#39FF14] bg-[#202620]'
+                          : 'border-[#2E7D32]/40 text-[#2E7D32] bg-[#FFFFFF]'
                       }`}
                     >
                       {u.accountStatus || 'ACTIVE'}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-[#737C73] font-mono text-[11px]">
+                  <td className="px-5 py-3.5 text-[#6B7280] font-mono text-[11px]">
                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active'}
                   </td>
                   <td className="px-5 py-3.5">
@@ -198,12 +200,13 @@ export default function AdminUsersPage() {
                         type="button"
                         onClick={() => handleToggleStatus(u._id, u.accountStatus || 'ACTIVE')}
                         disabled={actionLoading === u._id}
-                        className={`px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors border ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors border disabled:opacity-60 disabled:cursor-not-allowed ${
                           u.accountStatus === 'SUSPENDED'
-                            ? 'border-[#39FF14]/50 text-[#39FF14] hover:bg-[#39FF14]/10'
+                            ? 'border-[#2E7D32]/50 text-[#2E7D32] hover:bg-[#2E7D32]/10'
                             : 'border-red-500/50 text-red-400 hover:bg-red-950/30'
                         }`}
                       >
+                        {actionLoading === u._id && <Spinner className="w-3 h-3" />}
                         {u.accountStatus === 'SUSPENDED' ? 'Activate' : 'Suspend'}
                       </button>
                     )}

@@ -1,7 +1,7 @@
 import { userRepository } from '../repositories/userRepository.js';
 import { auditRepository } from '../repositories/auditRepository.js';
 import { generateAccessToken, generateRefreshTokenString } from '../utils/tokenUtils.js';
-import { hashToken, generateRandomToken, generateSixDigitOtp } from '../utils/passwordUtils.js';
+import { hashToken, generateRandomToken } from '../utils/passwordUtils.js';
 import { IUserDocument } from '../models/User.js';
 
 export class AuthService {
@@ -368,44 +368,6 @@ export class AuthService {
     return true;
   }
 
-  async requestPhoneOtp(userId: string, phone: string): Promise<{ otp: string }> {
-    const otp = generateSixDigitOtp();
-    const user = await userRepository.findById(userId);
-    if (!user) throw new Error('User not found.');
-
-    user.phone = phone;
-    user.phoneOtp = otp;
-    user.phoneOtpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    await user.save();
-
-    // Phone verification integration interface:
-    // In production, an SMS gateway (e.g. Twilio, Gupshup, Fast2SMS) is invoked here.
-    console.log(`[SMS Gateway Integration] Generated phone verification OTP for ${phone}: ${otp}`);
-
-    return { otp };
-  }
-
-  async verifyPhoneOtp(userId: string, otp: string): Promise<boolean> {
-    const user = await userRepository.findById(userId);
-    if (!user) throw new Error('User not found.');
-
-    if (!user.phoneOtp || user.phoneOtp !== otp || !user.phoneOtpExpires || Date.now() > user.phoneOtpExpires.getTime()) {
-      throw new Error('Invalid or expired phone verification code.');
-    }
-
-    user.isPhoneVerified = true;
-    user.phoneOtp = undefined;
-    user.phoneOtpExpires = undefined;
-    await user.save();
-
-    await auditRepository.log({
-      userId: user._id,
-      action: 'PHONE_VERIFIED',
-      details: { phone: user.phone },
-    });
-
-    return true;
-  }
 }
 
 export const authService = new AuthService();

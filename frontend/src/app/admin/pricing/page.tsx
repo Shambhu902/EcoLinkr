@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { catalogApi } from '@/lib/api';
 import AdminNav from '@/components/AdminNav';
+import { toast } from '@/lib/toast';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 import {
   DollarSign,
   TrendingUp,
@@ -60,7 +62,6 @@ export default function AdminPricingPage() {
   const [calculating, setCalculating] = useState(false);
 
   // Notifications
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || user?.role !== 'ADMIN')) {
@@ -82,6 +83,7 @@ export default function AdminPricingPage() {
       }
     } catch (err: any) {
       console.error('Failed to load pricing:', err);
+      toast.error(err.message || 'Failed to load the pricing matrix. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -97,14 +99,11 @@ export default function AdminPricingPage() {
         reason: updateReason,
         changedBy: user?.name || 'Administrator',
       });
-      setToast({
-        type: 'success',
-        text: `Base rate for ${selectedMatForUpdate.name} updated to ₹${newBasePrice} and logged.`,
-      });
+      toast.success(`Base rate for ${selectedMatForUpdate.name} updated to ₹${newBasePrice} and logged.`);
       setSelectedMatForUpdate(null);
       await loadPricing();
     } catch (err: any) {
-      setToast({ type: 'error', text: err.message || 'Failed to update base rate.' });
+      toast.error(err.message || 'Failed to update base rate.');
     } finally {
       setUpdating(false);
     }
@@ -118,6 +117,7 @@ export default function AdminPricingPage() {
       setPriceHistory(res.history || []);
     } catch (err: any) {
       console.error('Failed to load price history:', err);
+      toast.error(err.message || 'Failed to load price history.');
       setPriceHistory([]);
     } finally {
       setLoadingHistory(false);
@@ -129,10 +129,7 @@ export default function AdminPricingPage() {
     setSubmittingLocation(true);
     try {
       await catalogApi.setLocationPricing(locationForm);
-      setToast({
-        type: 'success',
-        text: `Location pricing rule for ${locationForm.city || locationForm.state} saved successfully.`,
-      });
+      toast.success(`Location pricing rule for ${locationForm.city || locationForm.state} saved successfully.`);
       setLocationForm({
         materialId: '',
         state: '',
@@ -141,7 +138,7 @@ export default function AdminPricingPage() {
         notes: '',
       });
     } catch (err: any) {
-      setToast({ type: 'error', text: err.message || 'Failed to save location rule.' });
+      toast.error(err.message || 'Failed to save location rule.');
     } finally {
       setSubmittingLocation(false);
     }
@@ -161,6 +158,7 @@ export default function AdminPricingPage() {
       setCalcResult(res.breakdown || res.valuation || res);
     } catch (err: any) {
       console.error('Valuation calc error:', err);
+      toast.error(err.message || 'Valuation test failed. Check the inputs and try again.');
     } finally {
       setCalculating(false);
     }
@@ -179,16 +177,16 @@ export default function AdminPricingPage() {
       <AdminNav />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#202620] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#FFFFFF] pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-block w-2.5 h-2.5 bg-[#39FF14]"></span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#39FF14]">ADMIN CONSOLE</span>
+            <span className="inline-block w-2.5 h-2.5 bg-[#2E7D32]"></span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#2E7D32]">ADMIN CONSOLE</span>
           </div>
-          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#F4F6F1]">
+          <h1 className="text-2xl lg:text-3xl font-mono font-bold tracking-tight text-[#1F2933]">
             PRICING & VALUATION ENGINE
           </h1>
-          <p className="text-xs text-[#A2AAA0] mt-1 font-sans">
+          <p className="text-xs text-[#4B5563] mt-1 font-sans">
             Govern base benchmark rates, audit revision logs, configure location multipliers, and verify valuation formulas.
           </p>
         </div>
@@ -200,34 +198,17 @@ export default function AdminPricingPage() {
         </button>
       </div>
 
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`flex items-center justify-between p-3.5 text-xs font-mono uppercase tracking-wider border ${
-            toast.type === 'success' ? 'bg-[#191D19] border-[#39FF14]/50 text-[#39FF14]' : 'bg-red-950/20 border-red-500/50 text-red-400'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {toast.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-            <span>{toast.text}</span>
-          </div>
-          <button onClick={() => setToast(null)}>
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* Grid: Rates Table + Valuation Sandbox */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Rates Table (2 cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#202620] pb-3">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#39FF14]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#FFFFFF] pb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#2E7D32]" />
               Material Benchmark Rates ({filteredPrices.length})
             </h2>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#737C73]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
               <input
                 type="text"
                 placeholder="Search material rate..."
@@ -238,9 +219,9 @@ export default function AdminPricingPage() {
             </div>
           </div>
 
-          <div className="card overflow-x-auto bg-[#191D19] border border-[#202620]">
+          <div className="card overflow-x-auto bg-[#EFEDE6] border border-[#FFFFFF]">
             <table className="w-full text-left text-xs font-sans">
-              <thead className="bg-[#111311] text-[#737C73] uppercase font-mono text-[10px] border-b border-[#202620]">
+              <thead className="bg-[#F7F5F0] text-[#6B7280] uppercase font-mono text-[10px] border-b border-[#FFFFFF]">
                 <tr>
                   <th className="px-5 py-3">Material</th>
                   <th className="px-5 py-3">Base Benchmark</th>
@@ -249,36 +230,36 @@ export default function AdminPricingPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#202620]">
+              <tbody className="divide-y divide-[#FFFFFF]">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
-                      <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#39FF14]" />
+                    <td colSpan={5} className="px-5 py-12 text-center text-xs font-mono text-[#6B7280]">
+                      <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#2E7D32]" />
                       Loading rate matrix...
                     </td>
                   </tr>
                 ) : filteredPrices.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-12 text-center text-xs font-mono text-[#737C73]">
+                    <td colSpan={5} className="px-5 py-12 text-center text-xs font-mono text-[#6B7280]">
                       No pricing records found.
                     </td>
                   </tr>
                 ) : (
                   filteredPrices.map((p) => (
-                    <tr key={p.materialId} className="hover:bg-[#202620]/40 transition-colors">
+                    <tr key={p.materialId} className="hover:bg-[#FFFFFF]/40 transition-colors">
                       <td className="px-5 py-3.5">
-                        <div className="font-bold font-mono text-[#F4F6F1] text-xs">{p.name}</div>
-                        <div className="text-[11px] text-[#737C73] font-mono">
+                        <div className="font-bold font-mono text-[#1F2933] text-xs">{p.name}</div>
+                        <div className="text-[11px] text-[#6B7280] font-mono">
                           {p.materialCode || p.categoryId}
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#F4F6F1]">
-                        ₹{p.basePrice} <span className="text-[10px] text-[#737C73] font-normal">/ {p.unit || 'kg'}</span>
+                      <td className="px-5 py-3.5 font-mono font-bold text-[#1F2933]">
+                        ₹{p.basePrice} <span className="text-[10px] text-[#6B7280] font-normal">/ {p.unit || 'kg'}</span>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-[#39FF14]">
+                      <td className="px-5 py-3.5 font-mono text-[#2E7D32]">
                         ₹{p.workingPrice}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-[#A2AAA0]">
+                      <td className="px-5 py-3.5 font-mono text-[#4B5563]">
                         ₹{p.scrapPrice}
                       </td>
                       <td className="px-5 py-3.5 text-right">
@@ -314,18 +295,18 @@ export default function AdminPricingPage() {
         {/* Valuation Engine Sandbox & Location Multipliers (1 col) */}
         <div className="space-y-6">
           {/* Valuation Sandbox Widget */}
-          <div className="card p-5 bg-[#191D19] border border-[#202620] space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-[#39FF14]" />
+          <div className="card p-5 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <Calculator className="w-4 h-4 text-[#2E7D32]" />
               Valuation Engine Simulator
             </h3>
-            <p className="text-xs text-[#A2AAA0]">
+            <p className="text-xs text-[#4B5563]">
               Simulate backend calculation breakdown (Weight × Base Rate × Condition × Location).
             </p>
 
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Target Material</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Target Material</label>
                 <select
                   value={calcMatId}
                   onChange={(e) => setCalcMatId(e.target.value)}
@@ -341,7 +322,7 @@ export default function AdminPricingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Weight / Qty</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Weight / Qty</label>
                   <input
                     type="number"
                     min="0.1"
@@ -352,7 +333,7 @@ export default function AdminPricingPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Condition</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">Condition</label>
                   <select
                     value={calcCondition}
                     onChange={(e) => setCalcCondition(e.target.value)}
@@ -369,7 +350,7 @@ export default function AdminPricingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">City</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">City</label>
                   <input
                     type="text"
                     value={calcCity}
@@ -378,7 +359,7 @@ export default function AdminPricingPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">State</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">State</label>
                   <input
                     type="text"
                     value={calcState}
@@ -388,35 +369,36 @@ export default function AdminPricingPage() {
                 </div>
               </div>
 
-              <button
+              <LoadingButton
                 onClick={runValuationTest}
-                disabled={calculating}
+                loading={calculating}
+                loadingText="Calculating..."
                 className="btn-primary w-full py-2 text-xs font-mono uppercase tracking-wider"
               >
-                {calculating ? 'Calculating...' : 'Run Valuation Test'}
-              </button>
+                Run Valuation Test
+              </LoadingButton>
 
               {calcResult && (
-                <div className="p-3.5 bg-[#111311] border border-[#202620] space-y-2 mt-3 font-mono text-xs">
-                  <div className="flex justify-between text-[#737C73]">
+                <div className="p-3.5 bg-[#F7F5F0] border border-[#FFFFFF] space-y-2 mt-3 font-mono text-xs">
+                  <div className="flex justify-between text-[#6B7280]">
                     <span>Base Price:</span>
-                    <span className="text-[#F4F6F1]">₹{calcResult.basePricePerUnit || 0}</span>
+                    <span className="text-[#1F2933]">₹{calcResult.basePricePerUnit || 0}</span>
                   </div>
-                  <div className="flex justify-between text-[#737C73]">
+                  <div className="flex justify-between text-[#6B7280]">
                     <span>Condition Multiplier:</span>
-                    <span className="text-[#F4F6F1]">{calcResult.conditionMultiplier || 1}x</span>
+                    <span className="text-[#1F2933]">{calcResult.conditionMultiplier || 1}x</span>
                   </div>
-                  <div className="flex justify-between text-[#737C73]">
+                  <div className="flex justify-between text-[#6B7280]">
                     <span>Location Multiplier:</span>
-                    <span className="text-[#F4F6F1]">{calcResult.locationMultiplier || 1}x</span>
+                    <span className="text-[#1F2933]">{calcResult.locationMultiplier || 1}x</span>
                   </div>
-                  <div className="flex justify-between text-[#737C73]">
+                  <div className="flex justify-between text-[#6B7280]">
                     <span>Effective Rate / Unit:</span>
-                    <span className="text-[#39FF14]">₹{calcResult.effectivePricePerUnit || 0}</span>
+                    <span className="text-[#2E7D32]">₹{calcResult.effectivePricePerUnit || 0}</span>
                   </div>
-                  <div className="pt-2 border-t border-[#202620] flex justify-between font-bold text-sm">
-                    <span className="text-[#F4F6F1]">Total Valuation:</span>
-                    <span className="text-[#39FF14]">₹{calcResult.estimatedTotalValue || 0}</span>
+                  <div className="pt-2 border-t border-[#FFFFFF] flex justify-between font-bold text-sm">
+                    <span className="text-[#1F2933]">Total Valuation:</span>
+                    <span className="text-[#2E7D32]">₹{calcResult.estimatedTotalValue || 0}</span>
                   </div>
                 </div>
               )}
@@ -424,15 +406,15 @@ export default function AdminPricingPage() {
           </div>
 
           {/* Location Multiplier Rule Form */}
-          <div className="card p-5 bg-[#191D19] border border-[#202620] space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#F4F6F1] font-bold flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#39FF14]" />
+          <div className="card p-5 bg-[#EFEDE6] border border-[#FFFFFF] space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-[#1F2933] font-bold flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[#2E7D32]" />
               Add Location Multiplier
             </h3>
             <form onSubmit={handleCreateLocationRule} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">State</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">State</label>
                   <input
                     type="text"
                     required
@@ -443,7 +425,7 @@ export default function AdminPricingPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">City (Optional)</label>
+                  <label className="text-[10px] font-mono uppercase text-[#4B5563]">City (Optional)</label>
                   <input
                     type="text"
                     placeholder="e.g. Mumbai"
@@ -455,7 +437,7 @@ export default function AdminPricingPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Multiplier (e.g. 1.10 for +10%)</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Multiplier (e.g. 1.10 for +10%)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -474,7 +456,7 @@ export default function AdminPricingPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Notes / Reason</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Notes / Reason</label>
                 <input
                   type="text"
                   placeholder="e.g. Metropolitian recycling hub rate"
@@ -484,13 +466,14 @@ export default function AdminPricingPage() {
                 />
               </div>
 
-              <button
+              <LoadingButton
                 type="submit"
-                disabled={submittingLocation}
+                loading={submittingLocation}
+                loadingText="Saving Rule..."
                 className="btn-secondary w-full py-2 text-xs font-mono uppercase tracking-wider"
               >
-                {submittingLocation ? 'Saving Rule...' : 'Save Location Rule'}
-              </button>
+                Save Location Rule
+              </LoadingButton>
             </form>
           </div>
         </div>
@@ -498,30 +481,30 @@ export default function AdminPricingPage() {
 
       {/* Modal: Edit Base Price */}
       {selectedMatForUpdate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card w-full max-w-md bg-[#191D19] border border-[#202620] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1]">Update Benchmark Rate</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card w-full max-w-md bg-[#EFEDE6] border border-[#FFFFFF] p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
+              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933]">Update Benchmark Rate</h3>
               <button
                 onClick={() => setSelectedMatForUpdate(null)}
-                className="text-[#737C73] hover:text-[#F4F6F1]"
+                className="text-[#6B7280] hover:text-[#1F2933]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-xs text-[#A2AAA0] font-mono">
-              Material: <span className="text-[#F4F6F1] font-bold">{selectedMatForUpdate.name}</span> (
+            <div className="text-xs text-[#4B5563] font-mono">
+              Material: <span className="text-[#1F2933] font-bold">{selectedMatForUpdate.name}</span> (
               {selectedMatForUpdate.unit || 'kg'})
             </div>
             <form onSubmit={handleUpdateBasePrice} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Current Base Rate</label>
-                <div className="font-mono text-base font-bold text-[#F4F6F1]">
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Current Base Rate</label>
+                <div className="font-mono text-base font-bold text-[#1F2933]">
                   ₹{selectedMatForUpdate.basePrice} / {selectedMatForUpdate.unit || 'kg'}
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">New Base Rate (₹) *</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">New Base Rate (₹) *</label>
                 <input
                   type="number"
                   min="0"
@@ -533,7 +516,7 @@ export default function AdminPricingPage() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#A2AAA0]">Reason for Revision (Audit Trail) *</label>
+                <label className="text-[10px] font-mono uppercase text-[#4B5563]">Reason for Revision (Audit Trail) *</label>
                 <input
                   type="text"
                   required
@@ -543,7 +526,7 @@ export default function AdminPricingPage() {
                   className="input-field w-full px-3 py-2 text-xs font-sans"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#202620]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setSelectedMatForUpdate(null)}
@@ -551,13 +534,14 @@ export default function AdminPricingPage() {
                 >
                   Cancel
                 </button>
-                <button
+                <LoadingButton
                   type="submit"
-                  disabled={updating}
+                  loading={updating}
+                  loadingText="Updating..."
                   className="btn-primary px-4 py-2 text-xs font-mono uppercase tracking-wider"
                 >
-                  {updating ? 'Updating...' : 'Commit Rate Change'}
-                </button>
+                  Commit Rate Change
+                </LoadingButton>
               </div>
             </form>
           </div>
@@ -566,56 +550,56 @@ export default function AdminPricingPage() {
 
       {/* Modal: Price History Audit */}
       {historyModalMat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-          <div className="card w-full max-w-xl bg-[#191D19] border border-[#202620] p-6 space-y-4 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#202620] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="card w-full max-w-xl bg-[#EFEDE6] border border-[#FFFFFF] p-6 space-y-4 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#FFFFFF] pb-3">
               <div>
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#F4F6F1] flex items-center gap-2">
-                  <History className="w-4 h-4 text-[#39FF14]" />
+                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#1F2933] flex items-center gap-2">
+                  <History className="w-4 h-4 text-[#2E7D32]" />
                   Price Revision Audit History
                 </h3>
-                <p className="text-xs text-[#A2AAA0] font-mono mt-0.5">Material: {historyModalMat.name}</p>
+                <p className="text-xs text-[#4B5563] font-mono mt-0.5">Material: {historyModalMat.name}</p>
               </div>
-              <button onClick={() => setHistoryModalMat(null)} className="text-[#737C73] hover:text-[#F4F6F1]">
+              <button onClick={() => setHistoryModalMat(null)} className="text-[#6B7280] hover:text-[#1F2933]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
               {loadingHistory ? (
-                <div className="py-8 text-center text-xs font-mono text-[#737C73]">
-                  <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#39FF14]" />
+                <div className="py-8 text-center text-xs font-mono text-[#6B7280]">
+                  <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#2E7D32]" />
                   Fetching audit logs...
                 </div>
               ) : priceHistory.length === 0 ? (
-                <div className="py-8 text-center text-xs font-mono text-[#737C73]">
+                <div className="py-8 text-center text-xs font-mono text-[#6B7280]">
                   No historical rate revisions recorded yet for this material.
                 </div>
               ) : (
                 priceHistory.map((item, idx) => (
-                  <div key={item._id || idx} className="p-3 bg-[#111311] border border-[#202620] space-y-1.5 font-mono">
+                  <div key={item._id || idx} className="p-3 bg-[#F7F5F0] border border-[#FFFFFF] space-y-1.5 font-mono">
                     <div className="flex items-center justify-between">
-                      <div className="text-xs font-bold text-[#F4F6F1] flex items-center gap-2">
-                        <span className="text-[#737C73] line-through">₹{item.previousPrice}</span>
-                        <ArrowRight className="w-3 h-3 text-[#39FF14]" />
-                        <span className="text-[#39FF14]">₹{item.newPrice}</span>
+                      <div className="text-xs font-bold text-[#1F2933] flex items-center gap-2">
+                        <span className="text-[#6B7280] line-through">₹{item.previousPrice}</span>
+                        <ArrowRight className="w-3 h-3 text-[#2E7D32]" />
+                        <span className="text-[#2E7D32]">₹{item.newPrice}</span>
                       </div>
-                      <span className="text-[10px] text-[#737C73]">
+                      <span className="text-[10px] text-[#6B7280]">
                         {new Date(item.effectiveDate || item.createdAt).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#A2AAA0]">
-                      Reason: <span className="text-[#F4F6F1]">{item.reason || 'Rate adjustment'}</span>
+                    <div className="text-[11px] text-[#4B5563]">
+                      Reason: <span className="text-[#1F2933]">{item.reason || 'Rate adjustment'}</span>
                     </div>
-                    <div className="text-[10px] text-[#737C73] flex items-center gap-1 font-mono">
-                      <ShieldCheck className="w-3 h-3 text-[#39FF14]" /> Authorized by: {item.changedBy || 'Admin'}
+                    <div className="text-[10px] text-[#6B7280] flex items-center gap-1 font-mono">
+                      <ShieldCheck className="w-3 h-3 text-[#2E7D32]" /> Authorized by: {item.changedBy || 'Admin'}
                     </div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="pt-3 border-t border-[#202620] flex justify-end">
+            <div className="pt-3 border-t border-[#FFFFFF] flex justify-end">
               <button
                 onClick={() => setHistoryModalMat(null)}
                 className="btn-secondary px-4 py-2 text-xs font-mono uppercase tracking-wider"

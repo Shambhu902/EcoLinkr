@@ -3,7 +3,7 @@ const offerRepo = require('../repositories/offerRepository');
 
 class ListingService {
   async createListing(data, collectorInfo = {}) {
-    const collectorId = collectorInfo.id || data.collectorId;
+    const collectorId = collectorInfo.id;
     if (!collectorId) {
       throw new Error('Collector ID is required to create a listing.');
     }
@@ -13,8 +13,8 @@ class ListingService {
 
     const listing = await listingRepo.create({
       collectorId,
-      collectorName: collectorInfo.name || data.collectorName || 'EcoLinkr Collector',
-      collectorEmail: collectorInfo.email || data.collectorEmail,
+      collectorName: collectorInfo.name || 'EcoLinkr Collector',
+      collectorEmail: collectorInfo.email,
       collectorPhone: collectorInfo.phone || data.collectorPhone,
       title: data.title.trim(),
       categoryId: data.categoryId,
@@ -66,8 +66,9 @@ class ListingService {
 
     if (query.category) filter.categoryId = query.category;
     if (query.condition) filter.condition = query.condition;
-    if (query.city) filter['location.city'] = new RegExp(`^${query.city}$`, 'i');
-    if (query.state) filter['location.state'] = new RegExp(`^${query.state}$`, 'i');
+const esc = (v) => String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (query.city) filter['location.city'] = new RegExp(`^${esc(query.city)}$`, 'i');
+    if (query.state) filter['location.state'] = new RegExp(`^${esc(query.state)}$`, 'i');
 
     if (query.minWeight || query.maxWeight) {
       filter.weight = {};
@@ -76,12 +77,13 @@ class ListingService {
     }
 
     if (query.search) {
+      const q = esc(query.search);
       filter.$or = [
-        { title: { $regex: query.search, $options: 'i' } },
-        { description: { $regex: query.search, $options: 'i' } },
-        { categoryName: { $regex: query.search, $options: 'i' } },
-        { materialName: { $regex: query.search, $options: 'i' } },
-        { 'location.city': { $regex: query.search, $options: 'i' } },
+        { title: { $regex: q, $options: 'i' } },
+        { description: { $regex: q, $options: 'i' } },
+        { categoryName: { $regex: q, $options: 'i' } },
+        { materialName: { $regex: q, $options: 'i' } },
+        { 'location.city': { $regex: q, $options: 'i' } },
       ];
     }
 
@@ -96,12 +98,12 @@ class ListingService {
     return { listing, offers };
   }
 
-  async updateListing(id, updates, userId) {
+  async updateListing(id, updates, userId, role) {
     const listing = await listingRepo.findById(id);
     if (!listing) return null;
 
     // Ensure non-admin users can only update their own listings
-    if (userId && listing.collectorId !== userId) {
+    if (role !== 'ADMIN' && listing.collectorId !== userId) {
       throw new Error('Unauthorized to modify this listing.');
     }
 
@@ -128,6 +130,17 @@ class ListingService {
       if (updates[key] !== undefined) safeUpdates[key] = updates[key];
     }
 
+    // Owners may only publish a draft or move between draft/available; everything else is system-driven
+    if (safeUpdates.status !== undefined && !['DRAFT', 'AVAILABLE'].includes(safeUpdates.status)) {
+      throw new Error('Listing status can only be changed to DRAFT or AVAILABLE.');
+    }
+    if (safeUpdates.status && listing.status !== 'DRAFT' && listing.status !== safeUpdates.status) {
+      throw new Error(`Cannot change status of a ${listing.status} listing.`);
+    }
+    const { validateListingInput } = require('../validators/marketplaceValidators');
+    const check = validateListingInput({ title: listing.title, categoryId: listing.categoryId, ...safeUpdates });
+    if (!check.isValid) throw new Error(check.errors.join(' '));
+
     if (safeUpdates.status === 'AVAILABLE' && listing.status === 'DRAFT') {
       safeUpdates.publishedAt = new Date();
       safeUpdates.isDraft = false;
@@ -136,16 +149,22 @@ class ListingService {
     return listingRepo.updateById(id, safeUpdates);
   }
 
-  async cancelListing(id, userId) {
+  async cancelListing(id, userId, role) {
     const listing = await listingRepo.findById(id);
     if (!listing) return null;
 
-    if (userId && listing.collectorId !== userId) {
+    if (role !== 'ADMIN' && listing.collectorId !== userId) {
       throw new Error('Unauthorized to cancel this listing.');
     }
 
     if (listing.status === 'COMPLETED') {
       throw new Error('Cannot cancel an already completed listing.');
+    }
+    if (listing.status === 'TRANSACTION_PENDING') {
+      throw new Error('Cannot cancel a listing with an active transaction. Cancel the transaction first.');
+    }
+    if (listing.status === 'CANCELLED') {
+      return listing;
     }
 
     return listingRepo.updateById(id, { status: 'CANCELLED' });

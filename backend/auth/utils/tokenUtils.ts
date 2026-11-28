@@ -2,8 +2,14 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import crypto from 'crypto';
 import { IUserDocument } from '../models/User.js';
 
+const DEV_JWT_SECRET = 'ecolinkr_super_secret_jwt_key_2026_dev_env';
+
 function getJwtSecret(): string {
-  return process.env.JWT_SECRET || 'ecolinkr_super_secret_jwt_key_2026_dev_env';
+  const secret = process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === 'production' && (!secret || secret === DEV_JWT_SECRET || secret.length < 32)) {
+    throw new Error('JWT_SECRET must be set to a strong, unique value (>= 32 chars) in production.');
+  }
+  return secret || DEV_JWT_SECRET;
 }
 function getJwtExpiresIn(): string {
   return process.env.JWT_EXPIRES_IN || '7d';

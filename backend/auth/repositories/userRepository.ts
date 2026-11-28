@@ -21,7 +21,7 @@ export class UserRepository {
   }
 
   async updateById(id: string | Types.ObjectId, updates: Partial<IUserDocument>): Promise<IUserDocument | null> {
-    return User.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
+    return User.findByIdAndUpdate(id, { $set: updates }, { returnDocument: 'after', runValidators: true });
   }
 
   async findUsers(filter: Record<string, any>, sort = { createdAt: -1 }): Promise<IUserDocument[]> {
@@ -45,7 +45,7 @@ export class UserRepository {
     return RefreshToken.findOneAndUpdate(
       { token },
       { $set: { revokedAt: new Date(), revokedByIp: ipAddress } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 

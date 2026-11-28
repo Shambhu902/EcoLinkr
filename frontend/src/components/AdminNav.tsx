@@ -29,8 +29,8 @@ export default function AdminNav() {
   ];
 
   return (
-    <div className="w-full overflow-x-auto py-2 mb-6 border-b border-[#202620]">
-      <div className="flex items-center gap-1 bg-[#191D19] p-1 border border-[#202620] w-max min-w-full">
+    <div className="w-full overflow-x-auto py-2 mb-6 border-b border-[#FFFFFF]">
+      <div className="flex items-center gap-1 bg-[#EFEDE6] p-1 border border-[#FFFFFF] w-max min-w-full">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -40,8 +40,8 @@ export default function AdminNav() {
               href={item.href}
               className={`flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap border ${
                 isActive
-                  ? 'bg-[#39FF14] text-[#111311] font-bold border-[#39FF14]'
-                  : 'text-[#A2AAA0] hover:text-[#F4F6F1] hover:bg-[#202620] border-transparent'
+                  ? 'bg-[#2E7D32] text-white font-bold border-[#2E7D32]'
+                  : 'text-[#4B5563] hover:text-[#1F2933] hover:bg-[#FFFFFF] border-transparent'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
