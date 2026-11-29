@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const http = require('http');
+const https = require('https');
 const config = require('./config/env');
 const corsOptions = require('./config/cors');
 const requestIdMiddleware = require('./middleware/requestId');
@@ -47,13 +48,11 @@ app.get('/health', async (_req, res) => {
     return new Promise((resolve) => {
       try {
         const u = new URL(`${urlStr}/health`);
-        const req = http.get(
-          {
-            hostname: u.hostname,
-            port: u.port,
-            path: u.pathname,
-            timeout: 2500,
-          },
+        const client = u.protocol === 'https:' ? https : http;
+        // Render free-tier services can take a while to wake from sleep, so allow more than 2.5s.
+        const req = client.get(
+          u,
+          { timeout: 10000 },
           (resp) => {
             let data = '';
             resp.on('data', (chunk) => {
@@ -104,6 +103,14 @@ app.get('/health', async (_req, res) => {
 
 // 8. Mount Service Proxy Routes
 app.use('/api', proxyRoutes);
+
+app.get('/health', (_req, res) => {
+  res.json({
+    service: 'gateway',
+    status: 'running',
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // 9. Centralized Error Handler
 app.use((err, _req, res, _next) => {

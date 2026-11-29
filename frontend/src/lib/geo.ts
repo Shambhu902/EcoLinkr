@@ -1,9 +1,8 @@
 import { mapsApi } from '@/lib/api';
+import { API_BASE_URL } from '@/lib/config';
 
 /** Map style (tiles, fonts, sprites) is served by the backend maps service; no provider key in the browser. */
-export const MAP_STYLE_URL = `${
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-}/maps/style.json`;
+export const MAP_STYLE_URL = `${API_BASE_URL}/maps/style.json`;
 
 export interface LatLng {
   lat: number;

@@ -1,7 +1,8 @@
 const offerService = require('../services/offerService');
 const { validateOfferInput } = require('../validators/marketplaceValidators');
 
-const AUTH_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3000';
+const AUTH_URL = (process.env.AUTH_SERVICE_URL || '').replace(/\/+$/, '');
+if (!AUTH_URL) throw new Error('AUTH_SERVICE_URL must be set in the environment (.env).');
 
 /** Returns the recycler's verificationStatus, or null if the auth service can't be reached. */
 async function getRecyclerVerification(id) {
