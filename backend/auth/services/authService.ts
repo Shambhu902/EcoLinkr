@@ -13,7 +13,7 @@ export class AuthService {
   async register(
     data: any,
     clientInfo: { ip?: string; userAgent?: string } = {}
-  ): Promise<{ user: any; token: string; refreshToken: string; message: string }> {
+  ): Promise<{ email: string; message: string }> {
     const email = data.email.toLowerCase().trim();
     const existing = await userRepository.findByEmail(email);
     if (existing) {
@@ -76,17 +76,6 @@ export class AuthService {
       throw new Error('We could not send the verification email. Please check the address and try again.');
     }
 
-    const token = generateAccessToken(newUser);
-    const { token: refTokenString, expiresAt } = generateRefreshTokenString();
-
-    await userRepository.createRefreshToken({
-      userId: newUser._id as any,
-      token: refTokenString,
-      expiresAt,
-      createdByIp: clientInfo.ip,
-      userAgent: clientInfo.userAgent,
-    });
-
     await auditRepository.log({
       userId: newUser._id,
       userEmail: newUser.email,
@@ -97,17 +86,13 @@ export class AuthService {
       details: { role, verificationStatus },
     });
 
-    const userObj = newUser.toObject();
-    delete (userObj as any).password;
-    delete (userObj as any).emailVerificationToken;
-
     let message =
       role === 'RECYCLER'
         ? 'Recycler account registered. Verification is pending administrative review.'
         : 'Collector registered successfully.';
-    message += ' A verification code has been sent to your email.';
+    message += ' Enter the verification code sent to your email to activate your account.';
 
-    return { user: userObj, token, refreshToken: refTokenString, message };
+    return { email: newUser.email, message };
   }
 
   async registerAdmin(
@@ -197,6 +182,10 @@ export class AuthService {
 
     if (user.accountStatus === 'SUSPENDED') {
       throw new Error('Your account has been suspended. Please contact support.');
+    }
+
+    if (!user.isEmailVerified && user.role !== 'ADMIN') {
+      throw new Error('EMAIL_NOT_VERIFIED');
     }
 
     if (user.role === 'RECYCLER' && user.verificationStatus === 'SUSPENDED') {
@@ -378,11 +367,14 @@ export class AuthService {
     });
   }
 
-  async verifyEmail(emailRaw: string, otpRaw: string): Promise<boolean> {
+  async verifyEmail(
+    emailRaw: string,
+    otpRaw: string,
+    clientInfo: { ip?: string; userAgent?: string } = {}
+  ): Promise<{ user: any; token: string; refreshToken: string }> {
     const invalid = new Error('Verification code is invalid or expired.');
     const user = await userRepository.findByEmail(emailRaw);
-    if (!user) throw invalid;
-    if (user.isEmailVerified) return true;
+    if (!user || user.isEmailVerified) throw invalid;
 
     if (
       !user.emailVerificationToken ||
@@ -416,7 +408,20 @@ export class AuthService {
       action: 'EMAIL_VERIFIED',
     });
 
-    return true;
+    // Verification completes signup: start the session now
+    const token = generateAccessToken(user);
+    const { token: refTokenString, expiresAt } = generateRefreshTokenString();
+    await userRepository.createRefreshToken({
+      userId: user._id as any,
+      token: refTokenString,
+      expiresAt,
+      createdByIp: clientInfo.ip,
+      userAgent: clientInfo.userAgent,
+    });
+
+    const userObj = user.toObject();
+    delete (userObj as any).password;
+    return { user: userObj, token, refreshToken: refTokenString };
   }
 
   async resendEmailOtp(emailRaw: string): Promise<void> {

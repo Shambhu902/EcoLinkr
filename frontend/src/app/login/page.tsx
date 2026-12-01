@@ -57,6 +57,12 @@ function LoginForm() {
         router.push('/dashboard/collector');
       }
     } catch (err: any) {
+      if (err?.code === 'EMAIL_NOT_VERIFIED') {
+        const em = encodeURIComponent(err?.data?.email || identifier.trim());
+        toast.info('Please verify your email to continue.');
+        router.push(`/verify-email?email=${em}&resend=1`);
+        return;
+      }
       const raw: string = err?.message || '';
       const lower = raw.toLowerCase();
       let msg = raw || 'Invalid email or password. Please try again.';

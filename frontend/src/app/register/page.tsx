@@ -37,13 +37,11 @@ function RegisterForm() {
     }
 
     if (!emailOrPhone.trim()) {
-      errs.emailOrPhone = 'Please enter your email or phone number.';
+      errs.emailOrPhone = 'Please enter your email address.';
     } else {
       const clean = emailOrPhone.trim();
-      const isEmail = clean.includes('@');
-      const isPhone = /^[0-9+ ]{10,14}$/.test(clean);
-      if (!isEmail && !isPhone) {
-        errs.emailOrPhone = 'Enter a valid email address or 10-digit phone number.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+        errs.emailOrPhone = 'Enter a valid email address — we send a verification code to it.';
       }
     }
 
@@ -67,9 +65,8 @@ function RegisterForm() {
 
     try {
       const trimmed = emailOrPhone.trim();
-      const isEmail = trimmed.includes('@');
-      const email = isEmail ? trimmed : `${trimmed.replace(/[^0-9]/g, '')}@collector.ecolinkr.in`;
-      const phone = isEmail ? '' : trimmed;
+      const email = trimmed;
+      const phone = '';
 
       const payload: any = {
         name: name.trim(),
@@ -84,13 +81,9 @@ function RegisterForm() {
         payload.companyName = name.trim();
       }
 
-      const user = await register(payload);
-      toast.success('Account created! Welcome to EcoLinkr.');
-      if (user.role === 'RECYCLER') {
-        router.push('/dashboard/recycler');
-      } else {
-        router.push('/dashboard/collector');
-      }
+      const result = await register(payload);
+      toast.success('We emailed you a 6-digit verification code.');
+      router.push(`/verify-email?email=${encodeURIComponent(result.email)}`);
     } catch (err: any) {
       const raw: string = err?.message || '';
       const msg = /exist|already|duplicate|registered/i.test(raw)
@@ -179,12 +172,12 @@ function RegisterForm() {
               className="block text-sm font-medium"
               style={{ color: 'var(--auth-text-primary)' }}
             >
-              Phone or Email
+              Email Address
             </label>
             <input
               id="register-emailOrPhone"
               name="emailOrPhone"
-              type="text"
+              type="email"
               autoComplete="email"
               required
               value={emailOrPhone}
@@ -192,7 +185,7 @@ function RegisterForm() {
                 setEmailOrPhone(e.target.value);
                 if (fieldErrors.emailOrPhone) setFieldErrors((prev) => ({ ...prev, emailOrPhone: undefined }));
               }}
-              placeholder="e.g. 9876543210 or name@example.com"
+              placeholder="name@example.com"
               className="auth-input w-full px-3.5 text-base"
               aria-invalid={!!fieldErrors.emailOrPhone}
               aria-describedby={fieldErrors.emailOrPhone ? 'email-error' : undefined}

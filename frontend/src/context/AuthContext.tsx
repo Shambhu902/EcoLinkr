@@ -52,7 +52,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: any) => Promise<User>;
-  register: (data: any) => Promise<User>;
+  register: (data: any) => Promise<{ email: string }>;
+  verifyEmail: (email: string, otp: string) => Promise<User>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   isCollector: boolean;
@@ -130,24 +131,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (data: any): Promise<User> => {
-    setIsLoading(true);
-    try {
-      const response: any = await authApi.register(data);
-      if (response.success && response.token) {
-        setToken(response.token);
-        setUser(response.user);
-        localStorage.setItem('ecolinkr_token', response.token);
-        if (response.refreshToken) {
-          localStorage.setItem('ecolinkr_refresh_token', response.refreshToken);
-        }
-        localStorage.setItem('ecolinkr_user', JSON.stringify(response.user));
-        return response.user;
-      }
-      throw new Error(response.message || 'Registration failed');
-    } finally {
-      setIsLoading(false);
+  // Signup no longer logs in: the account is created and a code is emailed; verifyEmail starts the session.
+  const register = async (data: any): Promise<{ email: string }> => {
+    const response: any = await authApi.register(data);
+    if (response.success) {
+      return { email: response.email || String(data.email || '') };
     }
+    throw new Error(response.message || 'Registration failed');
+  };
+
+  const verifyEmail = async (email: string, otp: string): Promise<User> => {
+    const response: any = await authApi.verifyEmail({ email, otp });
+    if (response.success && response.token) {
+      setToken(response.token);
+      setUser(response.user);
+      localStorage.setItem('ecolinkr_token', response.token);
+      if (response.refreshToken) {
+        localStorage.setItem('ecolinkr_refresh_token', response.refreshToken);
+      }
+      localStorage.setItem('ecolinkr_user', JSON.stringify(response.user));
+      return response.user;
+    }
+    throw new Error(response.message || 'Verification failed');
   };
 
   const logout = () => {
@@ -189,6 +194,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         register,
+        verifyEmail,
         logout,
         refreshUser,
         isCollector,

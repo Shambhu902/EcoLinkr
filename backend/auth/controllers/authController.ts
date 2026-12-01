@@ -26,20 +26,11 @@ export class AuthController {
 
       const result = await authService.register(req.body, clientInfo);
 
-      // Set refresh token in secure HTTP-only cookie if supported
-      res.cookie('refreshToken', result.refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-      });
-
       res.status(201).json({
         success: true,
+        requiresVerification: true,
+        email: result.email,
         message: result.message,
-        token: result.token,
-        refreshToken: result.refreshToken,
-        user: result.user,
       });
     } catch (error: any) {
       const statusCode = error.message.includes('already exists') ? 409 : error.message.includes('verification email') ? 502 : 500;
@@ -100,6 +91,15 @@ export class AuthController {
         user: result.user,
       });
     } catch (error: any) {
+      if (error.message === 'EMAIL_NOT_VERIFIED') {
+        res.status(403).json({
+          success: false,
+          code: 'EMAIL_NOT_VERIFIED',
+          email: String(req.body?.email || '').toLowerCase().trim(),
+          message: 'Please verify your email address to continue.',
+        });
+        return;
+      }
       const isAuthErr = error.message.includes('Invalid email') || error.message.includes('suspended');
       res.status(isAuthErr ? 401 : 500).json({ success: false, message: error.message });
     }
@@ -217,8 +217,25 @@ export class AuthController {
         res.status(400).json({ success: false, message: 'Email and a 6-digit verification code are required.' });
         return;
       }
-      await authService.verifyEmail(email, String(otp));
-      res.json({ success: true, message: 'Email successfully verified.' });
+      const result = await authService.verifyEmail(email, String(otp), {
+        ip: req.ip || (req.headers['x-forwarded-for'] as string),
+        userAgent: req.headers['user-agent'],
+      });
+
+      res.cookie('refreshToken', result.refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 30 * 24 * 60 * 60 * 1000,
+      });
+
+      res.json({
+        success: true,
+        message: 'Email verified. Welcome to EcoLinkr!',
+        token: result.token,
+        refreshToken: result.refreshToken,
+        user: result.user,
+      });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
     }

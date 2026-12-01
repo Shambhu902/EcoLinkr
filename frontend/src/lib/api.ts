@@ -80,7 +80,10 @@ api.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new Error(message));
+    const err: any = new Error(message);
+    err.code = (error.response?.data as any)?.code;
+    err.data = error.response?.data;
+    return Promise.reject(err);
   }
 );
 
@@ -100,7 +103,8 @@ export const authApi = {
   forgotPassword: (data: { email: string }) => api.post('/auth/forgot-password', data),
   resetPassword: (data: { email: string; otp: string; newPassword: string }) => api.post('/auth/reset-password', data),
   changePassword: (data: { currentPassword: string; newPassword: string }) => api.post('/auth/change-password', data),
-  verifyEmail: (data: { token: string }) => api.post('/auth/verify-email', data),
+  verifyEmail: (data: { email: string; otp: string }) => api.post('/auth/verify-email', data),
+  resendOtp: (data: { email: string }) => api.post('/auth/resend-otp', data),
   getUsers: (params?: any) => api.get('/auth/users', { params }),
   getPendingRecyclers: () => api.get('/auth/recyclers/pending'),
   verifyRecycler: (id: string, data: { status: string; notes?: string }) =>

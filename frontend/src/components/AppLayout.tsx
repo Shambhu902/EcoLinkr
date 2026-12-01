@@ -6,7 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { DarkBackdrop } from '@/components/ui/DarkBackdrop';
 
-const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email'];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
