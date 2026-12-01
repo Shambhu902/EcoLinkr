@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { LogoIcon } from '@/components/ui/Logo';
 import {
-  Recycle,
   LayoutDashboard,
   ShoppingBag,
   BookOpen,
@@ -43,9 +43,7 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo - Sharp Rectangular Industrial Styling */}
           <NextLink href="/" className="flex items-center space-x-3 group">
-            <div className="w-9 h-9 bg-[#2E7D32] flex items-center justify-center transition-transform group-hover:scale-105 border border-[#2E7D32]">
-              <Recycle className="w-5 h-5 text-white" />
-            </div>
+            <LogoIcon className="h-9 transition-transform group-hover:scale-105" />
             <div className="flex flex-col">
               <span className="text-lg font-black tracking-tight text-[#1F2933] flex items-center gap-1 font-mono">
                 ECO<span className="text-[#2E7D32]">LINKR</span>

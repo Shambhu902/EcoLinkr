@@ -17,6 +17,8 @@ export interface IUserDocument extends Document {
   isEmailVerified: boolean;
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
+  emailOtpAttempts?: number;
+  emailOtpLastSentAt?: Date;
 
   address?: {
     street?: string;
@@ -97,6 +99,8 @@ const UserSchema = new Schema<IUserDocument>(
     isEmailVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String },
     emailVerificationExpires: { type: Date },
+    emailOtpAttempts: { type: Number, default: 0 },
+    emailOtpLastSentAt: { type: Date },
 
     address: {
       street: { type: String, default: '' },

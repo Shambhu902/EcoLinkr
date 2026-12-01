@@ -1,5 +1,6 @@
 'use client';
 
+import { SkeletonTable } from '@/components/ui/Skeleton';
 import React, { useState, useEffect } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -132,10 +133,7 @@ export default function RecyclerOffersPage() {
       </div>
 
       {loading ? (
-        <div className="card p-12 text-center text-[#6B7280] text-xs font-mono uppercase tracking-wider bg-[#EFEDE6] border border-[#FFFFFF]">
-          <Spinner className="w-5 h-5 mx-auto mb-2 text-[#2E7D32]" />
-          Loading submitted offers...
-        </div>
+        <SkeletonTable rows={5} cols={5} />
       ) : offers.length === 0 ? (
         <div className="card p-12 text-center space-y-3 bg-[#EFEDE6] border border-[#FFFFFF]">
           <Send className="w-8 h-8 text-[#6B7280] mx-auto opacity-50" />

@@ -1,10 +1,12 @@
 'use client';
 
+import { Skeleton } from '@/components/ui/Skeleton';
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Recycle, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { LogoIcon } from '@/components/ui/Logo';
+import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import { toast } from '@/lib/toast';
 
 function RegisterForm() {
@@ -107,9 +109,7 @@ function RegisterForm() {
         {/* Wordmark & Header */}
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: 'var(--auth-accent)' }}>
-              <Recycle className="w-5 h-5" />
-            </div>
+            <LogoIcon className="h-8" />
             <span className="text-xl font-bold tracking-tight font-mono" style={{ color: 'var(--auth-text-primary)' }}>
               Eco<span style={{ color: 'var(--auth-accent)' }}>Linkr</span>
             </span>
@@ -330,8 +330,14 @@ function RegisterForm() {
 export default function RegisterPage() {
   return (
     <Suspense fallback={
-      <div className="flex-1 flex items-center justify-center" style={{ minHeight: '100dvh' }}>
-        <Loader2 className="w-6 h-6 animate-spin text-[#2E7D32]" />
+      <div className="flex-1 flex items-center justify-center p-4" style={{ minHeight: '100dvh' }}>
+        <div className="auth-card p-8 w-full space-y-4">
+          <Skeleton className="h-8 w-40 mx-auto" />
+          <Skeleton className="h-6 w-2/3 mx-auto" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
       </div>
     }>
       <RegisterForm />

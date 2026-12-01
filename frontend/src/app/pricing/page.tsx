@@ -1,5 +1,6 @@
 'use client';
 
+import { Skeleton } from '@/components/ui/Skeleton';
 import React, { useState, useEffect } from 'react';
 import NextLink from 'next/link';
 import { catalogApi } from '@/lib/api';
@@ -181,10 +182,10 @@ export default function PricingPage() {
             <tbody className="divide-y divide-[#FFFFFF]">
               {loading && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-[#6B7280]">
-                    <span className="inline-flex items-center gap-2 text-xs font-mono">
-                      <Spinner /> Loading pricing...
-                    </span>
+                  <td colSpan={6} className="px-5 py-4">
+                    <div className="space-y-3" role="status" aria-label="Loading pricing">
+                      {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
+                    </div>
                   </td>
                 </tr>
               )}

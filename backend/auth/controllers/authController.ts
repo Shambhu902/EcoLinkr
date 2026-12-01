@@ -208,15 +208,30 @@ export class AuthController {
 
   async verifyEmail(req: Request, res: Response): Promise<void> {
     try {
-      const { token } = req.body;
-      if (!token) {
-        res.status(400).json({ success: false, message: 'Verification token is required.' });
+      const { email, otp } = req.body;
+      if (!email || typeof email !== 'string' || !otp || !/^\d{6}$/.test(String(otp).trim())) {
+        res.status(400).json({ success: false, message: 'Email and a 6-digit verification code are required.' });
         return;
       }
-      await authService.verifyEmail(token);
+      await authService.verifyEmail(email, String(otp));
       res.json({ success: true, message: 'Email successfully verified.' });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async resendEmailOtp(req: Request, res: Response): Promise<void> {
+    try {
+      const { email } = req.body;
+      if (!email || typeof email !== 'string') {
+        res.status(400).json({ success: false, message: 'Email is required.' });
+        return;
+      }
+      await authService.resendEmailOtp(email);
+      res.json({ success: true, message: 'If the account exists and is unverified, a new code has been sent.' });
+    } catch (error: any) {
+      const status = error.message.includes('wait') ? 429 : 500;
+      res.status(status).json({ success: false, message: error.message });
     }
   }
 
