@@ -3,35 +3,61 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import NextLink from 'next/link';
-import { Recycle, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { LogoIcon } from '@/components/ui/Logo';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from '@/lib/toast';
 import { authApi } from '@/lib/api';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const tokenFromUrl = searchParams.get('token') || '';
+  const emailFromUrl = searchParams.get('email') || '';
   const router = useRouter();
 
-  const [token, setToken] = useState(tokenFromUrl);
+  const [email, setEmail] = useState(emailFromUrl);
+  const [otp, setOtp] = useState('');
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<{ token?: string; newPassword?: string; confirmPassword?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; otp?: string; newPassword?: string; confirmPassword?: string }>({});
 
   useEffect(() => {
-    if (tokenFromUrl) {
-      setToken(tokenFromUrl);
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const handleResend = async () => {
+    if (!email.trim()) {
+      setFieldErrors((p) => ({ ...p, email: 'Enter your email first.' }));
+      return;
     }
-  }, [tokenFromUrl]);
+    setResending(true);
+    setErrorMsg('');
+    try {
+      await authApi.forgotPassword({ email: email.trim() });
+      toast.success('A new code has been sent if the account exists.');
+      setCooldown(60);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Could not resend the code.');
+    } finally {
+      setResending(false);
+    }
+  };
 
   const validate = () => {
-    const errs: { token?: string; newPassword?: string; confirmPassword?: string } = {};
+    const errs: { email?: string; otp?: string; newPassword?: string; confirmPassword?: string } = {};
 
-    if (!token.trim()) {
-      errs.token = 'Reset token is required.';
+    if (!email.trim()) {
+      errs.email = 'Email is required.';
+    }
+    if (!/^\d{6}$/.test(otp.trim())) {
+      errs.otp = 'Enter the 6-digit code from your email.';
     }
 
     if (!newPassword) {
@@ -58,15 +84,15 @@ function ResetPasswordForm() {
     setIsLoading(true);
 
     try {
-      const res: any = await authApi.resetPassword({ token: token.trim(), newPassword });
+      const res: any = await authApi.resetPassword({ email: email.trim(), otp: otp.trim(), newPassword });
       setSuccessMsg(res.message || 'Password successfully reset! Redirecting to sign in...');
       toast.success('Password reset successfully. Please sign in.');
       setTimeout(() => {
         router.push('/login');
       }, 2000);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to reset password. The token may be expired.');
-      toast.error(err.message || 'Failed to reset password. The token may be expired.');
+      setErrorMsg(err.message || 'Failed to reset password. The code may be expired.');
+      toast.error(err.message || 'Failed to reset password. The code may be expired.');
     } finally {
       setIsLoading(false);
     }
@@ -78,9 +104,7 @@ function ResetPasswordForm() {
         {/* Wordmark & Header */}
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ backgroundColor: 'var(--auth-accent)' }}>
-              <Recycle className="w-5 h-5" />
-            </div>
+            <LogoIcon className="h-8" />
             <span className="text-xl font-bold tracking-tight font-mono" style={{ color: 'var(--auth-text-primary)' }}>
               Eco<span style={{ color: 'var(--auth-accent)' }}>Linkr</span>
             </span>
@@ -89,7 +113,7 @@ function ResetPasswordForm() {
             Set new password
           </h1>
           <p className="text-sm" style={{ color: 'var(--auth-text-secondary)' }}>
-            Enter your reset token and chosen password
+            Enter the 6-digit code we emailed you and choose a new password
           </p>
         </div>
 
@@ -126,35 +150,64 @@ function ResetPasswordForm() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {/* Token */}
+          {/* Email */}
           <div className="space-y-1.5">
-            <label
-              htmlFor="reset-token"
-              className="block text-sm font-medium"
-              style={{ color: 'var(--auth-text-primary)' }}
-            >
-              Reset Token
+            <label htmlFor="reset-email" className="block text-sm font-medium" style={{ color: 'var(--auth-text-primary)' }}>
+              Email Address
             </label>
             <input
-              id="reset-token"
-              name="token"
-              type="text"
+              id="reset-email"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
-              value={token}
+              value={email}
               onChange={(e) => {
-                setToken(e.target.value);
-                if (fieldErrors.token) setFieldErrors((prev) => ({ ...prev, token: undefined }));
+                setEmail(e.target.value);
+                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              placeholder="Paste your reset token"
-              className="auth-input w-full px-3.5 text-base font-mono"
-              aria-invalid={!!fieldErrors.token}
-              aria-describedby={fieldErrors.token ? 'token-error' : undefined}
+              placeholder="name@example.com"
+              className="auth-input w-full px-3.5 text-base"
+              aria-invalid={!!fieldErrors.email}
             />
-            {fieldErrors.token && (
-              <p id="token-error" className="text-xs" style={{ color: 'var(--auth-error-text)' }}>
-                {fieldErrors.token}
-              </p>
-            )}
+            {fieldErrors.email && <p className="text-xs" style={{ color: 'var(--auth-error-text)' }}>{fieldErrors.email}</p>}
+          </div>
+
+          {/* OTP */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor="reset-otp" className="block text-sm font-medium" style={{ color: 'var(--auth-text-primary)' }}>
+                6-digit code
+              </label>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || cooldown > 0}
+                className="text-xs font-semibold hover:underline disabled:opacity-50 disabled:no-underline"
+                style={{ color: 'var(--auth-accent)' }}
+              >
+                {resending ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+              </button>
+            </div>
+            <input
+              id="reset-otp"
+              name="otp"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              required
+              value={otp}
+              onChange={(e) => {
+                setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
+                if (fieldErrors.otp) setFieldErrors((prev) => ({ ...prev, otp: undefined }));
+              }}
+              placeholder="000000"
+              className="auth-input w-full px-3.5 text-xl font-mono tracking-[0.5em] text-center"
+              aria-invalid={!!fieldErrors.otp}
+              aria-describedby={fieldErrors.otp ? 'otp-error' : undefined}
+            />
+            {fieldErrors.otp && <p id="otp-error" className="text-xs" style={{ color: 'var(--auth-error-text)' }}>{fieldErrors.otp}</p>}
           </div>
 
           {/* New Password */}
@@ -268,8 +321,13 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="flex-1 flex items-center justify-center" style={{ minHeight: '100dvh' }}>
-        <Loader2 className="w-6 h-6 animate-spin text-[#2E7D32]" />
+      <div className="flex-1 flex items-center justify-center p-4" style={{ minHeight: '100dvh' }}>
+        <div className="auth-card p-8 w-full space-y-4">
+          <Skeleton className="h-8 w-40 mx-auto" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
       </div>
     }>
       <ResetPasswordForm />

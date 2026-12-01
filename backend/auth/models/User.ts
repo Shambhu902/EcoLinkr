@@ -66,6 +66,8 @@ export interface IUserDocument extends Document {
   // Security & recovery
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
+  resetOtpAttempts?: number;
+  resetOtpLastSentAt?: Date;
   lastLoginAt?: Date;
   tokenVersion: number;
 
@@ -159,6 +161,8 @@ const UserSchema = new Schema<IUserDocument>(
     // Security & recovery
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
+    resetOtpAttempts: { type: Number, default: 0 },
+    resetOtpLastSentAt: { type: Date },
     lastLoginAt: { type: Date },
     tokenVersion: { type: Number, default: 0 },
   },

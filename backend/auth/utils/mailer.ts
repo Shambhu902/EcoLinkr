@@ -16,19 +16,31 @@ function getTransporter(): Transporter {
   return transporter;
 }
 
-export async function sendOtpEmail(to: string, name: string, otp: string, ttlMinutes: number): Promise<void> {
+export async function sendOtpEmail(
+  to: string,
+  name: string,
+  otp: string,
+  ttlMinutes: number,
+  purpose: 'verify' | 'reset' = 'verify'
+): Promise<void> {
+  const reset = purpose === 'reset';
+  const subject = reset ? 'Your EcoLinkr password reset code' : 'Your EcoLinkr verification code';
+  const intro = reset ? 'Use this code to reset your password:' : 'Use this code to verify your email address:';
+  const outro = reset
+    ? 'If you did not request a password reset, you can ignore this email — your password will not change.'
+    : 'If you did not create an account, you can ignore this email.';
   const safeName = name.replace(/[<>&"']/g, '');
   await getTransporter().sendMail({
     from: `"EcoLinkr" <${process.env.EMAIL_USER}>`,
     to,
-    subject: 'Your EcoLinkr verification code',
-    text: `Hi ${safeName},\n\nYour EcoLinkr verification code is ${otp}. It expires in ${ttlMinutes} minutes.\n\nIf you did not create an account, you can ignore this email.`,
+    subject,
+    text: `Hi ${safeName},\n\n${intro} ${otp}\n\nIt expires in ${ttlMinutes} minutes. ${outro}`,
     html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
       <h2 style="color:#15803d">EcoLinkr</h2>
       <p>Hi ${safeName},</p>
-      <p>Use this code to verify your email address:</p>
+      <p>${intro}</p>
       <p style="font-size:32px;letter-spacing:8px;font-weight:bold;margin:24px 0">${otp}</p>
-      <p>It expires in ${ttlMinutes} minutes. If you did not create an account, you can ignore this email.</p>
+      <p>It expires in ${ttlMinutes} minutes. ${outro}</p>
     </div>`,
   });
 }
