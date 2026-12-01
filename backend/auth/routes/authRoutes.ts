@@ -28,6 +28,7 @@ router.post('/change-password', authenticate, (req, res) => authController.chang
 
 // Email & Phone Verification
 router.post('/verify-email', (req, res) => authController.verifyEmail(req, res));
+router.post('/resend-otp', (req, res) => authController.resendEmailOtp(req, res));
 
 // User Profile
 router.get('/profile', authenticate, (req, res) => userController.getProfile(req, res));

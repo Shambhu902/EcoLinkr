@@ -365,3 +365,21 @@ tr:hover td {
 .dark-surface a:hover { color: #81C784 !important; }
 
 .btn-primary:disabled, .btn-secondary:disabled { cursor: not-allowed; }
+
+/* Skeleton shimmer */
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #E8E5DD 25%, #F3F1EA 50%, #E8E5DD 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* Indeterminate progress bar */
+@keyframes indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.indeterminate-bar { animation: indeterminate 1.2s ease-in-out infinite; }

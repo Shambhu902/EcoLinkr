@@ -1,7 +1,12 @@
 import { userRepository } from '../repositories/userRepository.js';
 import { auditRepository } from '../repositories/auditRepository.js';
 import { generateAccessToken, generateRefreshTokenString } from '../utils/tokenUtils.js';
-import { hashToken, generateRandomToken } from '../utils/passwordUtils.js';
+import { hashToken, generateRandomToken, generateOtp, safeEqual } from '../utils/passwordUtils.js';
+import { sendOtpEmail } from '../utils/mailer.js';
+
+const OTP_TTL_MINUTES = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 import { IUserDocument } from '../models/User.js';
 
 export class AuthService {
@@ -18,9 +23,9 @@ export class AuthService {
     const role = data.role === 'RECYCLER' ? 'RECYCLER' : 'COLLECTOR';
     const verificationStatus = role === 'RECYCLER' ? 'PENDING' : 'VERIFIED';
 
-    // Generate email verification token
-    const emailToken = generateRandomToken(16);
-    const emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    // Generate email verification OTP (stored hashed)
+    const otp = generateOtp();
+    const emailVerificationExpires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
 
     const newUser = await userRepository.create({
       name: data.name.trim(),
@@ -51,9 +56,19 @@ export class AuthService {
       serviceRadiusKm: Number(data.serviceRadiusKm) || 30,
       verificationStatus,
       isEmailVerified: false,
-      emailVerificationToken: hashToken(emailToken),
+      emailVerificationToken: hashToken(otp),
       emailVerificationExpires,
+      emailOtpAttempts: 0,
+      emailOtpLastSentAt: new Date(),
     });
+
+    let otpSent = true;
+    try {
+      await sendOtpEmail(newUser.email, newUser.name, otp, OTP_TTL_MINUTES);
+    } catch (err) {
+      otpSent = false;
+      console.error('Failed to send verification OTP:', err);
+    }
 
     const token = generateAccessToken(newUser);
     const { token: refTokenString, expiresAt } = generateRefreshTokenString();
@@ -80,10 +95,13 @@ export class AuthService {
     delete (userObj as any).password;
     delete (userObj as any).emailVerificationToken;
 
-    const message =
+    let message =
       role === 'RECYCLER'
         ? 'Recycler account registered. Verification is pending administrative review.'
         : 'Collector registered successfully.';
+    message += otpSent
+      ? ' A verification code has been sent to your email.'
+      : ' We could not send the verification code; please request a new one.';
 
     return { user: userObj, token, refreshToken: refTokenString, message };
   }
@@ -342,21 +360,35 @@ export class AuthService {
     });
   }
 
-  async verifyEmail(tokenRaw: string): Promise<boolean> {
-    const hashed = hashToken(tokenRaw);
-    const users = await userRepository.findUsers({
-      emailVerificationToken: hashed,
-      emailVerificationExpires: { $gt: new Date() },
-    });
+  async verifyEmail(emailRaw: string, otpRaw: string): Promise<boolean> {
+    const invalid = new Error('Verification code is invalid or expired.');
+    const user = await userRepository.findByEmail(emailRaw);
+    if (!user) throw invalid;
+    if (user.isEmailVerified) return true;
 
-    if (!users || users.length === 0) {
-      throw new Error('Email verification link is invalid or expired.');
+    if (
+      !user.emailVerificationToken ||
+      !user.emailVerificationExpires ||
+      user.emailVerificationExpires.getTime() <= Date.now()
+    ) {
+      throw invalid;
     }
 
-    const user = users[0];
+    if ((user.emailOtpAttempts || 0) >= OTP_MAX_ATTEMPTS) {
+      throw new Error('Too many incorrect attempts. Please request a new code.');
+    }
+
+    if (!safeEqual(user.emailVerificationToken, hashToken(String(otpRaw).trim()))) {
+      user.emailOtpAttempts = (user.emailOtpAttempts || 0) + 1;
+      await user.save();
+      throw invalid;
+    }
+
     user.isEmailVerified = true;
     user.emailVerificationToken = undefined;
     user.emailVerificationExpires = undefined;
+    user.emailOtpAttempts = 0;
+    user.emailOtpLastSentAt = undefined;
     await user.save();
 
     await auditRepository.log({
@@ -366,6 +398,34 @@ export class AuthService {
     });
 
     return true;
+  }
+
+  async resendEmailOtp(emailRaw: string): Promise<void> {
+    // Always resolve silently for unknown/verified accounts to avoid user enumeration
+    const user = await userRepository.findByEmail(emailRaw);
+    if (!user || user.isEmailVerified) return;
+
+    if (
+      user.emailOtpLastSentAt &&
+      Date.now() - user.emailOtpLastSentAt.getTime() < OTP_RESEND_COOLDOWN_MS
+    ) {
+      throw new Error('Please wait a minute before requesting another code.');
+    }
+
+    const otp = generateOtp();
+    user.emailVerificationToken = hashToken(otp);
+    user.emailVerificationExpires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
+    user.emailOtpAttempts = 0;
+    user.emailOtpLastSentAt = new Date();
+    await user.save();
+
+    await sendOtpEmail(user.email, user.name, otp, OTP_TTL_MINUTES);
+
+    await auditRepository.log({
+      userId: user._id,
+      userEmail: user.email,
+      action: 'EMAIL_OTP_RESENT',
+    });
   }
 
 }

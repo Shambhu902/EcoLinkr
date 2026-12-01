@@ -1,5 +1,6 @@
 'use client';
 
+import { SkeletonTable } from '@/components/ui/Skeleton';
 import React, { useState, useEffect } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -224,7 +225,7 @@ export default function RecyclerPricingPage() {
             </h3>
 
             {loading ? (
-              <div className="text-center py-8 text-xs font-mono text-[#6B7280] uppercase tracking-wider"><Spinner className="w-5 h-5 mx-auto mb-2 text-[#2E7D32]" />Loading rates...</div>
+              <SkeletonTable rows={5} cols={3} />
             ) : activeRules.length === 0 ? (
               <div className="text-center py-8 text-xs font-mono text-[#6B7280]">
                 No custom pricing overrides configured yet. Standard platform catalog rates are active.

@@ -1,5 +1,6 @@
 'use client';
 
+import { Skeleton } from '@/components/ui/Skeleton';
 import React, { useState, useEffect } from 'react';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -203,9 +204,10 @@ export default function AdminMarketplacePage() {
           <tbody className="divide-y divide-[#FFFFFF]">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-5 py-12 text-center text-xs font-mono text-[#6B7280]">
-                  <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-2 text-[#2E7D32]" />
-                  Loading marketplace listings...
+                <td colSpan={6} className="px-5 py-4" role="status" aria-label="Loading marketplace listings">
+                  <div className="space-y-3">
+                    {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
+                  </div>
                 </td>
               </tr>
             ) : filteredListings.length === 0 ? (

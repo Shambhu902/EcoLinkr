@@ -2,7 +2,8 @@
 
 import React from 'react';
 import NextLink from 'next/link';
-import { Recycle, ShieldCheck, Cpu, Leaf } from 'lucide-react';
+import { LogoIcon } from '@/components/ui/Logo';
+import { ShieldCheck, Cpu, Leaf } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -12,9 +13,7 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-[#2E7D32] flex items-center justify-center border border-[#2E7D32]">
-                <Recycle className="w-4 h-4 text-white" />
-              </div>
+              <LogoIcon className="h-8" />
               <span className="text-lg font-black tracking-tight text-[#1F2933] font-mono">
                 ECO<span className="text-[#2E7D32]">LINKR</span>
               </span>
