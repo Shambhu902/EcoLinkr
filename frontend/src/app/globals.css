@@ -35,20 +35,22 @@ body:not(:has(.auth-root)) *::after {
 
 /* Auth Pages Theme Tokens & Isolated Styling */
 .auth-root {
-  --auth-bg: #F7F5F0;
-  --auth-card-bg: #FFFFFF;
-  --auth-text-primary: #1F2933;
-  --auth-text-secondary: #4B5563;
+  --auth-bg: #0B1220;
+  --auth-card-bg: #111827;
+  --auth-text-primary: #F9FAFB;
+  --auth-text-secondary: #9CA3AF;
   --auth-text-muted: #6B7280;
-  --auth-border: #E5E7EB;
-  --auth-accent: #2E7D32;
-  --auth-accent-hover: #1B5E20;
-  --auth-accent-light: #E8F5E9;
-  --auth-error-bg: #FEF2F2;
-  --auth-error-border: #FCA5A5;
-  --auth-error-text: #DC2626;
+  --auth-border: #243041;
+  --auth-accent: #4CAF50;
+  --auth-accent-hover: #388E3C;
+  --auth-accent-light: rgba(76, 175, 80, 0.12);
+  --auth-error-bg: rgba(220, 38, 38, 0.12);
+  --auth-error-border: rgba(248, 113, 113, 0.45);
+  --auth-error-text: #FCA5A5;
 
   background-color: var(--auth-bg) !important;
+  background-image: radial-gradient(circle at 20% 0%, rgba(46, 125, 50, 0.18), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(17, 24, 39, 0.9), transparent 50%) !important;
   color: var(--auth-text-primary) !important;
   min-height: 100dvh;
   width: 100%;
@@ -58,13 +60,13 @@ body:not(:has(.auth-root)) *::after {
   background-color: var(--auth-card-bg) !important;
   border: 1px solid var(--auth-border) !important;
   border-radius: 16px !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 10px 40px -8px rgba(0, 0, 0, 0.6) !important;
   max-width: 420px;
   width: 100%;
 }
 
 .auth-input {
-  background-color: #FFFFFF !important;
+  background-color: #0B1220 !important;
   border: 1px solid var(--auth-border) !important;
   border-radius: 8px !important;
   color: var(--auth-text-primary) !important;
@@ -77,7 +79,7 @@ body:not(:has(.auth-root)) *::after {
 .auth-input:focus-visible {
   outline: none !important;
   border-color: var(--auth-accent) !important;
-  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2) !important;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.25) !important;
 }
 
 .auth-btn-primary {
@@ -383,3 +385,19 @@ tr:hover td {
 /* Indeterminate progress bar */
 @keyframes indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .indeterminate-bar { animation: indeterminate 1.2s ease-in-out infinite; }
+
+.auth-root .skeleton {
+  background: linear-gradient(90deg, #1F2937 25%, #2B3748 50%, #1F2937 75%);
+  background-size: 200% 100%;
+}
+
+/* Dark panels & extended remaps for dark surfaces */
+.dark-panel {
+  background-color: #0F172A !important;
+  background-image: radial-gradient(circle at 85% 0%, rgba(46, 125, 50, 0.22), transparent 55%);
+}
+.dark-surface .bg-\[\#FFFFFF\] { background-color: #1F2937 !important; }
+.dark-surface .hover\:bg-\[\#EFEDE6\]:hover { background-color: #1F2937 !important; }
+.dark-surface .text-\[\#2E7D32\].font-bold { color: #81C784 !important; }
+.dark-surface .hover\:text-\[\#1F2933\]:hover { color: #F9FAFB !important; }
+.dark-surface .hover\:border-\[\#E8E5DD\]:hover { border-color: #374151 !important; }

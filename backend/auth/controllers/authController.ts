@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { authService } from '../services/authService.js';
-import { validateRegistration, validateLogin, validatePasswordReset } from '../validators/authValidators.js';
+import { validateRegistration, validateLogin } from '../validators/authValidators.js';
 
 export class AuthController {
   async register(req: Request, res: Response): Promise<void> {
@@ -156,31 +156,35 @@ export class AuthController {
   async forgotPassword(req: Request, res: Response): Promise<void> {
     try {
       const { email } = req.body;
-      if (!email) {
+      if (!email || typeof email !== 'string') {
         res.status(400).json({ success: false, message: 'Email is required.' });
         return;
       }
 
-      const result = await authService.forgotPassword(email, req.ip);
+      await authService.forgotPassword(email, req.ip);
       res.json({
         success: true,
-        message: 'If an account exists, a reset code has been provided.',
-        resetToken: result.resetToken, // Provided for automated testing / environment independence
+        message: 'If an account exists for this email, a 6-digit reset code has been sent.',
       });
     } catch (error: any) {
-      res.status(500).json({ success: false, message: error.message });
+      const status = error.message.includes('wait') ? 429 : 500;
+      res.status(status).json({ success: false, message: error.message });
     }
   }
 
   async resetPassword(req: Request, res: Response): Promise<void> {
     try {
-      const validation = validatePasswordReset(req.body);
-      if (!validation.isValid) {
-        res.status(400).json({ success: false, message: validation.errors.join(' ') });
+      const { email, otp, newPassword } = req.body;
+      if (!email || typeof email !== 'string' || !/^\d{6}$/.test(String(otp ?? '').trim())) {
+        res.status(400).json({ success: false, message: 'Email and a 6-digit reset code are required.' });
+        return;
+      }
+      if (typeof newPassword !== 'string' || newPassword.length < 8) {
+        res.status(400).json({ success: false, message: 'New password must be at least 8 characters long.' });
         return;
       }
 
-      await authService.resetPassword(req.body.token, req.body.newPassword, req.ip);
+      await authService.resetPassword(email, String(otp), newPassword, req.ip);
       res.json({ success: true, message: 'Password has been reset successfully. You can now log in.' });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });

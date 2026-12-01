@@ -77,7 +77,7 @@ export default function AboutPage() {
       </section>
 
       {/* Call to Action */}
-      <section className="card p-8 sm:p-12 bg-[#EFEDE6] border border-[#FFFFFF] text-center space-y-4">
+      <section className="dark-surface dark-panel card p-8 sm:p-12 text-center space-y-4">
         <h2 className="text-2xl font-bold font-mono text-[#1F2933]">READY TO JOIN THE CIRCULAR INFRASTRUCTURE?</h2>
         <p className="text-xs text-[#4B5563] max-w-xl mx-auto font-sans leading-relaxed">
           Whether you hold decommissioned enterprise electronics or manage an authorized recycling facility, EcoLinkr equips you with compliant custody management.

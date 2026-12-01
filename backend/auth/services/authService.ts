@@ -284,18 +284,23 @@ export class AuthService {
     });
   }
 
-  async forgotPassword(emailRaw: string, ip?: string): Promise<{ resetToken: string }> {
-    const email = emailRaw.toLowerCase().trim();
-    const user = await userRepository.findByEmail(email);
-    if (!user) {
-      // Avoid user enumeration
-      return { resetToken: '' };
+  async forgotPassword(emailRaw: string, ip?: string): Promise<void> {
+    // Always resolve silently for unknown accounts to avoid user enumeration
+    const user = await userRepository.findByEmail(emailRaw);
+    if (!user) return;
+
+    if (user.resetOtpLastSentAt && Date.now() - user.resetOtpLastSentAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
+      throw new Error('Please wait a minute before requesting another code.');
     }
 
-    const rawToken = generateRandomToken(20);
-    user.resetPasswordToken = hashToken(rawToken);
-    user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    const otp = generateOtp();
+    user.resetPasswordToken = hashToken(otp);
+    user.resetPasswordExpires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
+    user.resetOtpAttempts = 0;
+    user.resetOtpLastSentAt = new Date();
     await user.save();
+
+    await sendOtpEmail(user.email, user.name, otp, OTP_TTL_MINUTES, 'reset');
 
     await auditRepository.log({
       userId: user._id,
@@ -303,34 +308,43 @@ export class AuthService {
       action: 'FORGOT_PASSWORD_REQUESTED',
       ipAddress: ip,
     });
-
-    return { resetToken: rawToken };
   }
 
-  async resetPassword(tokenRaw: string, newPasswordRaw: string, ip?: string): Promise<void> {
-    const hashed = hashToken(tokenRaw);
-    const user = await (userRepository as any).findByEmail('', false); // or find via query
-    const matchingUser = await (userRepository as any).findUsers({
-      resetPasswordToken: hashed,
-      resetPasswordExpires: { $gt: new Date() },
-    });
-
-    if (!matchingUser || matchingUser.length === 0) {
-      throw new Error('Password reset token is invalid or has expired.');
+  async resetPassword(emailRaw: string, otpRaw: string, newPasswordRaw: string, ip?: string): Promise<void> {
+    const invalid = new Error('Reset code is invalid or expired.');
+    const user = await userRepository.findByEmail(emailRaw);
+    if (
+      !user ||
+      !user.resetPasswordToken ||
+      !user.resetPasswordExpires ||
+      user.resetPasswordExpires.getTime() <= Date.now()
+    ) {
+      throw invalid;
     }
 
-    const targetUser = matchingUser[0];
-    targetUser.password = newPasswordRaw;
-    targetUser.resetPasswordToken = undefined;
-    targetUser.resetPasswordExpires = undefined;
-    targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1;
-    await targetUser.save();
+    if ((user.resetOtpAttempts || 0) >= OTP_MAX_ATTEMPTS) {
+      throw new Error('Too many incorrect attempts. Please request a new code.');
+    }
 
-    await userRepository.revokeAllUserTokens(targetUser._id);
+    if (!safeEqual(user.resetPasswordToken, hashToken(String(otpRaw).trim()))) {
+      user.resetOtpAttempts = (user.resetOtpAttempts || 0) + 1;
+      await user.save();
+      throw invalid;
+    }
+
+    user.password = newPasswordRaw;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    user.resetOtpAttempts = 0;
+    user.resetOtpLastSentAt = undefined;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    await userRepository.revokeAllUserTokens(user._id);
 
     await auditRepository.log({
-      userId: targetUser._id,
-      userEmail: targetUser.email,
+      userId: user._id,
+      userEmail: user.email,
       action: 'PASSWORD_RESET_SUCCESS',
       ipAddress: ip,
     });
