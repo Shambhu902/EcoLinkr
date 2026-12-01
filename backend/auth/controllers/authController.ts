@@ -42,7 +42,7 @@ export class AuthController {
         user: result.user,
       });
     } catch (error: any) {
-      const statusCode = error.message.includes('already exists') ? 409 : 500;
+      const statusCode = error.message.includes('already exists') ? 409 : error.message.includes('verification email') ? 502 : 500;
       res.status(statusCode).json({ success: false, message: error.message });
     }
   }

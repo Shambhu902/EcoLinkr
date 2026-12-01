@@ -17,7 +17,11 @@ export class AuthService {
     const email = data.email.toLowerCase().trim();
     const existing = await userRepository.findByEmail(email);
     if (existing) {
-      throw new Error('An account with this email address already exists.');
+      if (existing.isEmailVerified || existing.role === 'ADMIN') {
+        throw new Error('An account with this email address already exists.');
+      }
+      // Abandoned signup (never verified): discard it so the person can register again
+      await userRepository.deleteById(existing._id as any);
     }
 
     const role = data.role === 'RECYCLER' ? 'RECYCLER' : 'COLLECTOR';
@@ -60,14 +64,16 @@ export class AuthService {
       emailVerificationExpires,
       emailOtpAttempts: 0,
       emailOtpLastSentAt: new Date(),
+      unverifiedExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
     });
 
-    let otpSent = true;
     try {
       await sendOtpEmail(newUser.email, newUser.name, otp, OTP_TTL_MINUTES);
     } catch (err) {
-      otpSent = false;
+      // Don't keep a user whose verification email could not be delivered
       console.error('Failed to send verification OTP:', err);
+      await userRepository.deleteById(newUser._id as any);
+      throw new Error('We could not send the verification email. Please check the address and try again.');
     }
 
     const token = generateAccessToken(newUser);
@@ -99,9 +105,7 @@ export class AuthService {
       role === 'RECYCLER'
         ? 'Recycler account registered. Verification is pending administrative review.'
         : 'Collector registered successfully.';
-    message += otpSent
-      ? ' A verification code has been sent to your email.'
-      : ' We could not send the verification code; please request a new one.';
+    message += ' A verification code has been sent to your email.';
 
     return { user: userObj, token, refreshToken: refTokenString, message };
   }
@@ -403,6 +407,7 @@ export class AuthService {
     user.emailVerificationExpires = undefined;
     user.emailOtpAttempts = 0;
     user.emailOtpLastSentAt = undefined;
+    user.unverifiedExpiresAt = undefined;
     await user.save();
 
     await auditRepository.log({
@@ -431,6 +436,7 @@ export class AuthService {
     user.emailVerificationExpires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
     user.emailOtpAttempts = 0;
     user.emailOtpLastSentAt = new Date();
+    user.unverifiedExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
     await user.save();
 
     await sendOtpEmail(user.email, user.name, otp, OTP_TTL_MINUTES);

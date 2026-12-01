@@ -20,6 +20,11 @@ export class UserRepository {
     return user.save();
   }
 
+  async deleteById(id: string | Types.ObjectId): Promise<void> {
+    await User.deleteOne({ _id: id });
+    await RefreshToken.deleteMany({ userId: id });
+  }
+
   async updateById(id: string | Types.ObjectId, updates: Partial<IUserDocument>): Promise<IUserDocument | null> {
     return User.findByIdAndUpdate(id, { $set: updates }, { returnDocument: 'after', runValidators: true });
   }

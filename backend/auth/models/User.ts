@@ -18,6 +18,7 @@ export interface IUserDocument extends Document {
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
   emailOtpAttempts?: number;
+  unverifiedExpiresAt?: Date;
   emailOtpLastSentAt?: Date;
 
   address?: {
@@ -102,6 +103,8 @@ const UserSchema = new Schema<IUserDocument>(
     emailVerificationToken: { type: String },
     emailVerificationExpires: { type: Date },
     emailOtpAttempts: { type: Number, default: 0 },
+    // Unverified signups are auto-deleted by MongoDB (TTL) once this passes; cleared on verification
+    unverifiedExpiresAt: { type: Date, index: { expireAfterSeconds: 0 } },
     emailOtpLastSentAt: { type: Date },
 
     address: {
