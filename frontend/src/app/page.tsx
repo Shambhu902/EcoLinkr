@@ -59,7 +59,7 @@ export default function HomePage() {
   return (
     <div className="w-full space-y-16 py-4">
       {/* 1. HERO SECTION - Full Width Industrial Dashboard Look */}
-      <section className="dark-surface dark-panel w-full p-8 md:p-12">
+      <section className="w-full border border-[#FFFFFF] bg-[#EFEDE6] p-8 md:p-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FFFFFF] border border-[#2E7D32]/30 text-[#2E7D32] text-[10px] font-mono uppercase tracking-widest">
