@@ -1,48 +1,31 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
+import { loadingBus } from '@/lib/loadingBus';
 
-/** Thin top progress bar shown while navigating between pages. */
+/** Thin top progress bar shown while navigating between pages or while API requests are in flight. */
 export function RouteProgress() {
   const pathname = usePathname();
+  const pending = useSyncExternalStore(loadingBus.subscribe, loadingBus.getSnapshot, loadingBus.getServerSnapshot);
+  const [navigating, setNavigating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const active = navigating || pending > 0;
 
   const stopTimer = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
   };
 
-  const start = () => {
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    stopTimer();
-    setVisible(true);
-    setProgress(8);
-    // Trickle towards 90% and wait for the route to finish
-    timer.current = setInterval(() => {
-      setProgress((p) => (p < 90 ? p + (90 - p) * 0.12 : p));
-    }, 200);
-  };
-
-  const done = () => {
-    stopTimer();
-    setProgress(100);
-    hideTimer.current = setTimeout(() => {
-      setVisible(false);
-      setProgress(0);
-    }, 250);
-  };
-
-  // Route changed -> finish
+  // Route changed -> navigation finished
   useEffect(() => {
-    done();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setNavigating(false);
   }, [pathname]);
 
-  // Internal link clicked -> start
+  // Internal link clicked -> navigation started
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -51,21 +34,43 @@ export function RouteProgress() {
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
-      start();
+      setNavigating(true);
     };
     document.addEventListener('click', onClick);
-    return () => {
-      document.removeEventListener('click', onClick);
-      stopTimer();
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
+  // Drive the bar from `active`
+  useEffect(() => {
+    if (active) {
       if (hideTimer.current) clearTimeout(hideTimer.current);
-    };
+      stopTimer();
+      setVisible(true);
+      setProgress((p) => (p > 0 && p < 100 ? p : 8));
+      // Trickle towards 90% and wait for work to finish
+      timer.current = setInterval(() => {
+        setProgress((p) => (p < 90 ? p + (90 - p) * 0.12 : p));
+      }, 200);
+    } else {
+      stopTimer();
+      setProgress(100);
+      hideTimer.current = setTimeout(() => {
+        setVisible(false);
+        setProgress(0);
+      }, 250);
+    }
+    return stopTimer;
+  }, [active]);
+
+  useEffect(() => () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
   }, []);
 
   if (!visible) return null;
   return (
     <div
       role="progressbar"
-      aria-label="Page loading"
+      aria-label="Loading"
       aria-valuenow={Math.round(progress)}
       aria-valuemin={0}
       aria-valuemax={100}

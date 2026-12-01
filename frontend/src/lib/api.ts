@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 import { API_BASE_URL } from '@/lib/config';
+import { loadingBus } from '@/lib/loadingBus';
 
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -14,6 +15,7 @@ const api: AxiosInstance = axios.create({
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (typeof window !== 'undefined') {
+      loadingBus.start();
       const token = localStorage.getItem('ecolinkr_token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -25,6 +27,11 @@ api.interceptors.request.use(
     return Promise.reject(error);
   }
 );
+
+// Every request that started (request interceptor) ends exactly once: here on success/failure of the first attempt.
+function endRequest() {
+  if (typeof window !== 'undefined') loadingBus.end();
+}
 
 const STATUS_MESSAGES: Record<number, string> = {
   400: 'The request was invalid. Please check your input and try again.',
@@ -54,8 +61,12 @@ function getErrorMessage(error: AxiosError<any>): string {
 
 // Response Interceptor: Format error messages & handle 401 refresh
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    endRequest();
+    return response.data;
+  },
   async (error: AxiosError<{ message?: string; error?: string }>) => {
+    endRequest();
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     const message = getErrorMessage(error);
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ProgressOverlay } from '@/components/ui/ProgressOverlay';
 import React, { useEffect, useRef, useState, Suspense } from 'react';
 import NextLink from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -21,6 +22,7 @@ function VerifyEmailForm() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const didAutoResend = useRef(false);
 
@@ -66,6 +68,7 @@ function VerifyEmailForm() {
     try {
       const user = await verifyEmail(email, otp);
       toast.success('Email verified! Welcome to EcoLinkr.');
+      setRedirecting(true);
       router.push(user.role === 'RECYCLER' ? '/dashboard/recycler' : user.role === 'ADMIN' ? '/dashboard/admin' : '/dashboard/collector');
     } catch (err: any) {
       setError(err.message || 'Verification failed. Please try again.');
@@ -91,6 +94,10 @@ function VerifyEmailForm() {
 
   return (
     <div className="w-full flex-1 flex items-center justify-center p-4 sm:p-6" style={{ minHeight: '100dvh' }}>
+      <ProgressOverlay
+        show={isLoading || redirecting}
+        label={redirecting ? 'Taking you to your dashboard…' : 'Verifying your code…'}
+      />
       <div className="auth-card p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-2 mb-2">

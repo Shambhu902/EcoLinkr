@@ -1,5 +1,6 @@
 'use client';
 
+import { ProgressOverlay } from '@/components/ui/ProgressOverlay';
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import NextLink from 'next/link';
@@ -16,6 +17,7 @@ function LoginForm() {
   const redirect = searchParams.get('redirect');
 
   const { login } = useAuth();
+  const [redirecting, setRedirecting] = useState(false);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -46,6 +48,7 @@ function LoginForm() {
     try {
       // Pass identifier as email for backend compatibility
       const user = await login({ email: identifier.trim(), password });
+      setRedirecting(true);
       toast.success(`Welcome back${user?.name ? ', ' + String(user.name).split(' ')[0] : ''}!`);
       if (redirect) {
         router.push(redirect);
@@ -60,6 +63,7 @@ function LoginForm() {
       if (err?.code === 'EMAIL_NOT_VERIFIED') {
         const em = encodeURIComponent(err?.data?.email || identifier.trim());
         toast.info('Please verify your email to continue.');
+        setRedirecting(true);
         router.push(`/verify-email?email=${em}&resend=1`);
         return;
       }
@@ -78,6 +82,10 @@ function LoginForm() {
 
   return (
     <div className="w-full flex-1 flex items-center justify-center p-4 sm:p-6" style={{ minHeight: '100dvh' }}>
+      <ProgressOverlay
+        show={isSubmitting || redirecting}
+        label={redirecting ? 'Taking you to your dashboard…' : 'Signing you in…'}
+      />
       <div className="auth-card p-6 sm:p-8 space-y-6">
         {/* Wordmark & Header */}
         <div className="text-center space-y-1.5">

@@ -1,5 +1,6 @@
 'use client';
 
+import { ProgressOverlay } from '@/components/ui/ProgressOverlay';
 import { Skeleton } from '@/components/ui/Skeleton';
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -28,6 +29,7 @@ function RegisterForm() {
     password?: string;
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const validate = () => {
     const errs: { name?: string; emailOrPhone?: string; password?: string } = {};
@@ -83,6 +85,7 @@ function RegisterForm() {
 
       const result = await register(payload);
       toast.success('We emailed you a 6-digit verification code.');
+      setRedirecting(true);
       router.push(`/verify-email?email=${encodeURIComponent(result.email)}`);
     } catch (err: any) {
       const raw: string = err?.message || '';
@@ -98,6 +101,10 @@ function RegisterForm() {
 
   return (
     <div className="w-full flex-1 flex items-center justify-center p-4 sm:p-6" style={{ minHeight: '100dvh' }}>
+      <ProgressOverlay
+        show={isSubmitting || redirecting}
+        label={redirecting ? 'Opening verification…' : 'Creating your account & sending your code…'}
+      />
       <div className="auth-card p-6 sm:p-8 space-y-6">
         {/* Wordmark & Header */}
         <div className="text-center space-y-1.5">

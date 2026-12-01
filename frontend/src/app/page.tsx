@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { catalogApi, marketplaceApi } from '@/lib/api';
 import { toast } from '@/lib/toast';
+import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 
 export default function HomePage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -219,9 +220,15 @@ export default function HomePage() {
           </NextLink>
         </div>
 
-        {categories.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" role="status" aria-label="Loading catalog">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 w-full" />
+            ))}
+          </div>
+        ) : categories.length === 0 ? (
           <div className="p-8 text-center text-xs font-mono text-[#6B7280] border border-[#FFFFFF] bg-[#EFEDE6]">
-            Catalog taxonomy loading...
+            Catalog unavailable right now.
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -261,7 +268,13 @@ export default function HomePage() {
           </NextLink>
         </div>
 
-        {recentListings.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="status" aria-label="Loading listings">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
+        ) : recentListings.length === 0 ? (
           <div className="border border-[#FFFFFF] bg-[#EFEDE6] p-12 text-center space-y-3">
             <Recycle className="w-8 h-8 text-[#5B7F3A] mx-auto" />
             <h3 className="text-base font-mono font-bold text-[#1F2933]">No material listings yet.</h3>
