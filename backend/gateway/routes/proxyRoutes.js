@@ -11,6 +11,10 @@ function createServiceProxy(target, pathRewrite) {
     pathRewrite,
     on: {
       proxyReq: (proxyReq, req) => {
+        // Tell upstream services the public host the client used (maps builds tile URLs from it)
+        if (req.headers.host) proxyReq.setHeader('x-forwarded-host', req.headers.host);
+        proxyReq.setHeader('x-forwarded-proto', String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim());
+
         // Forward propagated context headers
         if (req.headers['x-request-id']) {
           proxyReq.setHeader('x-request-id', req.headers['x-request-id']);

@@ -72,23 +72,23 @@ async function reverseGeocode({ lat, lng }) {
 const KEY_RE = /([?&])key=[^&"'\s]*(&?)/g;
 
 /** Rewrite provider URLs inside a JSON/text payload to point at our proxy and drop any embedded keys. */
-function rewriteProviderUrls(text) {
+function rewriteProviderUrls(text, publicUrl = config.MAPS_PUBLIC_URL) {
   return text
     .split(`${config.MAPTILER_ORIGIN}/`)
-    .join(`${config.MAPS_PUBLIC_URL}/p/`)
+    .join(`${publicUrl}/p/`)
     .replace(KEY_RE, (_m, sep, trail) => (trail ? sep : ''));
 }
 
-async function getStyle(style = config.MAP_STYLE) {
+async function getStyle(style = config.MAP_STYLE, publicUrl) {
   requireKey();
   if (!/^[a-z0-9-]+$/i.test(style)) throw new MapsError('Invalid style name.', 400);
   const res = await upstream(`${config.MAPTILER_ORIGIN}/maps/${style}/style.json?key=${config.MAPTILER_API_KEY}`);
   if (!res.ok) throw new MapsError('Unable to load map style.', res.status === 404 ? 404 : 502);
-  return JSON.parse(rewriteProviderUrls(await res.text()));
+  return JSON.parse(rewriteProviderUrls(await res.text(), publicUrl));
 }
 
 /** Fetch an upstream asset (tilejson, tile, glyph, sprite). `relPath` is relative to the provider origin. */
-async function fetchAsset(relPath, rawQuery = '') {
+async function fetchAsset(relPath, rawQuery = '', publicUrl) {
   requireKey();
   const clean = relPath.replace(/^\/+/, '');
   if (clean.includes('..') || !/^(tiles|maps|fonts|sprites|data)\//.test(clean)) {
@@ -99,7 +99,7 @@ async function fetchAsset(relPath, rawQuery = '') {
   const res = await upstream(`${config.MAPTILER_ORIGIN}/${clean}?${params}`);
   const type = res.headers.get('content-type') || 'application/octet-stream';
   if (/json|text/.test(type)) {
-    const body = res.ok ? rewriteProviderUrls(await res.text()) : await res.text();
+    const body = res.ok ? rewriteProviderUrls(await res.text(), publicUrl) : await res.text();
     return { status: res.status, type, body: Buffer.from(body) };
   }
   return {

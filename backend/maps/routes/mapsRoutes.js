@@ -35,10 +35,23 @@ router.get('/distance', (req, res) => {
   res.json({ success: true, km: svc.haversineKm({ lat: a, lng: b }, { lat: c, lng: d }) });
 });
 
+/**
+ * Public base URL of this service as the browser sees it. Derived from the forwarded host/proto set by the
+ * gateway so a wrong/missing MAPS_PUBLIC_URL can't produce dead tile URLs; the env value is only a fallback.
+ */
+function publicUrl(req) {
+  const first = (v) => String(v || '').split(',')[0].trim();
+  const host = first(req.headers['x-forwarded-host']);
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return undefined; // missing or malformed -> env fallback
+  const proto = first(req.headers['x-forwarded-proto']) === 'http' ? 'http' : 'https';
+  return `${proto}://${host}/api/maps`;
+}
+
 // GET /style.json  -> MapLibre style whose tile/font/sprite URLs go through /p/*
 router.get('/style.json', wrap(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=3600');
-  res.json(await svc.getStyle(req.query.style));
+  res.vary('X-Forwarded-Host');
+  res.json(await svc.getStyle(req.query.style, publicUrl(req)));
 }));
 
 // GET /p/*  -> proxied provider asset (tilejson, vector tiles, glyphs, sprites)
@@ -46,7 +59,7 @@ router.get('/p/*path', wrap(async (req, res) => {
   const rel = [].concat(req.params.path).join('/');
   const qs = new URLSearchParams(req.query);
   qs.delete('key');
-  const asset = await svc.fetchAsset(rel, qs.toString());
+  const asset = await svc.fetchAsset(rel, qs.toString(), publicUrl(req));
   res.status(asset.status).set('Content-Type', asset.type);
   // Body was already decompressed by fetch(); forwarding the upstream Content-Encoding would corrupt it.
   if (asset.status === 200) res.set('Cache-Control', 'public, max-age=86400');
